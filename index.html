@@ -104,7 +104,11 @@ h3{margin:22px 0 10px;font:700 15px Manrope,sans-serif;color:var(--mute)}
 #crew .rl{font-size:13px;color:var(--mute)}
 #crew .r-dev{color:#ffd0d6;font-weight:700}
 #crew .r-kapitaen{color:#ff6b80;font-weight:700}
-#crew .r-offizier{color:var(--ink)}
+#crew .r-offizier{color:var(--ink);font-weight:700}
+#crew .r-champion{color:#ffd36b;font-weight:700}
+#crew .r-elite{color:#ffb0bc;font-weight:700}
+#crew .r-meisterin{color:#f3c6cc}
+#crew .r-probewoche{font-style:italic}
 .ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .ctl select,.ctl input{height:40px;width:auto;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#1a0c0e;color:var(--ink);font:15px Manrope,sans-serif}
 .ctl input{width:150px}
@@ -270,8 +274,13 @@ footer b{color:var(--ink)}
 
   const $ = id => document.getElementById(id);
   const stage = $('stage');
-  const ROLES = { dev: 'Developer', kapitaen: 'Kapitän', offizier: 'Offizier', mitglied: 'Mitglied' };
-  const ORDER = { dev: 0, kapitaen: 1, offizier: 2, mitglied: 3 };
+  const ROLES = {
+    dev: 'Developer', kapitaen: 'Kapitän', offizier: 'Offizier',
+    champion: 'Champion', elite: 'Elite', meisterin: 'Meisterin', erfahrene_reiterin: 'Erfahrene Reiterin',
+    schuelerin: 'Schülerin', mitglied: 'Mitglied', anfaenger: 'Anfänger', probewoche: 'Probewoche'
+  };
+  const LEAD = ['dev', 'kapitaen', 'offizier'];
+  const ORDER = Object.fromEntries(Object.keys(ROLES).map((k, i) => [k, i]));
   let sb = null, me = null, crew = [];
 
   const norm = s => String(s || '').trim().replace(/\s+/g, ' ');
@@ -315,11 +324,11 @@ footer b{color:var(--ink)}
   const canManage = target => me && target.id !== me.id && (
     me.role === 'dev' ||
     (me.role === 'kapitaen' && target.role !== 'dev') ||
-    (me.role === 'offizier' && target.role === 'mitglied'));
+    (me.role === 'offizier' && !LEAD.includes(target.role)));
   const isLead = () => me && (me.role === 'dev' || me.role === 'kapitaen');
 
   const renderCrew = () => {
-    const list = crew.slice().sort((a, b) => (ORDER[a.role] - ORDER[b.role]) || key(a.first).localeCompare(key(b.first)));
+    const list = crew.slice().sort((a, b) => ((ORDER[a.role] ?? 99) - (ORDER[b.role] ?? 99)) || key(a.first).localeCompare(key(b.first)));
     $('crew-h').textContent = 'Unsere Crew · ' + list.length + (list.length === 1 ? ' Mitglied' : ' Mitglieder');
     const admin = isLead() || me.role === 'offizier';
     $('adm-note').hidden = !admin;
@@ -327,14 +336,14 @@ footer b{color:var(--ink)}
       ? 'Als Developer kannst du alles: Rollen vergeben (auch Developer), Passwörter zurücksetzen und Mitglieder entfernen.'
       : me.role === 'kapitaen'
         ? 'Als Kapitän kannst du Rollen vergeben, Passwörter zurücksetzen und Mitglieder entfernen.'
-        : 'Als Offizier kannst du bei Mitgliedern das Passwort zurücksetzen und sie entfernen.';
+        : 'Als Offizier kannst du bei allen unterhalb der Leitung das Passwort zurücksetzen und sie entfernen.';
     const ul = $('crew');
     ul.classList.toggle('adm', admin);
     ul.replaceChildren(...list.map(m => {
       const li = el('li', m.id === me.id ? 'me' : '');
       const av = el('span', 'av', (norm(m.first)[0] || '?').toUpperCase() + (norm(m.last)[0] || '').toUpperCase());
       const who = el('span', 'who');
-      who.append(el('span', 'nm', m.first + ' ' + m.last), el('span', 'rl r-' + m.role, ROLES[m.role] || 'Mitglied'));
+      who.append(el('span', 'nm', m.first + ' ' + m.last), el('span', 'rl r-' + m.role + (LEAD.includes(m.role) ? ' lead' : ''), ROLES[m.role] || 'Mitglied'));
       li.append(av, who);
       if (!canManage(m)) return li;
 
@@ -546,7 +555,7 @@ footer b{color:var(--ink)}
     if (error || !data) { await sb.auth.signOut(); throw new Error('Kein Profil'); }
     me = data;
     $('me-name').textContent = me.first + ' ' + me.last;
-    $('me-role').textContent = ROLES[me.role];
+    $('me-role').textContent = ROLES[me.role] || me.role;
     ['l-pw', 'r-pw', 'r-pw2', 'r-code'].forEach(i => { $(i).value = ''; });
     $('auth').hidden = true;
     $('home').hidden = false;
