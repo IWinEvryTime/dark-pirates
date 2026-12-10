@@ -105,6 +105,7 @@ h3{margin:22px 0 10px;font:700 15px Manrope,sans-serif;color:var(--mute)}
 #crew .r-dev{color:#ffd0d6;font-weight:700}
 #crew .r-kapitaen{color:#ff6b80;font-weight:700}
 #crew .r-offizier{color:var(--ink);font-weight:700}
+#crew .r-reitlehrerin{color:#ffe1a8;font-weight:700}
 #crew .r-champion{color:#ffd36b;font-weight:700}
 #crew .r-elite{color:#ffb0bc;font-weight:700}
 #crew .r-meisterin{color:#f3c6cc}
@@ -167,7 +168,7 @@ footer b{color:var(--ink)}
         <input id="l-pw" type="password" autocomplete="current-password">
         <p class="msg" id="l-msg" role="alert"></p>
         <button class="go" type="submit">Einloggen</button>
-        <p class="note">Passwort vergessen? Sag der Kapitänin oder einem Offizier Bescheid, die können es dir zurücksetzen.</p>
+        <p class="note">Passwort vergessen? Sag der Besitzerin oder der Leitung Bescheid, die können es dir zurücksetzen.</p>
       </form>
 
       <form id="f-reg" hidden novalidate>
@@ -275,7 +276,7 @@ footer b{color:var(--ink)}
   const $ = id => document.getElementById(id);
   const stage = $('stage');
   const ROLES = {
-    dev: 'Developer', kapitaen: 'Kapitän', offizier: 'Offizier',
+    dev: 'Developer', kapitaen: 'Besitzerin', offizier: 'Leitung', reitlehrerin: 'Reitlehrerin',
     champion: 'Champion', elite: 'Elite', meisterin: 'Meisterin', erfahrene_reiterin: 'Erfahrene Reiterin',
     schuelerin: 'Schülerin', mitglied: 'Mitglied', anfaenger: 'Anfänger', probewoche: 'Probewoche'
   };
@@ -320,7 +321,7 @@ footer b{color:var(--ink)}
   $('tab-login').addEventListener('click', () => show('f-login'));
   $('tab-reg').addEventListener('click', () => show('f-reg'));
 
-  // Developer: alle. Kapitän: alle außer Developer. Offizier: nur Mitglieder.
+  // Developer: alle. Besitzerin: alle außer Developer. Leitung: alle Ränge unterhalb der Leitung.
   const canManage = target => me && target.id !== me.id && (
     me.role === 'dev' ||
     (me.role === 'kapitaen' && target.role !== 'dev') ||
@@ -335,8 +336,8 @@ footer b{color:var(--ink)}
     $('adm-note').textContent = me.role === 'dev'
       ? 'Als Developer kannst du alles: Rollen vergeben (auch Developer), Passwörter zurücksetzen und Mitglieder entfernen.'
       : me.role === 'kapitaen'
-        ? 'Als Kapitän kannst du Rollen vergeben, Passwörter zurücksetzen und Mitglieder entfernen.'
-        : 'Als Offizier kannst du bei allen unterhalb der Leitung das Passwort zurücksetzen und sie entfernen.';
+        ? 'Als Besitzerin kannst du Ränge vergeben, Passwörter zurücksetzen und Mitglieder entfernen.'
+        : 'Als Leitung kannst du bei allen Rängen unter dir das Passwort zurücksetzen und sie entfernen.';
     const ul = $('crew');
     ul.classList.toggle('adm', admin);
     ul.replaceChildren(...list.map(m => {
@@ -625,7 +626,7 @@ footer b{color:var(--ink)}
         options: { data: { first, last, club_code: code } }
       });
       if (error) return msg('r-msg', errText(error));
-      if (!data.session) return msg('r-msg', 'Konto erstellt, aber die Anmeldung braucht noch eine Bestätigung. Sag dem Kapitän Bescheid (E-Mail-Bestätigung in Supabase ausschalten).');
+      if (!data.session) return msg('r-msg', 'Konto erstellt, aber die Anmeldung braucht noch eine Bestätigung. Sag der Besitzerin Bescheid (E-Mail-Bestätigung in Supabase ausschalten).');
       await enter(data.user.id);
     } catch (err) {
       console.error(err); msg('r-msg', errText(err));
