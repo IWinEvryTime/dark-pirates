@@ -193,6 +193,41 @@ footer b{color:var(--ink)}
 .tree .lt{animation:twinkle 1.6s ease-in-out infinite alternate}
 @keyframes twinkle{from{opacity:.25}to{opacity:1}}
 @keyframes glow{from{opacity:.75}to{opacity:1}}
+/* ---------- Adventskalender ---------- */
+#adv-btn{position:fixed;top:12px;right:68px;z-index:5;width:46px;height:46px;display:grid;place-items:center;border:1px solid rgba(255,211,107,.6);border-radius:50%;background:rgba(10,6,7,.72);backdrop-filter:blur(6px);color:var(--ink);font-size:21px;line-height:1;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#adv-btn[hidden]{display:none}
+#adv-btn:hover{border-color:#ffd36b}
+#adv-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#adv-btn.new::after{content:"";position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg);animation:ping 1.6s ease-in-out infinite}
+@keyframes ping{50%{transform:scale(1.35)}}
+#adv{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(5,2,3,.78);backdrop-filter:blur(4px)}
+#adv[hidden]{display:none}
+.adv-box{position:relative;width:min(100%,940px);max-height:100%;overflow:auto;padding:18px;border:1px solid rgba(200,16,46,.55);border-radius:18px;background:#0d0708;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:hello .45s ease-out}
+.adv-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.adv-head h2{font-size:clamp(28px,5vw,40px)}
+#adv-x{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+#adv-x:hover{border-color:var(--red)}
+.adv-cover{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:url(advent.webp) center/cover #2a0c10;box-shadow:inset 0 0 0 1px rgba(255,211,107,.35)}
+.adv-cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,7,.1),rgba(10,6,7,.35))}
+.doors{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,10px);padding:clamp(6px,1.4vw,14px)}
+.door{position:relative;padding:0;border:0;background:none;cursor:pointer;perspective:600px;font:inherit;color:inherit}
+.door .in{position:absolute;inset:0;display:grid;place-items:center;border-radius:8px;background:radial-gradient(circle,#7a0a1c,#2a0508);color:#ffd36b;font-size:clamp(14px,2.6vw,24px);box-shadow:inset 0 0 12px rgba(0,0,0,.7)}
+.door .leaf{position:absolute;inset:0;display:grid;place-items:center;border:1.5px dashed rgba(255,211,107,.75);border-radius:8px;background:rgba(10,6,7,.28);backdrop-filter:blur(.5px);color:#fff4d6;font:400 clamp(18px,3.6vw,34px)/1 "Pirata One",serif;text-shadow:0 2px 6px #000,0 0 12px rgba(0,0,0,.8);transform-origin:0 50%;transition:transform .8s cubic-bezier(.3,.7,.3,1),background .2s;backface-visibility:hidden}
+.door:not(.open) .in{visibility:hidden}
+.door:hover .leaf{background:rgba(200,16,46,.3)}
+.door:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
+.door.locked .leaf{cursor:not-allowed}
+.door.today:not(.open) .leaf{border-style:solid;border-color:#ffd36b;box-shadow:0 0 0 2px rgba(255,211,107,.35),0 0 18px rgba(255,211,107,.6);animation:today 1.8s ease-in-out infinite alternate}
+@keyframes today{to{box-shadow:0 0 0 3px rgba(255,211,107,.55),0 0 28px rgba(255,211,107,.85)}}
+.door.open .leaf{transform:rotateY(-108deg);background:linear-gradient(90deg,#3a0a12,#5a0d18)}
+.door.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.adv-msg{margin-top:14px;padding:16px 18px;min-height:96px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(200,16,46,.16),rgba(255,211,107,.06))}
+.adv-msg .day{display:block;font:400 22px/1.1 "Pirata One",serif;color:#ffd36b}
+.adv-msg p{margin:6px 0 0;font-size:17px;text-wrap:pretty}
+.adv-msg.pop{animation:hello .5s ease-out}
+@media(max-width:560px){.adv-box{padding:12px}.doors{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}.adv-cover{aspect-ratio:3/4;background-position:58% center}}
+@media(prefers-reduced-motion:reduce){.door .leaf{transition:none}.door.today .leaf,#adv-btn.new::after{animation:none}}
 </style>
 </head>
 <body>
@@ -209,6 +244,17 @@ footer b{color:var(--ink)}
 <div id="season" aria-hidden="true"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <button id="fx-btn" type="button" aria-pressed="true"></button>
+<button id="adv-btn" type="button" hidden aria-label="Adventskalender öffnen" title="Adventskalender">🎁</button>
+<div id="adv" role="dialog" aria-modal="true" aria-labelledby="adv-title" hidden>
+  <div class="adv-box">
+    <div class="adv-head">
+      <h2 id="adv-title">Advents<span>kalender</span></h2>
+      <button id="adv-x" type="button" aria-label="Schließen">×</button>
+    </div>
+    <div class="adv-cover"><div class="doors" id="adv-doors"></div></div>
+    <div class="adv-msg" id="adv-msg" aria-live="polite"></div>
+  </div>
+</div>
 
 <main class="stage" id="stage">
   <div class="wrap">
@@ -960,6 +1006,100 @@ footer b{color:var(--ink)}
     apply();
   });
   apply();
+})();
+</script>
+<script>
+// ---------- Adventskalender (1. bis 24. Dezember) ----------
+(() => {
+  const now = new Date();
+  const year = now.getFullYear(), today = now.getMonth() === 11 ? now.getDate() : 0;
+  const btn = document.getElementById('adv-btn');
+  if (!today || today > 24) return;
+
+  const TEXT = [
+    'Ahoi und willkommen im Dezember! Ab heute wartet jeden Tag ein kleines Türchen auf dich. 🎄',
+    'Du bist ein wichtiger Teil unserer Crew. Ohne dich wären die Dark Pirates nur halb so schön. ❤️',
+    'Gönn dir heute eine heiße Schokolade und einen gemütlichen Ausritt durch den Schnee. ☕',
+    'Auch kleine Schritte bringen dich ans Ziel. Ein Sprung nach dem anderen! 🐎',
+    'Morgen ist Nikolaus. Vergiss nicht, heute Abend deine Stiefel zu putzen! 👢',
+    'Frohen Nikolaustag! Hoffentlich war heute etwas Süßes in deinem Stiefel. 🍫',
+    'Ein Lächeln ist das schönste Geschenk, und es kostet keine einzige Star Coin. 😊',
+    'Schreib heute jemandem aus der Crew eine liebe Nachricht. Das wärmt mehr als jeder Kamin. 🔥',
+    'Dein Pferd ist immer für dich da. Gönn ihm heute eine extra Portion Möhren. 🥕',
+    'Egal wie stürmisch die See ist: Gemeinsam segeln wir durch jeden Sturm. 🏴‍☠️',
+    'Du musst nicht perfekt sein, um großartig zu sein. ✨',
+    'Halbzeit bis Weihnachten! Zeit für Plätzchen, Lichterketten und gute Laune. 🍪',
+    'Heute ist Lucia, das Fest des Lichts. Sei heute selbst ein kleines Licht für andere. 🕯️',
+    'Der schönste Platz im Winter: eingekuschelt, mit Freunden und einem guten Spiel. 🧣',
+    'Mut heißt nicht, keine Angst zu haben, sondern trotzdem loszureiten. 💪',
+    'Keine Schneeflocke gleicht der anderen. Genau wie du: einzigartig. ❄️',
+    'Danke, dass du da bist. Wirklich. 💛',
+    'Nimm dir heute fünf Minuten nur für dich. Du hast es dir verdient. 🌙',
+    'Ein echter Pirat teilt seinen Schatz, und der größte Schatz ist Zeit mit Freunden. 💰',
+    'Noch vier Mal schlafen! Hast du schon alle Geschenke eingepackt? 🎁',
+    'Heute ist die längste Nacht des Jahres. Ab morgen werden die Tage wieder heller. 🌟',
+    'Wer zusammen lacht, reitet zusammen weiter. Danke für jedes Lachen in unserer Crew. 😄',
+    'Morgen ist Heiligabend! Lass die Vorfreude heute so richtig funkeln. ✨',
+    'Frohe Weihnachten, liebe Crew! Die Dark Pirates wünschen dir ein wunderschönes Fest voller Wärme und Freude. 🎄❤️'
+  ];
+  const ORDER = [7, 15, 2, 22, 11, 19, 4, 13, 24, 9, 17, 1, 20, 6, 14, 3, 23, 10, 12, 18, 8, 21, 5, 16];
+  const KEY = 'dp-advent-' + year;
+  let opened = [];
+  try { opened = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch (e) {} };
+
+  const dlg = document.getElementById('adv');
+  const grid = document.getElementById('adv-doors');
+  const msg = document.getElementById('adv-msg');
+  let lastFocus = null;
+
+  function badge() { btn.classList.toggle('new', !opened.includes(today)); }
+  function say(title, text) {
+    msg.classList.remove('pop'); void msg.offsetWidth; msg.classList.add('pop');
+    msg.innerHTML = '';
+    const t = document.createElement('span'); t.className = 'day'; t.textContent = title;
+    const p = document.createElement('p'); p.textContent = text;
+    msg.append(t, p);
+  }
+
+  ORDER.forEach(day => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'door' + (day > today ? ' locked' : '') + (day === today ? ' today' : '') + (opened.includes(day) ? ' open' : '');
+    b.setAttribute('aria-label', 'Türchen ' + day + (day > today ? ' (noch zu)' : ''));
+    b.innerHTML = '<span class="in" aria-hidden="true">★</span><span class="leaf" aria-hidden="true">' + day + '</span>';
+    b.addEventListener('click', () => {
+      if (day > today) {
+        b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+        const n = day - today;
+        return say('Türchen ' + day, 'Noch ' + (n === 1 ? 'einen Tag' : n + ' Tage') + ' Geduld, Pirat! 🔒');
+      }
+      b.classList.add('open');
+      if (!opened.includes(day)) { opened.push(day); save(); badge(); }
+      say(day === 24 ? 'Heiligabend 🎄' : day + '. Dezember', TEXT[day - 1]);
+    });
+    grid.appendChild(b);
+  });
+
+  function open() {
+    lastFocus = document.activeElement;
+    dlg.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    if (opened.includes(today)) say(today + '. Dezember', TEXT[today - 1]);
+    else say('Schön, dass du da bist!', 'Das Türchen von heute leuchtet golden. Tipp es an! 🎁');
+    (grid.querySelector('.today') || document.getElementById('adv-x')).focus();
+  }
+  function close() {
+    dlg.hidden = true;
+    document.documentElement.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  }
+  btn.hidden = false;
+  badge();
+  btn.addEventListener('click', open);
+  document.getElementById('adv-x').addEventListener('click', close);
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dlg.hidden) close(); });
 })();
 </script>
 </body>
