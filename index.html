@@ -214,8 +214,18 @@ footer b{color:var(--ink)}
 .doors{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,10px);padding:clamp(6px,1.4vw,14px)}
 .door{position:relative;padding:0;border:0;background:none;cursor:pointer;perspective:700px;font:inherit;color:inherit}
 .door.open,.door.opening{z-index:2}
+.door.peek{z-index:3}
 .door .in{position:absolute;inset:0;display:grid;place-items:center;border-radius:8px;background:radial-gradient(circle,#8a0d22,#2a0508);color:#ffd36b;font-size:clamp(14px,2.6vw,24px);box-shadow:inset 0 0 14px rgba(0,0,0,.8)}
-.door:not(.open):not(.opening) .in{visibility:hidden}
+.door:not(.open):not(.opening):not(.ajar) .in{visibility:hidden}
+.door.ajar .in{color:transparent;background:linear-gradient(90deg,#2a0508 55%,#a8521c 85%,#ffd58a)}
+.door.ajar .leaf{transform:rotateY(-24deg)}
+.door.ajar .front{border-style:solid;border-color:rgba(255,211,107,.55);background:linear-gradient(90deg,rgba(10,6,7,.2),rgba(10,6,7,.55))}
+.door.ajar::after{content:"";position:absolute;top:4%;bottom:4%;right:-3px;width:7px;border-radius:4px;background:linear-gradient(transparent,rgba(255,222,150,.95) 30%,rgba(255,200,110,.95) 70%,transparent);box-shadow:0 0 14px 5px rgba(255,180,80,.45);filter:blur(1.5px);pointer-events:none;animation:gleam 2.8s ease-in-out infinite alternate}
+@keyframes gleam{from{opacity:.45}to{opacity:1}}
+.elf{position:absolute;z-index:4;left:calc(100% - 4px);top:8%;width:62%;height:84%;overflow:hidden;pointer-events:none}
+.elf svg{position:absolute;left:0;bottom:0;height:100%;width:auto;transform:translateX(-100%)}
+.door.peek .elf svg{animation:peek 3.6s ease-in-out both}
+@keyframes peek{0%{transform:translateX(-100%)}18%{transform:translateX(-30%) rotate(-6deg)}30%{transform:translateX(-36%) rotate(4deg)}45%{transform:translateX(-32%) rotate(-3deg)}70%{transform:translateX(-34%) rotate(5deg)}85%{transform:translateX(-30%)}100%{transform:translateX(-100%)}}
 .door.flash .in{animation:flash .9s ease-out}
 @keyframes flash{0%{background:radial-gradient(circle,#fff6d8,#ffd36b 40%,#8a0d22)}100%{background:radial-gradient(circle,#8a0d22,#2a0508)}}
 .door .leaf{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 50%;transition:transform 1.15s cubic-bezier(.3,1.35,.45,1)}
@@ -234,7 +244,8 @@ footer b{color:var(--ink)}
 .adv-msg{margin-top:14px;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(200,16,46,.16),rgba(255,211,107,.06))}
 .adv-msg .day{display:block;font:400 21px/1.1 "Pirata One",serif;color:#ffd36b}
 .adv-msg p{margin:4px 0 0;font-size:16px;text-wrap:pretty}
-.adv-msg.pop{animation:hello .5s ease-out}
+.adv-msg.pop{animation:msgpop .5s ease-out}
+@keyframes msgpop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* Der Zettel */
 #adv-note{position:absolute;z-index:4;left:50%;width:min(78%,430px);padding:26px 26px 20px;border-radius:4px;color:#2a1a14;background:linear-gradient(transparent 0 31px,rgba(122,10,28,.12) 31px 32px) 0 52px/100% 32px,radial-gradient(ellipse at 30% 20%,#fffaf0,#f1e6d2 70%,#e6d6bc);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.08);transform:translate(-50%,-50%) rotate(-3deg);will-change:transform}
 #adv-note[hidden]{display:none}
@@ -1151,7 +1162,7 @@ footer b{color:var(--ink)}
       { transform: 'translate(-50%,-50%) translate(220px,-260px) rotate(40deg) scale(.4)', opacity: 0 }
     ], { duration: calm ? 1 : 450, easing: 'ease-in' });
     box.classList.remove('reading');
-    a.onfinish = () => { note.hidden = true; if (lastDoor) lastDoor.focus({ preventScroll: true }); };
+    a.onfinish = () => { note.hidden = true; if (lastDoor) { lastDoor.classList.remove('open'); lastDoor.classList.add('ajar'); lastDoor.focus({ preventScroll: true }); } };
   }
 
   async function openDoor(b, day) {
@@ -1162,7 +1173,11 @@ footer b{color:var(--ink)}
       return say('Türchen ' + day, 'Noch ' + (n === 1 ? 'einen Tag' : n + ' Tage') + ' Geduld, Pirat! 🔒');
     }
     busy = true;
-    if (!b.classList.contains('open')) {
+    if (b.classList.contains('ajar')) {
+      b.classList.remove('ajar', 'peek');
+      b.classList.add('open');
+      await wait(380);
+    } else if (!b.classList.contains('open')) {
       const leaf = b.querySelector('.leaf');
       b.classList.add('opening');
       if (!calm) await leaf.animate([
@@ -1184,7 +1199,7 @@ footer b{color:var(--ink)}
   ORDER.forEach(day => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'door' + (day > today ? ' locked' : '') + (day === today ? ' today' : '') + (opened.includes(day) ? ' open' : '');
+    b.className = 'door' + (day > today ? ' locked' : '') + (day === today ? ' today' : '') + (opened.includes(day) ? ' ajar' : '');
     b.setAttribute('aria-label', 'Türchen ' + day + (day > today ? ' (noch zu)' : ''));
     b.innerHTML = '<span class="in" aria-hidden="true">★</span><span class="leaf" aria-hidden="true"><span class="face front">' + day + '</span><span class="face back"></span></span>';
     b.addEventListener('click', () => openDoor(b, day));
@@ -1196,9 +1211,39 @@ footer b{color:var(--ink)}
     dlg.hidden = false;
     document.documentElement.style.overflow = 'hidden';
     hint();
-    (grid.querySelector('.today:not(.open)') || document.getElementById('adv-x')).focus();
+    elfLater(2500);
+    (grid.querySelector('.today:not(.ajar)') || document.getElementById('adv-x')).focus();
   }
+  // Ab und zu schaut ein Elf aus einem angelehnten Türchen
+  const ELF = '<svg viewBox="0 0 44 56" aria-hidden="true">' +
+    '<path d="M8 22 Q14 2 34 4 Q26 10 30 22Z" fill="#c8102e"/><circle cx="34" cy="4" r="3.6" fill="#fff"/>' +
+    '<path d="M6 34 L-1 27 L9 30Z" fill="#f2c4a0"/>' +
+    '<circle cx="19" cy="34" r="12.5" fill="#f6cfae"/>' +
+    '<rect x="5" y="20" width="28" height="6" rx="3" fill="#f3ece4"/>' +
+    '<circle cx="14" cy="33" r="1.9" fill="#2a1a14"/><circle cx="23" cy="33" r="1.9" fill="#2a1a14"/>' +
+    '<circle cx="14.6" cy="32.4" r=".6" fill="#fff"/><circle cx="23.6" cy="32.4" r=".6" fill="#fff"/>' +
+    '<circle cx="11" cy="38" r="2.4" fill="#ff8a9a" opacity=".6"/><circle cx="26" cy="38" r="2.4" fill="#ff8a9a" opacity=".6"/>' +
+    '<path d="M15 39 Q18.5 42.5 22 39" stroke="#7a2a1c" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="4" cy="48" r="4" fill="#f6cfae"/><path d="M0 56 V50 Q10 44 22 47 V56Z" fill="#1f5a2e"/></svg>';
+  let elfTimer = 0;
+  function elfLater(ms) {
+    clearTimeout(elfTimer);
+    if (calm) return;
+    elfTimer = setTimeout(() => {
+      const doors = [...grid.querySelectorAll('.door.ajar:not(.peek)')];
+      if (!dlg.hidden && note.hidden && doors.length) {
+        const d = doors[Math.floor(Math.random() * doors.length)];
+        if (!d.querySelector('.elf')) { const e = document.createElement('span'); e.className = 'elf'; e.innerHTML = ELF; d.appendChild(e); }
+        d.classList.add('peek');
+        setTimeout(() => d.classList.remove('peek'), 3700);
+      }
+      if (!dlg.hidden) elfLater(rnd(5000, 11000));
+    }, ms);
+  }
+
   function close() {
+    clearTimeout(elfTimer);
+    grid.querySelectorAll('.door.open').forEach(d => { d.classList.remove('open'); d.classList.add('ajar'); });
     note.hidden = true; box.classList.remove('reading');
     dlg.hidden = true;
     document.documentElement.style.overflow = '';
