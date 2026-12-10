@@ -34,7 +34,40 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans
 .rule{width:120px;height:2px;margin:20px auto 0;background:linear-gradient(90deg,transparent,var(--red),transparent)}
 .panel{width:min(100%,420px);opacity:0;background:rgba(10,6,7,.74);border:1px solid rgba(200,16,46,.45);border-radius:18px;padding:22px;backdrop-filter:blur(6px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .panel[hidden]{display:none}
-#home{width:min(100%,640px)}
+#home{width:min(100%,820px)}
+.views{margin:18px 0 6px}
+.hbar{display:grid;gap:8px;margin-top:12px}
+.hbar input{height:46px}
+.hfil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hfil select,.hgrid select{height:44px;width:100%;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:#1a0c0e;color:var(--ink);font:15px Manrope,sans-serif}
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 8px;flex-wrap:wrap}
+#h-form{margin:4px 0 14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+#h-form h3{margin-top:0}
+.hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.hgrid label{display:grid;gap:4px;margin-top:4px}
+.hgrid .wide{grid-column:1/-1}
+.hact{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.hact .go{margin-top:0;min-width:140px}
+#horses{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#horses li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border-left:3px solid var(--red2)}
+#horses li.magisch{border-left-color:#b07cff}
+#horses li.event{border-left-color:#ffb23e}
+#horses .hn{font:700 17px/1.3 Manrope,sans-serif}
+#horses .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#horses .tag{font-size:13px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mute);white-space:nowrap}
+#horses .tag.ev{background:rgba(255,178,62,.16);color:#ffcf85}
+#horses .tag.mg{background:rgba(176,124,255,.16);color:#d6bcff}
+#horses .where{margin-top:6px;font-size:15px}
+#horses .where b{color:var(--mute);font-weight:500}
+#horses .hint{margin-top:2px;font-size:14px;color:var(--mute)}
+#horses .price{text-align:right;white-space:nowrap}
+#horses .price strong{display:block;font:400 26px/1 "Pirata One",serif;color:#ff6b80}
+#horses .price span{font-size:13px;color:var(--mute)}
+#horses .ed{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+#horses .empty{border:0;background:none;color:var(--mute);text-align:center;display:block}
+.src{margin:14px 0 0;font-size:13px;color:var(--mute)}
+.src a{color:var(--ink)}
+@media(max-width:620px){.hfil{grid-template-columns:repeat(2,minmax(0,1fr))}.hgrid{grid-template-columns:minmax(0,1fr)}}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:18px;border-radius:12px;background:rgba(255,255,255,.06)}
 .tab{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:700 15px Manrope,sans-serif;cursor:pointer}
 .tab.on{background:var(--red);color:#fff}
@@ -154,6 +187,55 @@ footer b{color:var(--ink)}
       <h2>Ahoi, <span id="me-name"></span>!</h2>
       <p class="mine">Deine Rolle: <b id="me-role">Mitglied</b></p>
 
+      <div class="tabs views">
+        <button class="tab on" id="nav-horses" type="button">Pferdeliste</button>
+        <button class="tab" id="nav-crew" type="button">Crew</button>
+      </div>
+
+      <div id="v-horses">
+        <div class="hbar">
+          <input id="h-q" type="search" placeholder="Pferd oder Ort suchen …" aria-label="Pferd oder Ort suchen" autocomplete="off">
+          <div class="hfil">
+            <select id="h-ort" aria-label="Ort"><option value="">Alle Orte</option></select>
+            <select id="h-typ" aria-label="Art">
+              <option value="">Alle Arten</option><option>Rasse</option><option>Magisch</option><option>Startpferd</option><option>Belohnung</option>
+            </select>
+            <select id="h-av" aria-label="Verfügbarkeit">
+              <option value="">Immer und Events</option><option value="dauerhaft">Nur dauerhaft</option><option value="event">Nur Events</option><option value="zeitweise">Nur zeitweise</option>
+            </select>
+            <select id="h-sort" aria-label="Sortierung">
+              <option value="name">A–Z</option><option value="preis">Preis ↑</option><option value="preis-d">Preis ↓</option><option value="level">Level ↑</option><option value="ort">Ort</option>
+            </select>
+          </div>
+        </div>
+        <div class="hhead">
+          <span id="h-count" class="note">Lade Pferde …</span>
+          <button class="sm" id="h-add" type="button" hidden>+ Pferd hinzufügen</button>
+        </div>
+        <form id="h-form" hidden novalidate>
+          <h3 id="hf-title">Pferd hinzufügen</h3>
+          <div class="hgrid">
+            <label>Name<input id="hf-name" maxlength="60"></label>
+            <label>Art<select id="hf-typ"><option>Rasse</option><option>Magisch</option><option>Startpferd</option><option>Belohnung</option></select></label>
+            <label>Preis (Star Coins)<input id="hf-preis" type="number" min="0" max="99999" inputmode="numeric"></label>
+            <label>Ab Level<input id="hf-level" type="number" min="0" max="99" inputmode="numeric"></label>
+            <label class="wide">Ort<input id="hf-ort" maxlength="80" list="ort-list"></label>
+            <label>Verfügbar<select id="hf-av"><option value="dauerhaft">Dauerhaft</option><option value="event">Nur bei Event</option><option value="zeitweise">Zeitweise</option></select></label>
+            <label>Event<input id="hf-event" maxlength="40" placeholder="z. B. Halloween"></label>
+            <label class="wide">Hinweis<input id="hf-hint" maxlength="200" placeholder="z. B. 8 Varianten"></label>
+          </div>
+          <datalist id="ort-list"></datalist>
+          <p class="msg" id="hf-msg" role="alert"></p>
+          <div class="hact">
+            <button class="sm" id="hf-cancel" type="button">Abbrechen</button>
+            <button class="go" type="submit">Speichern</button>
+          </div>
+        </form>
+        <ul id="horses"></ul>
+        <p class="src">Daten: <a href="https://jorvikipedia.fandom.com/" target="_blank" rel="noopener">Jorvikipedia (Fandom)</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" target="_blank" rel="noopener">CC BY-SA</a>, Stand Dezember 2026. Ohne Gewähr, Preise können sich im Spiel ändern.</p>
+      </div>
+
+      <div id="v-crew" hidden>
       <div id="captain" hidden>
         <h3>Club-Code für neue Mitglieder</h3>
         <div id="codebox">
@@ -167,9 +249,10 @@ footer b{color:var(--ink)}
       <p class="note" id="adm-note" hidden></p>
       <p class="msg" id="adm-msg" role="alert"></p>
       <ul id="crew"></ul>
+      </div>
 
       <h3>Bald in der App</h3>
-      <div class="soon"><div>Pferdeliste</div><div>Termine</div><div>Rangliste</div></div>
+      <div class="soon"><div>Termine</div><div>Rangliste</div><div>Karte</div></div>
       <div class="foot"><button class="ghost" id="logout" type="button">Abmelden</button></div>
     </section>
   </div>
@@ -212,7 +295,10 @@ footer b{color:var(--ink)}
     if (t.includes('Invalid login')) return 'Gamertag, Nachname oder Passwort stimmt nicht.';
     if (t.includes('already registered')) return 'Diesen Namen gibt es schon in der Crew.';
     if (t.includes('Failed to fetch')) return 'Keine Verbindung. Bist du online?';
-    return 'Das hat nicht geklappt. Versuch es bitte nochmal.';
+    if (t.includes('confirmation email') || t.includes('not confirmed')) return 'Supabase will eine Bestätigungs-Mail schicken. In Supabase „Confirm email“ ausschalten.';
+    if (t.includes('signups are disabled') || t.includes('logins are disabled')) return 'Registrieren ist in Supabase gerade ausgeschaltet („Enable Email provider“ einschalten).';
+    if (t.includes('rate limit')) return 'Zu viele Versuche. Bitte warte ein paar Minuten.';
+    return 'Das hat nicht geklappt (' + t.slice(0, 120) + ').';
   };
 
   const show = view => {
@@ -313,6 +399,148 @@ footer b{color:var(--ink)}
     renderCrew();
   };
 
+  // ===================== Pferdeliste =====================
+  let horses = [], editId = null;
+  const canEditHorses = () => me && ['dev', 'kapitaen', 'offizier'].includes(me.role);
+  const AV = { dauerhaft: 'Dauerhaft', event: 'Event', zeitweise: 'Zeitweise' };
+
+  const showView = v => {
+    $('v-horses').hidden = v !== 'horses';
+    $('v-crew').hidden = v !== 'crew';
+    $('nav-horses').classList.toggle('on', v === 'horses');
+    $('nav-crew').classList.toggle('on', v === 'crew');
+  };
+  $('nav-horses').addEventListener('click', () => showView('horses'));
+  $('nav-crew').addEventListener('click', () => showView('crew'));
+
+  const fillOrte = () => {
+    const orte = [...new Set(horses.flatMap(h => String(h.ort || '').split(',').map(norm)).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'de'));
+    const sel = $('h-ort'), cur = sel.value;
+    sel.replaceChildren(el('option', '', 'Alle Orte'), ...orte.map(o => { const op = el('option', '', o); op.value = o; return op; }));
+    sel.firstChild.value = '';
+    sel.value = orte.includes(cur) ? cur : '';
+    $('ort-list').replaceChildren(...orte.map(o => { const op = el('option'); op.value = o; return op; }));
+  };
+
+  const renderHorses = () => {
+    const q = key($('h-q').value), ort = $('h-ort').value, typ = $('h-typ').value, av = $('h-av').value, sort = $('h-sort').value;
+    let list = horses.filter(h =>
+      (!q || key(h.name + ' ' + h.ort + ' ' + h.event + ' ' + h.hinweis).includes(q)) &&
+      (!ort || String(h.ort).split(',').map(norm).includes(ort)) &&
+      (!typ || h.typ === typ) &&
+      (!av || h.verfuegbar === av));
+    const num = (v, d) => (v === null || v === undefined ? d : v);
+    const by = {
+      name: (a, b) => a.name.localeCompare(b.name, 'de'),
+      preis: (a, b) => num(a.preis, 1e9) - num(b.preis, 1e9) || a.name.localeCompare(b.name, 'de'),
+      'preis-d': (a, b) => num(b.preis, -1) - num(a.preis, -1) || a.name.localeCompare(b.name, 'de'),
+      level: (a, b) => num(a.level, 1e9) - num(b.level, 1e9) || a.name.localeCompare(b.name, 'de'),
+      ort: (a, b) => String(a.ort).localeCompare(String(b.ort), 'de') || a.name.localeCompare(b.name, 'de')
+    };
+    list.sort(by[sort] || by.name);
+    $('h-count').textContent = list.length === horses.length
+      ? horses.length + ' Pferde'
+      : list.length + ' von ' + horses.length + ' Pferden';
+    const ul = $('horses');
+    if (!list.length) {
+      ul.replaceChildren(el('li', 'empty', horses.length ? 'Kein Pferd passt zu deiner Suche.' : 'Noch keine Pferde eingetragen.'));
+      return;
+    }
+    const edit = canEditHorses();
+    ul.replaceChildren(...list.map(h => {
+      const li = el('li', (h.typ === 'Magisch' ? 'magisch ' : '') + (h.verfuegbar !== 'dauerhaft' ? 'event' : ''));
+      const main = el('div');
+      main.append(el('div', 'hn', h.name));
+      const tags = el('div', 'tags');
+      tags.append(el('span', 'tag' + (h.typ === 'Magisch' ? ' mg' : ''), h.typ));
+      if (h.verfuegbar !== 'dauerhaft') tags.append(el('span', 'tag ev', (h.event ? h.event : AV[h.verfuegbar]) + (h.verfuegbar === 'event' ? ' · nur zum Event' : ' · zeitweise')));
+      if (h.level !== null && h.level !== undefined) tags.append(el('span', 'tag', 'ab Level ' + h.level));
+      main.append(tags);
+      const where = el('div', 'where');
+      where.append(el('b', '', 'Ort: '), document.createTextNode(h.ort || 'unbekannt'));
+      main.append(where);
+      if (h.hinweis) main.append(el('div', 'hint', h.hinweis));
+      const price = el('div', 'price');
+      if (h.preis === null || h.preis === undefined) price.append(el('strong', '', '?'), el('span', '', h.typ === 'Belohnung' ? 'Belohnung' : 'Preis unbekannt'));
+      else if (h.preis === 0) price.append(el('strong', '', 'gratis'), el('span', '', ''));
+      else price.append(el('strong', '', h.preis.toLocaleString('de-DE')), el('span', '', 'Star Coins'));
+      li.append(main, price);
+      if (edit) {
+        const ed = el('div', 'ed');
+        const b1 = el('button', 'sm', 'Bearbeiten'); b1.type = 'button';
+        const b2 = el('button', 'sm', 'Löschen'); b2.type = 'button';
+        b1.addEventListener('click', () => openForm(h));
+        b2.addEventListener('click', async () => {
+          if (!b2.classList.contains('sure')) { b2.classList.add('sure'); b2.textContent = 'Wirklich löschen?'; return; }
+          b2.disabled = true;
+          const { error } = await sb.from('horses').delete().eq('id', h.id);
+          if (error) { b2.disabled = false; $('h-count').textContent = errText(error); return; }
+          await loadHorses();
+        });
+        ed.append(b1, b2);
+        li.append(ed);
+      }
+      return li;
+    }));
+  };
+
+  const loadHorses = async () => {
+    const { data, error } = await sb.from('horses').select('*').order('name');
+    if (error) { $('h-count').textContent = 'Pferdeliste konnte nicht geladen werden.'; horses = []; $('horses').replaceChildren(); return; }
+    horses = data || [];
+    $('h-add').hidden = !canEditHorses();
+    fillOrte();
+    renderHorses();
+  };
+
+  const openForm = h => {
+    editId = h ? h.id : null;
+    $('hf-title').textContent = h ? h.name + ' bearbeiten' : 'Pferd hinzufügen';
+    $('hf-name').value = h ? h.name : '';
+    $('hf-typ').value = h ? h.typ : 'Rasse';
+    $('hf-preis').value = h && h.preis !== null ? h.preis : '';
+    $('hf-level').value = h && h.level !== null ? h.level : '';
+    $('hf-ort').value = h ? h.ort : '';
+    $('hf-av').value = h ? h.verfuegbar : 'dauerhaft';
+    $('hf-event').value = h ? h.event : '';
+    $('hf-hint').value = h ? h.hinweis : '';
+    msg('hf-msg', '');
+    $('h-form').hidden = false;
+    $('h-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('hf-name').focus({ preventScroll: true });
+  };
+  $('h-add').addEventListener('click', () => openForm(null));
+  $('hf-cancel').addEventListener('click', () => { $('h-form').hidden = true; });
+
+  $('h-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const toInt = v => (String(v).trim() === '' ? null : Math.max(0, parseInt(v, 10) || 0));
+    const row = {
+      name: norm($('hf-name').value),
+      typ: $('hf-typ').value,
+      preis: toInt($('hf-preis').value),
+      level: toInt($('hf-level').value),
+      ort: norm($('hf-ort').value),
+      verfuegbar: $('hf-av').value,
+      event: norm($('hf-event').value),
+      hinweis: norm($('hf-hint').value),
+      updated_at: new Date().toISOString()
+    };
+    if (!row.name) return msg('hf-msg', 'Bitte einen Namen eingeben.');
+    busy(f, true); msg('hf-msg', 'Speichere …', true);
+    const { error } = editId
+      ? await sb.from('horses').update(row).eq('id', editId)
+      : await sb.from('horses').insert(row);
+    busy(f, false);
+    if (error) return msg('hf-msg', errText(error));
+    f.hidden = true;
+    await loadHorses();
+  });
+
+  ['h-q', 'h-ort', 'h-typ', 'h-av', 'h-sort'].forEach(id => $(id).addEventListener('input', renderHorses));
+
   const enter = async userId => {
     const { data, error } = await sb.from('profiles').select('id, first, last, role').eq('id', userId).single();
     if (error || !data) { await sb.auth.signOut(); throw new Error('Kein Profil'); }
@@ -323,6 +551,8 @@ footer b{color:var(--ink)}
     $('auth').hidden = true;
     $('home').hidden = false;
     msg('adm-msg', '');
+    showView('horses');
+    loadHorses();
     await loadCrew();
     if (isLead()) {
       const { data: code } = await sb.rpc('get_club_code');
@@ -340,7 +570,8 @@ footer b{color:var(--ink)}
 
   $('logout').addEventListener('click', async () => {
     await sb.auth.signOut();
-    me = null; crew = [];
+    me = null; crew = []; horses = [];
+    $('h-form').hidden = true;
     $('home').hidden = true;
     $('auth').hidden = false;
     show('f-login');
