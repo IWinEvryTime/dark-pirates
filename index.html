@@ -202,7 +202,9 @@ footer b{color:var(--ink)}
 @keyframes ping{50%{transform:scale(1.35)}}
 #adv{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(5,2,3,.78);backdrop-filter:blur(4px)}
 #adv[hidden]{display:none}
-.adv-box{position:relative;width:min(100%,940px);max-height:100%;overflow:auto;padding:18px;border:1px solid rgba(200,16,46,.55);border-radius:18px;background:#0d0708;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:hello .45s ease-out}
+.adv-box{position:relative;width:min(100%,940px);max-height:100%;overflow:auto;overflow-x:hidden;padding:18px;border:1px solid rgba(200,16,46,.55);border-radius:18px;background:#0d0708;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:hello .45s ease-out}
+.adv-head,.adv-cover,.adv-msg{transition:filter .5s ease}
+.adv-box.reading .adv-head,.adv-box.reading .adv-cover,.adv-box.reading .adv-msg{filter:blur(5px) brightness(.6)}
 .adv-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .adv-head h2{font-size:clamp(28px,5vw,40px)}
 #adv-x{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
@@ -210,24 +212,40 @@ footer b{color:var(--ink)}
 .adv-cover{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:url(advent.webp) center/cover #2a0c10;box-shadow:inset 0 0 0 1px rgba(255,211,107,.35)}
 .adv-cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,7,.1),rgba(10,6,7,.35))}
 .doors{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,10px);padding:clamp(6px,1.4vw,14px)}
-.door{position:relative;padding:0;border:0;background:none;cursor:pointer;perspective:600px;font:inherit;color:inherit}
-.door .in{position:absolute;inset:0;display:grid;place-items:center;border-radius:8px;background:radial-gradient(circle,#7a0a1c,#2a0508);color:#ffd36b;font-size:clamp(14px,2.6vw,24px);box-shadow:inset 0 0 12px rgba(0,0,0,.7)}
-.door .leaf{position:absolute;inset:0;display:grid;place-items:center;border:1.5px dashed rgba(255,211,107,.75);border-radius:8px;background:rgba(10,6,7,.28);backdrop-filter:blur(.5px);color:#fff4d6;font:400 clamp(18px,3.6vw,34px)/1 "Pirata One",serif;text-shadow:0 2px 6px #000,0 0 12px rgba(0,0,0,.8);transform-origin:0 50%;transition:transform .8s cubic-bezier(.3,.7,.3,1),background .2s;backface-visibility:hidden}
-.door:not(.open) .in{visibility:hidden}
-.door:hover .leaf{background:rgba(200,16,46,.3)}
+.door{position:relative;padding:0;border:0;background:none;cursor:pointer;perspective:700px;font:inherit;color:inherit}
+.door.open,.door.opening{z-index:2}
+.door .in{position:absolute;inset:0;display:grid;place-items:center;border-radius:8px;background:radial-gradient(circle,#8a0d22,#2a0508);color:#ffd36b;font-size:clamp(14px,2.6vw,24px);box-shadow:inset 0 0 14px rgba(0,0,0,.8)}
+.door:not(.open):not(.opening) .in{visibility:hidden}
+.door.flash .in{animation:flash .9s ease-out}
+@keyframes flash{0%{background:radial-gradient(circle,#fff6d8,#ffd36b 40%,#8a0d22)}100%{background:radial-gradient(circle,#8a0d22,#2a0508)}}
+.door .leaf{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 50%;transition:transform 1.15s cubic-bezier(.3,1.35,.45,1)}
+.door .face{position:absolute;inset:0;border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.door .front{display:grid;place-items:center;border:1.5px dashed rgba(255,211,107,.75);background:rgba(10,6,7,.28);color:#fff4d6;font:400 clamp(18px,3.6vw,34px)/1 "Pirata One",serif;text-shadow:0 2px 6px #000,0 0 12px rgba(0,0,0,.8);transition:background .2s}
+.door .back{transform:rotateY(180deg);border:1.5px solid rgba(255,211,107,.6);background:linear-gradient(90deg,#2a070c,#5a0d18 60%,#3a0a12);box-shadow:inset 0 0 10px rgba(0,0,0,.6)}
+.door .back::after{content:"";position:absolute;right:12%;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#ffd36b;box-shadow:0 0 6px #ffd36b}
+.door:hover:not(.open) .front{background:rgba(200,16,46,.3)}
 .door:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
-.door.locked .leaf{cursor:not-allowed}
-.door.today:not(.open) .leaf{border-style:solid;border-color:#ffd36b;box-shadow:0 0 0 2px rgba(255,211,107,.35),0 0 18px rgba(255,211,107,.6);animation:today 1.8s ease-in-out infinite alternate}
+.door.locked{cursor:not-allowed}
+.door.today:not(.open) .front{border-style:solid;border-color:#ffd36b;box-shadow:0 0 0 2px rgba(255,211,107,.35),0 0 18px rgba(255,211,107,.6);animation:today 1.8s ease-in-out infinite alternate}
 @keyframes today{to{box-shadow:0 0 0 3px rgba(255,211,107,.55),0 0 28px rgba(255,211,107,.85)}}
-.door.open .leaf{transform:rotateY(-108deg);background:linear-gradient(90deg,#3a0a12,#5a0d18)}
+.door.open .leaf{transform:rotateY(-118deg)}
 .door.shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.adv-msg{margin-top:14px;padding:16px 18px;min-height:96px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(200,16,46,.16),rgba(255,211,107,.06))}
-.adv-msg .day{display:block;font:400 22px/1.1 "Pirata One",serif;color:#ffd36b}
-.adv-msg p{margin:6px 0 0;font-size:17px;text-wrap:pretty}
+.adv-msg{margin-top:14px;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(200,16,46,.16),rgba(255,211,107,.06))}
+.adv-msg .day{display:block;font:400 21px/1.1 "Pirata One",serif;color:#ffd36b}
+.adv-msg p{margin:4px 0 0;font-size:16px;text-wrap:pretty}
 .adv-msg.pop{animation:hello .5s ease-out}
-@media(max-width:560px){.adv-box{padding:12px}.doors{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}.adv-cover{aspect-ratio:3/4;background-position:58% center}}
-@media(prefers-reduced-motion:reduce){.door .leaf{transition:none}.door.today .leaf,#adv-btn.new::after{animation:none}}
+/* Der Zettel */
+#adv-note{position:absolute;z-index:4;left:50%;width:min(78%,430px);padding:26px 26px 20px;border-radius:4px;color:#2a1a14;background:linear-gradient(transparent 0 31px,rgba(122,10,28,.12) 31px 32px) 0 52px/100% 32px,radial-gradient(ellipse at 30% 20%,#fffaf0,#f1e6d2 70%,#e6d6bc);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.08);transform:translate(-50%,-50%) rotate(-3deg);will-change:transform}
+#adv-note[hidden]{display:none}
+#adv-note::before{content:"";position:absolute;top:-12px;left:50%;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff5c74,#c8102e 55%,#7a0a1c);box-shadow:0 3px 6px rgba(0,0,0,.4)}
+#adv-note .nd{display:block;font:400 clamp(26px,5vw,34px)/1 "Pirata One",serif;color:#a50d26}
+#adv-note p{margin:10px 0 18px;font:500 clamp(16px,2.4vw,19px)/1.6 Manrope,sans-serif;text-wrap:pretty}
+#adv-note button{display:block;margin-left:auto;min-height:42px;padding:0 16px;border:1px solid rgba(122,10,28,.4);border-radius:999px;background:transparent;color:#7a0a1c;font:700 14px Manrope,sans-serif;cursor:pointer}
+#adv-note button:hover{background:rgba(200,16,46,.1)}
+.adv-flake{position:absolute;z-index:3;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.9);pointer-events:none}
+@media(max-width:560px){.adv-box{padding:12px}.doors{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}.adv-cover{aspect-ratio:3/4;background-position:58% center}#adv-note{width:86%;padding:22px 18px 16px}}
+@media(prefers-reduced-motion:reduce){.door .leaf{transition:none}.door.today .front,#adv-btn.new::after{animation:none}}
 </style>
 </head>
 <body>
@@ -253,6 +271,11 @@ footer b{color:var(--ink)}
     </div>
     <div class="adv-cover"><div class="doors" id="adv-doors"></div></div>
     <div class="adv-msg" id="adv-msg" aria-live="polite"></div>
+    <div id="adv-note" role="dialog" aria-labelledby="adv-note-day" hidden>
+      <span class="nd" id="adv-note-day"></span>
+      <p id="adv-note-text"></p>
+      <button id="adv-note-back" type="button">Zurück zum Kalender</button>
+    </div>
   </div>
 </div>
 
@@ -1044,14 +1067,23 @@ footer b{color:var(--ink)}
   ];
   const ORDER = [7, 15, 2, 22, 11, 19, 4, 13, 24, 9, 17, 1, 20, 6, 14, 3, 23, 10, 12, 18, 8, 21, 5, 16];
   const KEY = 'dp-advent-' + year;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let opened = [];
   try { opened = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch (e) {} };
+  const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
+  const rnd = (a, b) => a + Math.random() * (b - a);
 
   const dlg = document.getElementById('adv');
+  const box = dlg.querySelector('.adv-box');
+  const cover = dlg.querySelector('.adv-cover');
   const grid = document.getElementById('adv-doors');
   const msg = document.getElementById('adv-msg');
-  let lastFocus = null;
+  const note = document.getElementById('adv-note');
+  const noteDay = document.getElementById('adv-note-day');
+  const noteText = document.getElementById('adv-note-text');
+  const noteBack = document.getElementById('adv-note-back');
+  let lastFocus = null, lastDoor = null, busy = false;
 
   function badge() { btn.classList.toggle('new', !opened.includes(today)); }
   function say(title, text) {
@@ -1061,23 +1093,101 @@ footer b{color:var(--ink)}
     const p = document.createElement('p'); p.textContent = text;
     msg.append(t, p);
   }
+  function hint() {
+    if (opened.includes(today)) say('Heute schon geöffnet', 'Tipp ein offenes Türchen an, dann fliegt sein Zettel nochmal heraus. ❄️');
+    else say('Schön, dass du da bist!', 'Das Türchen von heute leuchtet golden. Tipp es an! 🎁');
+  }
+  const centerIn = (el, ref) => {
+    const a = el.getBoundingClientRect(), b = ref.getBoundingClientRect();
+    return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2 + ref.scrollTop };
+  };
+
+  // Schneesturm: Flocken wirbeln aus dem Türchen zur Mitte
+  function blizzard(from, to) {
+    if (calm) return;
+    for (let i = 0; i < 70; i++) {
+      const f = document.createElement('span');
+      f.className = 'adv-flake';
+      f.style.setProperty('--s', rnd(3, 8).toFixed(1) + 'px');
+      f.style.left = from.x + 'px'; f.style.top = from.y + 'px';
+      box.appendChild(f);
+      const mx = (from.x + to.x) / 2 + rnd(-160, 160), my = (from.y + to.y) / 2 + rnd(-140, 60);
+      const ex = to.x + rnd(-260, 260), ey = to.y + rnd(-200, 200);
+      f.animate([
+        { transform: 'translate(-50%,-50%) scale(.3)', opacity: 0 },
+        { transform: 'translate(-50%,-50%) translate(' + rnd(-20, 20) + 'px,' + rnd(-20, 20) + 'px) scale(1)', opacity: 1, offset: .1 },
+        { transform: 'translate(-50%,-50%) translate(' + (mx - from.x) + 'px,' + (my - from.y) + 'px) scale(1)', opacity: .9, offset: .55 },
+        { transform: 'translate(-50%,-50%) translate(' + (ex - from.x) + 'px,' + (ey - from.y) + 'px) scale(.6)', opacity: 0 }
+      ], { duration: rnd(1100, 2000), delay: rnd(0, 350), easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'both' }).onfinish = () => f.remove();
+    }
+  }
+
+  // Zettel weht aus dem Türchen in den Vordergrund
+  function showNote(door, day) {
+    noteDay.textContent = day === 24 ? 'Heiligabend 🎄' : day + '. Dezember';
+    noteText.textContent = TEXT[day - 1];
+    const c = centerIn(cover, box);
+    note.style.top = c.y + 'px';
+    note.hidden = false;
+    box.classList.add('reading');
+    lastDoor = door;
+    const from = centerIn(door, box);
+    const dx = from.x - c.x, dy = from.y - c.y;
+    const base = 'translate(-50%,-50%) ';
+    blizzard(from, c);
+    note.animate([
+      { transform: base + 'translate(' + dx + 'px,' + dy + 'px) scale(.06) rotate(0deg)', opacity: 0 },
+      { transform: base + 'translate(' + dx + 'px,' + (dy - 30) + 'px) scale(.16) rotate(-40deg)', opacity: 1, offset: .12 },
+      { transform: base + 'translate(' + (dx * .45 + 140) + 'px,' + (dy * .45 - 90) + 'px) scale(.5) rotate(170deg)', offset: .42 },
+      { transform: base + 'translate(-70px,-40px) scale(.88) rotate(310deg)', offset: .7 },
+      { transform: base + 'translate(18px,8px) scale(1.05) rotate(352deg)', offset: .86 },
+      { transform: base + 'translate(0,0) scale(1) rotate(357deg)' }
+    ], { duration: calm ? 1 : 1700, easing: 'cubic-bezier(.25,.6,.35,1)' }).onfinish = () => noteBack.focus({ preventScroll: true });
+  }
+  function hideNote() {
+    if (note.hidden) return;
+    const a = note.animate([
+      { transform: 'translate(-50%,-50%) rotate(-3deg)', opacity: 1 },
+      { transform: 'translate(-50%,-50%) translate(220px,-260px) rotate(40deg) scale(.4)', opacity: 0 }
+    ], { duration: calm ? 1 : 450, easing: 'ease-in' });
+    box.classList.remove('reading');
+    a.onfinish = () => { note.hidden = true; if (lastDoor) lastDoor.focus({ preventScroll: true }); };
+  }
+
+  async function openDoor(b, day) {
+    if (busy) return;
+    if (day > today) {
+      b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+      const n = day - today;
+      return say('Türchen ' + day, 'Noch ' + (n === 1 ? 'einen Tag' : n + ' Tage') + ' Geduld, Pirat! 🔒');
+    }
+    busy = true;
+    if (!b.classList.contains('open')) {
+      const leaf = b.querySelector('.leaf');
+      b.classList.add('opening');
+      if (!calm) await leaf.animate([
+        { transform: 'rotateY(0)' }, { transform: 'rotateY(-9deg)' }, { transform: 'rotateY(-2deg)' },
+        { transform: 'rotateY(-12deg)' }, { transform: 'rotateY(0)' }
+      ], { duration: 420, easing: 'ease-in-out' }).finished;
+      b.classList.add('open', 'flash');
+      b.classList.remove('opening');
+      if (!opened.includes(day)) { opened.push(day); save(); badge(); }
+      await wait(480);
+      setTimeout(() => b.classList.remove('flash'), 900);
+    }
+    showNote(b, day);
+    await wait(900);
+    busy = false;
+    hint();
+  }
 
   ORDER.forEach(day => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'door' + (day > today ? ' locked' : '') + (day === today ? ' today' : '') + (opened.includes(day) ? ' open' : '');
     b.setAttribute('aria-label', 'Türchen ' + day + (day > today ? ' (noch zu)' : ''));
-    b.innerHTML = '<span class="in" aria-hidden="true">★</span><span class="leaf" aria-hidden="true">' + day + '</span>';
-    b.addEventListener('click', () => {
-      if (day > today) {
-        b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-        const n = day - today;
-        return say('Türchen ' + day, 'Noch ' + (n === 1 ? 'einen Tag' : n + ' Tage') + ' Geduld, Pirat! 🔒');
-      }
-      b.classList.add('open');
-      if (!opened.includes(day)) { opened.push(day); save(); badge(); }
-      say(day === 24 ? 'Heiligabend 🎄' : day + '. Dezember', TEXT[day - 1]);
-    });
+    b.innerHTML = '<span class="in" aria-hidden="true">★</span><span class="leaf" aria-hidden="true"><span class="face front">' + day + '</span><span class="face back"></span></span>';
+    b.addEventListener('click', () => openDoor(b, day));
     grid.appendChild(b);
   });
 
@@ -1085,11 +1195,11 @@ footer b{color:var(--ink)}
     lastFocus = document.activeElement;
     dlg.hidden = false;
     document.documentElement.style.overflow = 'hidden';
-    if (opened.includes(today)) say(today + '. Dezember', TEXT[today - 1]);
-    else say('Schön, dass du da bist!', 'Das Türchen von heute leuchtet golden. Tipp es an! 🎁');
-    (grid.querySelector('.today') || document.getElementById('adv-x')).focus();
+    hint();
+    (grid.querySelector('.today:not(.open)') || document.getElementById('adv-x')).focus();
   }
   function close() {
+    note.hidden = true; box.classList.remove('reading');
     dlg.hidden = true;
     document.documentElement.style.overflow = '';
     if (lastFocus) lastFocus.focus();
@@ -1098,8 +1208,15 @@ footer b{color:var(--ink)}
   badge();
   btn.addEventListener('click', open);
   document.getElementById('adv-x').addEventListener('click', close);
-  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dlg.hidden) close(); });
+  noteBack.addEventListener('click', hideNote);
+  dlg.addEventListener('click', e => {
+    if (e.target === dlg) return note.hidden ? close() : hideNote();
+    if (!note.hidden && !note.contains(e.target) && !busy) { e.stopPropagation(); hideNote(); }
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || dlg.hidden) return;
+    note.hidden ? close() : hideNote();
+  });
 })();
 </script>
 </body>
