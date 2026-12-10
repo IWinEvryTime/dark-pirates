@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark Pirates App</title>
+<meta name="description" content="Die Club-App der Dark Pirates.">
+<meta name="theme-color" content="#0a0607">
+<link rel="icon" href="logo.webp" type="image/webp">
+<link rel="apple-touch-icon" href="logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a club's own app, dramatic opening, then a calm login
+   IDEA a pirate ship's muster: the greeting is unfurled, then each sailor signs on with their name
+   PICTURE the club image full screen under a red-black veil, greeting in pirate type
+   COLOUR black ground, blood red #c8102e, bone white #f3ece4 ink
+   TYPE Pirata One for headings + Manrope for forms and text
+   LAYOUT one centred column: greeting, then the login card or the crew; credit at the bottom */
+:root{color-scheme:dark;--bg:#0a0607;--red:#c8102e;--red2:#7a0a1c;--ink:#f3ece4;--mute:#c4b4b1;--line:#5a2a31}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(58,8,16,.78) 0%,rgba(22,6,8,.86) 55%,rgba(10,6,7,.94) 100%),url(logo.webp) 62% 50%/cover no-repeat var(--bg)}
+.waves{position:absolute;left:0;right:0;bottom:0;height:22%;opacity:.55}
+.waves svg{width:100%;height:100%;display:block}
+.stage{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:32px max(16px,5vw) 16px}
+.wrap{margin-block:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:28px;padding-block:16px}
+#welcome{text-align:center;opacity:0;width:min(100%,720px)}
+#welcome .hi{display:block;font:400 clamp(26px,5.5vw,40px)/1.05 "Pirata One",serif;color:var(--mute)}
+#welcome h1{margin:.12em 0 0;font:400 clamp(44px,10vw,84px)/1 "Pirata One",serif;text-wrap:balance;text-shadow:0 0 30px rgba(200,16,46,.55)}
+#welcome h1 b{font-weight:400;color:var(--red)}
+.rule{width:120px;height:2px;margin:20px auto 0;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.panel{width:min(100%,420px);opacity:0;background:rgba(10,6,7,.74);border:1px solid rgba(200,16,46,.45);border-radius:18px;padding:22px;backdrop-filter:blur(6px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.panel[hidden]{display:none}
+#home{width:min(100%,640px)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:18px;border-radius:12px;background:rgba(255,255,255,.06)}
+.tab{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:700 15px Manrope,sans-serif;cursor:pointer}
+.tab.on{background:var(--red);color:#fff}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+form{display:grid;gap:6px}
+form[hidden]{display:none}
+label{font-size:14px;color:var(--mute);margin-top:8px}
+label small{font-size:13px;opacity:.85}
+input{width:100%;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.06);color:var(--ink);font:16px Manrope,sans-serif}
+input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.3)}
+.go{margin-top:14px;min-height:48px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 16px Manrope,sans-serif;cursor:pointer}
+.go:hover{background:#dd1636}
+.go:disabled{opacity:.5;cursor:wait}
+.ghost{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mute);font:600 15px Manrope,sans-serif;cursor:pointer}
+.ghost:hover{color:var(--ink);border-color:var(--red)}
+.msg{min-height:1.4em;margin:6px 0 0;font-size:14px;color:#ff8a9a}
+.msg.ok{color:var(--mute)}
+.msg:empty{min-height:0}
+.note{margin:4px 0 0;font-size:13px;color:var(--mute)}
+#status{margin:0 0 12px;font-size:14px;color:#ff8a9a}
+#status:empty{display:none}
+h2{margin:0;font:400 clamp(32px,6vw,44px)/1.05 "Pirata One",serif}
+h2 span{color:var(--red)}
+h3{margin:22px 0 10px;font:700 15px Manrope,sans-serif;color:var(--mute)}
+.mine{margin:6px 0 0;color:var(--mute);font-size:15px}
+.mine b{color:#ff6b80}
+#crew{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+#crew.adm{grid-template-columns:minmax(0,1fr)}
+#crew li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid transparent}
+#crew li.me{border-color:var(--red)}
+#crew .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--red2);font:700 13px Manrope,sans-serif}
+#crew .who{display:grid;min-width:0;flex:1 1 140px}
+#crew .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+#crew .rl{font-size:13px;color:var(--mute)}
+#crew .r-dev{color:#ffd0d6;font-weight:700}
+#crew .r-kapitaen{color:#ff6b80;font-weight:700}
+#crew .r-offizier{color:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.ctl select,.ctl input{height:40px;width:auto;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#1a0c0e;color:var(--ink);font:15px Manrope,sans-serif}
+.ctl input{width:150px}
+.sm{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--mute);font:600 14px Manrope,sans-serif;cursor:pointer}
+.sm:hover{color:var(--ink);border-color:var(--red)}
+.sm.sure{border-color:var(--red);color:#fff;background:var(--red2)}
+.pw-row{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.pw-row[hidden]{display:none}
+#codebox{margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#codebox input{flex:1 1 180px;height:44px}
+.soon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.soon div{padding:12px;border-radius:10px;border:1px dashed var(--line);font-size:14px;color:var(--mute);text-align:center}
+.foot{display:flex;justify-content:flex-end;margin-top:20px}
+footer{padding-top:12px;text-align:center;font-size:13px;color:var(--mute)}
+footer b{color:var(--ink)}
+.play #welcome{animation:hello 1.8s ease-out .3s forwards}
+.play .panel{animation:hello 1s ease-out 1.9s forwards}
+.show #welcome,.show .panel{opacity:1}
+@keyframes hello{0%{opacity:0;transform:translateY(14px);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
+@media(max-width:480px){.soon{grid-template-columns:1fr}.panel{padding:18px}}
+@media(prefers-reduced-motion:reduce){.play #welcome,.play .panel{animation:none}#welcome,.panel{opacity:1}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="waves">
+    <svg viewBox="0 0 1200 200" preserveAspectRatio="none">
+      <path d="M0 90 Q150 50 300 90 T600 90 T900 90 T1200 90 V200 H0Z" fill="#2a070c"/>
+      <path d="M0 130 Q150 95 300 130 T600 130 T900 130 T1200 130 V200 H0Z" fill="#1a0508"/>
+      <path d="M0 165 Q150 140 300 165 T600 165 T900 165 T1200 165 V200 H0Z" fill="#0f0305"/>
+    </svg>
+  </div>
+</div>
+
+<main class="stage" id="stage">
+  <div class="wrap">
+    <section id="welcome">
+      <span class="hi">Herzlich willkommen</span>
+      <h1>in der <b>Dark Pirates</b> App</h1>
+      <div class="rule"></div>
+    </section>
+
+    <section class="panel" id="auth" aria-label="Anmeldung">
+      <p id="status" role="status"></p>
+      <div class="tabs">
+        <button class="tab on" id="tab-login" type="button">Anmelden</button>
+        <button class="tab" id="tab-reg" type="button">Registrieren</button>
+      </div>
+
+      <form id="f-login" novalidate>
+        <label for="l-first">Gamertag <small>(Vorname)</small></label>
+        <input id="l-first" autocomplete="username" maxlength="30">
+        <label for="l-last">Ingame-Nachname</label>
+        <input id="l-last" autocomplete="off" maxlength="30">
+        <label for="l-pw">Passwort</label>
+        <input id="l-pw" type="password" autocomplete="current-password">
+        <p class="msg" id="l-msg" role="alert"></p>
+        <button class="go" type="submit">Einloggen</button>
+        <p class="note">Passwort vergessen? Sag der Kapitänin oder einem Offizier Bescheid, die können es dir zurücksetzen.</p>
+      </form>
+
+      <form id="f-reg" hidden novalidate>
+        <label for="r-first">Gamertag <small>(Vorname)</small></label>
+        <input id="r-first" autocomplete="username" maxlength="30">
+        <label for="r-last">Ingame-Nachname</label>
+        <input id="r-last" autocomplete="off" maxlength="30">
+        <label for="r-pw">Passwort <small>(mindestens 6 Zeichen)</small></label>
+        <input id="r-pw" type="password" autocomplete="new-password">
+        <label for="r-pw2">Passwort wiederholen</label>
+        <input id="r-pw2" type="password" autocomplete="new-password">
+        <label for="r-code">Club-Code <small>(steht im Discord)</small></label>
+        <input id="r-code" autocomplete="off" maxlength="60">
+        <p class="note">Bitte nimm kein Passwort, das du schon woanders benutzt.</p>
+        <p class="msg" id="r-msg" role="alert"></p>
+        <button class="go" type="submit">Konto erstellen</button>
+      </form>
+    </section>
+
+    <section class="panel" id="home" hidden aria-label="Startseite">
+      <h2>Ahoi, <span id="me-name"></span>!</h2>
+      <p class="mine">Deine Rolle: <b id="me-role">Mitglied</b></p>
+
+      <div id="captain" hidden>
+        <h3>Club-Code für neue Mitglieder</h3>
+        <div id="codebox">
+          <input id="code-in" autocomplete="off" maxlength="60" aria-label="Club-Code">
+          <button class="sm" id="code-save" type="button">Code ändern</button>
+        </div>
+        <p class="msg" id="code-msg" role="alert"></p>
+      </div>
+
+      <h3 id="crew-h">Unsere Crew</h3>
+      <p class="note" id="adm-note" hidden></p>
+      <p class="msg" id="adm-msg" role="alert"></p>
+      <ul id="crew"></ul>
+
+      <h3>Bald in der App</h3>
+      <div class="soon"><div>Pferdeliste</div><div>Termine</div><div>Rangliste</div></div>
+      <div class="foot"><button class="ghost" id="logout" type="button">Abmelden</button></div>
+    </section>
+  </div>
+
+  <footer>Erstellt von <b>Zukuri</b></footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+  // ===== Hier deine Supabase-Daten eintragen (siehe ANLEITUNG.md, Schritt 3) =====
+  const SUPABASE_URL = 'https://mmwxikwwgitblckuddhk.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_glDfq7B-CwQgQu74M5sGQw_fj6Yz-1P';
+  // ===============================================================================
+
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  const ROLES = { dev: 'Developer', kapitaen: 'Kapitän', offizier: 'Offizier', mitglied: 'Mitglied' };
+  const ORDER = { dev: 0, kapitaen: 1, offizier: 2, mitglied: 3 };
+  let sb = null, me = null, crew = [];
+
+  const norm = s => String(s || '').trim().replace(/\s+/g, ' ');
+  const key = s => norm(s).toLowerCase();
+  const msg = (id, text, ok) => { const m = $(id); m.textContent = text; m.classList.toggle('ok', !!ok); };
+  const busy = (form, on) => form.querySelectorAll('button,input').forEach(e => { e.disabled = on; });
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  // Aus Gamertag + Nachname wird eine interne Login-Adresse. Niemand bekommt E-Mails.
+  const loginMail = async (first, last) => {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key(first) + '|' + key(last)));
+    return [...new Uint8Array(buf)].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join('') + '@darkpirates.app';
+  };
+
+  const errText = e => {
+    const t = String((e && e.message) || e || '');
+    if (t.includes('KEINE_RECHTE')) return 'Dafür hast du keine Rechte.';
+    if (t.includes('LETZTER_DEV')) return 'Es muss immer mindestens einen Developer geben. Ernenne zuerst einen anderen.';
+    if (t.includes('PASSWORT_ZU_KURZ')) return 'Das Passwort braucht mindestens 6 Zeichen.';
+    if (t.includes('CODE_ZU_KURZ')) return 'Der Code braucht mindestens 4 Zeichen.';
+    if (t.includes('Invalid login')) return 'Gamertag, Nachname oder Passwort stimmt nicht.';
+    if (t.includes('already registered')) return 'Diesen Namen gibt es schon in der Crew.';
+    if (t.includes('Failed to fetch')) return 'Keine Verbindung. Bist du online?';
+    return 'Das hat nicht geklappt. Versuch es bitte nochmal.';
+  };
+
+  const show = view => {
+    $('f-login').hidden = view !== 'f-login';
+    $('f-reg').hidden = view !== 'f-reg';
+    $('tab-login').classList.toggle('on', view === 'f-login');
+    $('tab-reg').classList.toggle('on', view === 'f-reg');
+    msg('l-msg', ''); msg('r-msg', '');
+  };
+  $('tab-login').addEventListener('click', () => show('f-login'));
+  $('tab-reg').addEventListener('click', () => show('f-reg'));
+
+  // Developer: alle. Kapitän: alle außer Developer. Offizier: nur Mitglieder.
+  const canManage = target => me && target.id !== me.id && (
+    me.role === 'dev' ||
+    (me.role === 'kapitaen' && target.role !== 'dev') ||
+    (me.role === 'offizier' && target.role === 'mitglied'));
+  const isLead = () => me && (me.role === 'dev' || me.role === 'kapitaen');
+
+  const renderCrew = () => {
+    const list = crew.slice().sort((a, b) => (ORDER[a.role] - ORDER[b.role]) || key(a.first).localeCompare(key(b.first)));
+    $('crew-h').textContent = 'Unsere Crew · ' + list.length + (list.length === 1 ? ' Mitglied' : ' Mitglieder');
+    const admin = isLead() || me.role === 'offizier';
+    $('adm-note').hidden = !admin;
+    $('adm-note').textContent = me.role === 'dev'
+      ? 'Als Developer kannst du alles: Rollen vergeben (auch Developer), Passwörter zurücksetzen und Mitglieder entfernen.'
+      : me.role === 'kapitaen'
+        ? 'Als Kapitän kannst du Rollen vergeben, Passwörter zurücksetzen und Mitglieder entfernen.'
+        : 'Als Offizier kannst du bei Mitgliedern das Passwort zurücksetzen und sie entfernen.';
+    const ul = $('crew');
+    ul.classList.toggle('adm', admin);
+    ul.replaceChildren(...list.map(m => {
+      const li = el('li', m.id === me.id ? 'me' : '');
+      const av = el('span', 'av', (norm(m.first)[0] || '?').toUpperCase() + (norm(m.last)[0] || '').toUpperCase());
+      const who = el('span', 'who');
+      who.append(el('span', 'nm', m.first + ' ' + m.last), el('span', 'rl r-' + m.role, ROLES[m.role] || 'Mitglied'));
+      li.append(av, who);
+      if (!canManage(m)) return li;
+
+      const ctl = el('span', 'ctl');
+      if (isLead()) {
+        const sel = el('select');
+        sel.setAttribute('aria-label', 'Rolle von ' + m.first);
+        Object.keys(ROLES).filter(k => k !== 'dev' || me.role === 'dev').forEach(k => { const o = el('option', '', ROLES[k]); o.value = k; o.selected = k === m.role; sel.append(o); });
+        sel.addEventListener('change', async () => {
+          sel.disabled = true;
+          const { error } = await sb.rpc('set_role', { target: m.id, new_role: sel.value });
+          if (error) { sel.value = m.role; msg('adm-msg', errText(error)); } else { msg('adm-msg', ''); await loadCrew(); }
+          sel.disabled = false;
+        });
+        ctl.append(sel);
+      }
+      const pwBtn = el('button', 'sm', 'Passwort');
+      pwBtn.type = 'button';
+      const del = el('button', 'sm', 'Entfernen');
+      del.type = 'button';
+      ctl.append(pwBtn, del);
+      li.append(ctl);
+
+      const pin = el('input');
+      pin.type = 'text'; pin.placeholder = 'Neues Passwort'; pin.autocomplete = 'off';
+      pin.setAttribute('aria-label', 'Neues Passwort für ' + m.first);
+      const pset = el('button', 'sm', 'Setzen');
+      pset.type = 'button';
+      const wrapRow = el('span', 'ctl pw-row');
+      wrapRow.hidden = true;
+      wrapRow.append(pin, pset);
+      li.append(wrapRow);
+
+      pwBtn.addEventListener('click', () => { wrapRow.hidden = !wrapRow.hidden; if (!wrapRow.hidden) pin.focus(); });
+      pset.addEventListener('click', async () => {
+        pset.disabled = true;
+        const { error } = await sb.rpc('reset_password', { target: m.id, new_pw: pin.value });
+        pset.disabled = false;
+        if (error) return msg('adm-msg', errText(error));
+        wrapRow.hidden = true; pin.value = '';
+        msg('adm-msg', 'Neues Passwort für ' + m.first + ' ' + m.last + ' gesetzt. Sag es der Person im Discord.', true);
+      });
+      del.addEventListener('click', async () => {
+        if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = 'Wirklich entfernen?'; return; }
+        del.disabled = true;
+        const { error } = await sb.rpc('remove_member', { target: m.id });
+        if (error) { del.disabled = false; return msg('adm-msg', errText(error)); }
+        msg('adm-msg', m.first + ' ' + m.last + ' wurde entfernt.', true);
+        await loadCrew();
+      });
+      return li;
+    }));
+  };
+
+  const loadCrew = async () => {
+    const { data, error } = await sb.from('profiles').select('id, first, last, role, joined');
+    if (error) { $('crew-h').textContent = 'Unsere Crew (konnte nicht geladen werden)'; return; }
+    crew = data;
+    const mine = crew.find(m => m.id === me.id);
+    if (mine) { me.role = mine.role; $('me-role').textContent = ROLES[me.role]; }
+    $('captain').hidden = !isLead();
+    renderCrew();
+  };
+
+  const enter = async userId => {
+    const { data, error } = await sb.from('profiles').select('id, first, last, role').eq('id', userId).single();
+    if (error || !data) { await sb.auth.signOut(); throw new Error('Kein Profil'); }
+    me = data;
+    $('me-name').textContent = me.first + ' ' + me.last;
+    $('me-role').textContent = ROLES[me.role];
+    ['l-pw', 'r-pw', 'r-pw2', 'r-code'].forEach(i => { $(i).value = ''; });
+    $('auth').hidden = true;
+    $('home').hidden = false;
+    msg('adm-msg', '');
+    await loadCrew();
+    if (isLead()) {
+      const { data: code } = await sb.rpc('get_club_code');
+      $('code-in').value = code || '';
+    }
+  };
+
+  $('code-save').addEventListener('click', async () => {
+    const b = $('code-save');
+    b.disabled = true;
+    const { error } = await sb.rpc('set_club_code', { new_code: $('code-in').value });
+    b.disabled = false;
+    msg('code-msg', error ? errText(error) : 'Club-Code gespeichert. Gib den neuen Code im Discord bekannt.', !error);
+  });
+
+  $('logout').addEventListener('click', async () => {
+    await sb.auth.signOut();
+    me = null; crew = [];
+    $('home').hidden = true;
+    $('auth').hidden = false;
+    show('f-login');
+    $('l-pw').focus();
+  });
+
+  $('f-login').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const first = norm($('l-first').value), last = norm($('l-last').value), pw = $('l-pw').value;
+    if (!first || !last || !pw) return msg('l-msg', 'Bitte alle drei Felder ausfüllen.');
+    if (!sb) return msg('l-msg', 'Die App ist noch nicht eingerichtet.');
+    busy(f, true); msg('l-msg', 'Prüfe …', true);
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({ email: await loginMail(first, last), password: pw });
+      if (error) return msg('l-msg', errText(error));
+      await enter(data.user.id);
+    } catch (err) {
+      console.error(err); msg('l-msg', errText(err));
+    } finally { busy(f, false); }
+  });
+
+  $('f-reg').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const first = norm($('r-first').value), last = norm($('r-last').value);
+    const pw = $('r-pw').value, code = $('r-code').value.trim();
+    if (!first || !last) return msg('r-msg', 'Bitte Gamertag und Nachnamen ausfüllen.');
+    if (pw.length < 6) return msg('r-msg', 'Das Passwort braucht mindestens 6 Zeichen.');
+    if (pw !== $('r-pw2').value) return msg('r-msg', 'Die beiden Passwörter sind nicht gleich.');
+    if (!code) return msg('r-msg', 'Bitte den Club-Code eingeben.');
+    if (!sb) return msg('r-msg', 'Die App ist noch nicht eingerichtet.');
+    busy(f, true); msg('r-msg', 'Konto wird erstellt …', true);
+    try {
+      const { data: check, error: cErr } = await sb.rpc('check_signup', { code, f: first, l: last });
+      if (cErr) return msg('r-msg', errText(cErr));
+      if (check === 'code') return msg('r-msg', 'Der Club-Code stimmt nicht.');
+      if (check === 'taken') return msg('r-msg', 'Diesen Namen gibt es schon in der Crew.');
+      const { data, error } = await sb.auth.signUp({
+        email: await loginMail(first, last),
+        password: pw,
+        options: { data: { first, last, club_code: code } }
+      });
+      if (error) return msg('r-msg', errText(error));
+      if (!data.session) return msg('r-msg', 'Konto erstellt, aber die Anmeldung braucht noch eine Bestätigung. Sag dem Kapitän Bescheid (E-Mail-Bestätigung in Supabase ausschalten).');
+      await enter(data.user.id);
+    } catch (err) {
+      console.error(err); msg('r-msg', errText(err));
+    } finally { busy(f, false); }
+  });
+
+  $('welcome').addEventListener('animationend', () => stage.classList.add('show'));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) stage.classList.add('show');
+  else stage.classList.add('play');
+
+  if (!window.supabase || SUPABASE_URL.startsWith('HIER')) {
+    $('status').textContent = !window.supabase
+      ? 'Keine Verbindung. Bist du online?'
+      : 'Die App ist noch nicht eingerichtet: Supabase-Daten fehlen.';
+  } else {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: true }
+    });
+  }
+}
+</script>
+</body>
+</html>
