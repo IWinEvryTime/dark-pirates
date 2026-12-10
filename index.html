@@ -131,6 +131,52 @@ footer b{color:var(--ink)}
 @keyframes hello{0%{opacity:0;transform:translateY(14px);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
 @media(max-width:480px){.soon{grid-template-columns:1fr}.panel{padding:18px}}
 @media(prefers-reduced-motion:reduce){.play #welcome,.play .panel{animation:none}#welcome,.panel{opacity:1}}
+/* ---------- Leitung: Chat und Tabellen ---------- */
+.views{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.tab .dot{display:inline-block;width:9px;height:9px;margin-left:7px;border-radius:50%;background:#ffd36b;vertical-align:middle;box-shadow:0 0 8px #ffd36b}
+.tab .dot[hidden]{display:none}
+.subtabs{display:flex;gap:6px;margin:0 0 12px}
+.subtabs .sm.on,.sheet-list .sm.on{background:var(--red2);border-color:var(--red);color:#fff}
+#chat-list{list-style:none;margin:0;padding:12px;display:flex;flex-direction:column;gap:8px;height:min(52vh,480px);overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.28)}
+#chat-list li{max-width:84%;align-self:flex-start;padding:8px 12px 9px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.08)}
+#chat-list li.mine{align-self:flex-end;border-radius:14px 14px 4px 14px;background:rgba(200,16,46,.3)}
+#chat-list li.day{align-self:center;max-width:none;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.05);font-size:12px;color:var(--mute)}
+#chat-list .who{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;font-size:12.5px;color:var(--mute)}
+#chat-list .who b{color:var(--ink);font-size:13.5px}
+#chat-list .txt{margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+#chat-list .del{margin-left:auto;min-width:28px;min-height:26px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--mute);font:600 13px Manrope,sans-serif;cursor:pointer}
+#chat-list .del:hover{color:#fff;background:rgba(255,255,255,.08)}
+#chat-list .del.sure{background:var(--red2);color:#fff}
+.chat-in{display:flex;gap:8px;margin-top:8px;align-items:flex-end}
+.chat-in textarea{flex:1;min-height:48px;max-height:160px;resize:vertical;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.06);color:var(--ink);font:16px/1.4 Manrope,sans-serif}
+.chat-in textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.3)}
+.chat-in .go{margin:0;min-width:100px}
+.sheet-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.sheet-list .add{border-style:dashed;color:#ffd36b}
+.sheet-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.sheet-head input{flex:1 1 220px;height:44px;font-weight:700}
+.save-state{font-size:13px;color:var(--mute)}
+.sheet-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.sheet-tools .tl{font-size:13px;color:var(--mute)}
+.sheet-tools .sep{flex:0 0 1px;align-self:stretch;margin:0 4px;background:var(--line)}
+.sheet-tools button:disabled{opacity:.4;cursor:not-allowed}
+.mk{width:34px;height:34px;border:2px solid rgba(255,255,255,.3);border-radius:50%;cursor:pointer;color:var(--ink);font-size:14px}
+.mk.r{background:#c8102e}.mk.y{background:#d9a52b}.mk.g{background:#2e8a47}.mk.b{background:#2f6db5}.mk.n{background:transparent}
+.mk:hover:not(:disabled){border-color:#fff}
+.row-opt{display:flex;align-items:center;gap:6px;margin:0 4px;font-size:13px;color:var(--mute);cursor:pointer}
+.row-opt input{width:18px;height:18px;accent-color:var(--red)}
+.sheet-wrap{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.25)}
+.sheet{border-collapse:collapse;min-width:100%}
+.sheet th,.sheet td{padding:0;border:1px solid rgba(255,255,255,.08)}
+.sheet th{position:sticky;top:0;z-index:1;background:#2a0c10}
+.sheet .rn{width:38px;min-width:38px;text-align:center;font-size:12.5px;color:var(--mute);background:#160a0c}
+.sheet input{width:100%;min-width:140px;height:40px;padding:0 10px;border:0;border-radius:0;background:transparent;font-size:15px}
+.sheet th input{font-weight:700;color:#ffd36b}
+.sheet input:focus{border:0;box-shadow:none}
+.sheet td.c-r{background:rgba(200,16,46,.38)}.sheet td.c-y{background:rgba(217,165,43,.34)}.sheet td.c-g{background:rgba(46,138,71,.4)}.sheet td.c-b{background:rgba(47,109,181,.4)}
+.sheet td.done input{text-decoration:line-through;opacity:.6}
+.sheet .sel{outline:2px solid #ffd36b;outline-offset:-2px}
+@media(max-width:560px){.chat-in .go{min-width:80px}.sheet input{min-width:120px}}
 /* ---------- Jahreszeiten ---------- */
 .panel{position:relative}
 #season,#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
@@ -341,6 +387,7 @@ footer b{color:var(--ink)}
       <div class="tabs views">
         <button class="tab on" id="nav-horses" type="button">Pferdeliste</button>
         <button class="tab" id="nav-crew" type="button">Crew</button>
+        <button class="tab" id="nav-lead" type="button" hidden>Leitung<span class="dot" id="nav-lead-dot" hidden></span></button>
       </div>
 
       <div id="v-horses">
@@ -400,6 +447,53 @@ footer b{color:var(--ink)}
       <p class="note" id="adm-note" hidden></p>
       <p class="msg" id="adm-msg" role="alert"></p>
       <ul id="crew"></ul>
+      </div>
+
+      <div id="v-lead" hidden>
+        <div class="subtabs">
+          <button class="sm on" id="lt-chat" type="button">💬 Chat</button>
+          <button class="sm" id="lt-sheets" type="button">📋 Tabellen</button>
+        </div>
+
+        <div id="lead-chat">
+          <ul id="chat-list" aria-live="polite"></ul>
+          <form id="chat-form" class="chat-in" novalidate>
+            <textarea id="chat-text" rows="1" maxlength="2000" placeholder="Nachricht an die Leitung …" aria-label="Nachricht"></textarea>
+            <button class="go" id="chat-send" type="submit">Senden</button>
+          </form>
+          <p class="msg" id="chat-msg" role="alert"></p>
+          <p class="note">Nur Leitung, Besitzerin und Developer sehen diesen Chat. Enter sendet, Umschalt + Enter macht eine neue Zeile.</p>
+        </div>
+
+        <div id="lead-sheets" hidden>
+          <div class="sheet-list" id="sheet-list"></div>
+          <p class="note" id="sheet-empty">Noch keine Tabelle da. Leg mit „+ Neue Tabelle“ die erste an.</p>
+          <div id="sheet-edit" hidden>
+            <div class="sheet-head">
+              <input id="sheet-title" maxlength="80" aria-label="Name der Tabelle">
+              <span class="save-state" id="sheet-state" role="status"></span>
+            </div>
+            <div class="sheet-tools" id="sheet-tools">
+              <span class="tl">Markieren:</span>
+              <button class="mk r" type="button" data-act="mk" data-mk="r" data-need="cell" title="Rot markieren" aria-label="Rot markieren"></button>
+              <button class="mk y" type="button" data-act="mk" data-mk="y" data-need="cell" title="Gelb markieren" aria-label="Gelb markieren"></button>
+              <button class="mk g" type="button" data-act="mk" data-mk="g" data-need="cell" title="Grün markieren" aria-label="Grün markieren"></button>
+              <button class="mk b" type="button" data-act="mk" data-mk="b" data-need="cell" title="Blau markieren" aria-label="Blau markieren"></button>
+              <button class="mk n" type="button" data-act="mk" data-mk="" data-need="cell" title="Markierung entfernen" aria-label="Markierung entfernen">✕</button>
+              <label class="row-opt"><input type="checkbox" id="mk-row"> ganze Zeile</label>
+              <button class="sm" type="button" data-act="done" data-need="cell">✓ Erledigt</button>
+              <span class="sep" aria-hidden="true"></span>
+              <button class="sm" type="button" data-act="addrow">+ Zeile</button>
+              <button class="sm" type="button" data-act="addcol">+ Spalte</button>
+              <button class="sm" type="button" data-act="delrow" data-need="cell">Zeile löschen</button>
+              <button class="sm" type="button" data-act="delcol" data-need="any">Spalte löschen</button>
+              <button class="sm" type="button" data-act="delsheet">Tabelle löschen</button>
+            </div>
+            <div class="sheet-wrap"><table class="sheet" id="sheet"></table></div>
+            <p class="note">Tipp: Erst in ein Feld tippen, dann Farbe oder „Erledigt“ wählen. Alles speichert sich von selbst und alle aus der Leitung sehen Änderungen sofort.</p>
+          </div>
+          <p class="msg" id="sheet-msg" role="alert"></p>
+        </div>
       </div>
 
       <h3>Bald in der App</h3>
@@ -565,7 +659,11 @@ footer b{color:var(--ink)}
     $('v-crew').hidden = v !== 'crew';
     $('nav-horses').classList.toggle('on', v === 'horses');
     $('nav-crew').classList.toggle('on', v === 'crew');
+    $('v-lead').hidden = v !== 'lead';
+    $('nav-lead').classList.toggle('on', v === 'lead');
+    if (v === 'lead' && leadView === 'chat') { $('nav-lead-dot').hidden = true; scrollChat(); }
   };
+  $('nav-lead').addEventListener('click', () => showView('lead'));
   $('nav-horses').addEventListener('click', () => showView('horses'));
   $('nav-crew').addEventListener('click', () => showView('crew'));
 
@@ -697,6 +795,344 @@ footer b{color:var(--ink)}
 
   ['h-q', 'h-ort', 'h-typ', 'h-av', 'h-sort'].forEach(id => $(id).addEventListener('input', renderHorses));
 
+  // ===================== Leitung: Chat und Tabellen =====================
+  const canLead = () => !!me && LEAD.includes(me.role);
+  let chat = [], chatSig = '', sheets = [], sheetId = null, sel = null, leadCh = null, chatPoll = 0;
+  let saveT = 0, saveId = null, leadView = 'chat';
+  const nameOf = id => { const p = crew.find(c => c.id === id); return p ? p.first + ' ' + p.last : 'Unbekannt'; };
+  const roleOf = id => (crew.find(c => c.id === id) || {}).role;
+  const hhmm = iso => new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  const dayLabel = iso => {
+    const d = new Date(iso), t = new Date(), y = new Date();
+    y.setDate(t.getDate() - 1);
+    if (d.toDateString() === t.toDateString()) return 'Heute';
+    if (d.toDateString() === y.toDateString()) return 'Gestern';
+    return d.toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit' });
+  };
+
+  const showLead = v => {
+    leadView = v;
+    $('lead-chat').hidden = v !== 'chat';
+    $('lead-sheets').hidden = v !== 'sheets';
+    $('lt-chat').classList.toggle('on', v === 'chat');
+    $('lt-sheets').classList.toggle('on', v === 'sheets');
+    if (v === 'chat') { $('nav-lead-dot').hidden = true; scrollChat(); }
+  };
+  $('lt-chat').addEventListener('click', () => showLead('chat'));
+  $('lt-sheets').addEventListener('click', () => showLead('sheets'));
+
+  // ----- Chat -----
+  const scrollChat = () => { const l = $('chat-list'); l.scrollTop = l.scrollHeight; };
+  const noteNew = m => { if (m.author !== me.id && ($('v-lead').hidden || leadView !== 'chat')) $('nav-lead-dot').hidden = false; };
+  const renderChat = () => {
+    const l = $('chat-list');
+    const atBottom = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
+    l.innerHTML = '';
+    if (!chat.length) l.appendChild(el('li', 'day', 'Noch keine Nachrichten. Schreib die erste! ✍️'));
+    let last = '';
+    chat.forEach(m => {
+      const d = dayLabel(m.created_at);
+      if (d !== last) { l.appendChild(el('li', 'day', d)); last = d; }
+      const li = el('li', m.author === me.id ? 'mine' : '');
+      const who = el('div', 'who');
+      who.append(el('b', null, nameOf(m.author)), el('span', null, (ROLES[roleOf(m.author)] || '') + ' · ' + hhmm(m.created_at)));
+      if (m.author === me.id || isLead()) {
+        const del = el('button', 'del', '×');
+        del.type = 'button';
+        del.title = 'Nachricht löschen';
+        del.setAttribute('aria-label', 'Nachricht löschen');
+        del.addEventListener('click', () => delMsg(m, del));
+        who.appendChild(del);
+      }
+      li.append(who, el('div', 'txt', m.body));
+      l.appendChild(li);
+    });
+    if (atBottom) scrollChat();
+  };
+  const setChat = list => {
+    const sig = list.map(m => m.id).join(',');
+    if (sig === chatSig) return false;
+    chat = list; chatSig = sig;
+    renderChat();
+    return true;
+  };
+  const loadChat = async () => {
+    const { data, error } = await sb.from('lead_messages').select('id, author, body, created_at')
+      .order('created_at', { ascending: false }).limit(200);
+    if (error) { msg('chat-msg', errText(error)); return; }
+    const lastId = chat.length ? chat[chat.length - 1].id : 0;
+    if (setChat(data.reverse()) && lastId) {
+      const newest = chat[chat.length - 1];
+      if (newest && newest.id > lastId) noteNew(newest);
+    }
+  };
+  const delMsg = async (m, b) => {
+    if (!b.classList.contains('sure')) {
+      b.classList.add('sure'); b.textContent = 'Löschen?';
+      setTimeout(() => { b.classList.remove('sure'); b.textContent = '×'; }, 3000);
+      return;
+    }
+    const { error } = await sb.from('lead_messages').delete().eq('id', m.id);
+    if (error) return msg('chat-msg', errText(error));
+    setChat(chat.filter(x => x.id !== m.id));
+  };
+  $('chat-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const t = $('chat-text'), body = t.value.trim();
+    if (!body) return;
+    $('chat-send').disabled = true;
+    const { data, error } = await sb.from('lead_messages').insert({ body }).select('id, author, body, created_at').single();
+    $('chat-send').disabled = false;
+    if (error) return msg('chat-msg', errText(error));
+    msg('chat-msg', '');
+    t.value = '';
+    t.focus();
+    if (!chat.some(x => x.id === data.id)) setChat([...chat, data]);
+    scrollChat();
+  });
+  $('chat-text').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chat-form').requestSubmit(); }
+  });
+
+  // ----- Tabellen -----
+  const emptyCell = () => ({ v: '', c: '', x: false });
+  const blank = () => ({ cols: ['Spalte A', 'Spalte B', 'Spalte C'], rows: [0, 1, 2].map(() => [emptyCell(), emptyCell(), emptyCell()]) });
+  const fix = d => {
+    if (!d || !Array.isArray(d.cols) || !d.cols.length) d = blank();
+    d.cols = d.cols.map(c => String(c ?? ''));
+    d.rows = (Array.isArray(d.rows) ? d.rows : []).map(r => d.cols.map((_, i) => {
+      const c = Array.isArray(r) ? r[i] : null;
+      return c && typeof c === 'object' ? { v: String(c.v ?? ''), c: ['r', 'y', 'g', 'b'].includes(c.c) ? c.c : '', x: !!c.x } : { v: String(c ?? ''), c: '', x: false };
+    }));
+    if (!d.rows.length) d.rows.push(d.cols.map(emptyCell));
+    return d;
+  };
+  const cur = () => sheets.find(s => s.id === sheetId);
+  const sheetInput = (r, c) => r === -1
+    ? $('sheet').querySelectorAll('thead input')[c]
+    : $('sheet').querySelector('td[data-r="' + r + '"][data-c="' + c + '"] input');
+
+  const loadSheets = async () => {
+    const { data, error } = await sb.from('lead_sheets').select('id, title, data, updated_at, updated_by').order('id');
+    if (error) return msg('sheet-msg', errText(error));
+    sheets = data.map(s => ({ ...s, data: fix(s.data) }));
+    if (!cur()) { sheetId = sheets.length ? sheets[0].id : null; sel = null; }
+    renderSheetList();
+    renderSheet();
+  };
+  const renderSheetList = () => {
+    const box = $('sheet-list');
+    box.innerHTML = '';
+    sheets.forEach(s => {
+      const b = el('button', 'sm' + (s.id === sheetId ? ' on' : ''), s.title || 'Ohne Titel');
+      b.type = 'button';
+      b.addEventListener('click', () => { flushSave(); sheetId = s.id; sel = null; renderSheetList(); renderSheet(); });
+      box.appendChild(b);
+    });
+    const add = el('button', 'sm add', '+ Neue Tabelle');
+    add.type = 'button';
+    add.addEventListener('click', newSheet);
+    box.appendChild(add);
+  };
+  const newSheet = async () => {
+    flushSave();
+    const { data, error } = await sb.from('lead_sheets').insert({ title: 'Neue Tabelle', data: blank() })
+      .select('id, title, data, updated_at, updated_by').single();
+    if (error) return msg('sheet-msg', errText(error));
+    if (!sheets.some(s => s.id === data.id)) sheets.push({ ...data, data: fix(data.data) });
+    sheetId = data.id; sel = null;
+    renderSheetList();
+    renderSheet();
+    $('sheet-title').focus();
+    $('sheet-title').select();
+  };
+  const renderSheet = () => {
+    const s = cur();
+    $('sheet-edit').hidden = !s;
+    $('sheet-empty').hidden = !!s;
+    if (!s) return;
+    if (document.activeElement !== $('sheet-title')) $('sheet-title').value = s.title;
+    const t = $('sheet');
+    t.innerHTML = '';
+    const head = el('thead'), hr = el('tr');
+    hr.appendChild(el('th', 'rn', '#'));
+    s.data.cols.forEach((name, ci) => {
+      const th = el('th');
+      const i = el('input');
+      i.value = name;
+      i.setAttribute('aria-label', 'Name von Spalte ' + (ci + 1));
+      i.addEventListener('input', () => { s.data.cols[ci] = i.value; queueSave(); });
+      i.addEventListener('focus', () => pick(-1, ci));
+      th.appendChild(i);
+      hr.appendChild(th);
+    });
+    head.appendChild(hr);
+    const body = el('tbody');
+    s.data.rows.forEach((row, ri) => {
+      const tr = el('tr');
+      tr.appendChild(el('td', 'rn', String(ri + 1)));
+      row.forEach((cell, ci) => {
+        const td = el('td', (cell.c ? 'c-' + cell.c : '') + (cell.x ? ' done' : ''));
+        td.dataset.r = ri; td.dataset.c = ci;
+        const i = el('input');
+        i.value = cell.v;
+        i.setAttribute('aria-label', 'Zeile ' + (ri + 1) + ', ' + (s.data.cols[ci] || 'Spalte ' + (ci + 1)));
+        i.addEventListener('input', () => { cell.v = i.value; queueSave(); });
+        i.addEventListener('focus', () => pick(ri, ci));
+        i.addEventListener('keydown', e => {
+          const n = e.key === 'Enter' || e.key === 'ArrowDown' ? ri + 1 : e.key === 'ArrowUp' ? ri - 1 : null;
+          if (n == null) return;
+          e.preventDefault();
+          const next = sheetInput(n, ci);
+          if (next) next.focus();
+        });
+        td.appendChild(i);
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    t.append(head, body);
+    if (sel) pick(sel.r, sel.c);
+    tools();
+  };
+  const pick = (r, c) => {
+    sel = { r, c };
+    $('sheet').querySelectorAll('.sel').forEach(x => x.classList.remove('sel'));
+    const i = sheetInput(r, c);
+    if (i) i.parentElement.classList.add('sel');
+    tools();
+  };
+  const tools = () => {
+    const cell = !!sel && sel.r >= 0;
+    $('sheet-tools').querySelectorAll('[data-need]').forEach(b => { b.disabled = b.dataset.need === 'cell' ? !cell : !sel; });
+  };
+  const change = fn => {
+    const s = cur();
+    if (!s) return;
+    fn(s.data);
+    renderSheet();
+    queueSave();
+    if (sel) { const i = sheetInput(sel.r, sel.c); if (i) i.focus({ preventScroll: true }); }
+  };
+  const picked = d => $('mk-row').checked ? d.rows[sel.r] : [d.rows[sel.r][sel.c]];
+  $('sheet-tools').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    const a = b.dataset.act;
+    if (a === 'mk') change(d => picked(d).forEach(c => { c.c = b.dataset.mk; }));
+    if (a === 'done') change(d => { const cs = picked(d), on = !cs[0].x; cs.forEach(c => { c.x = on; }); });
+    if (a === 'addrow') change(d => {
+      if (d.rows.length >= 300) return;
+      const at = sel && sel.r >= 0 ? sel.r + 1 : d.rows.length;
+      d.rows.splice(at, 0, d.cols.map(emptyCell));
+      sel = { r: at, c: sel ? Math.max(sel.c, 0) : 0 };
+    });
+    if (a === 'addcol') change(d => {
+      if (d.cols.length >= 20) return;
+      const at = sel ? sel.c + 1 : d.cols.length;
+      d.cols.splice(at, 0, 'Spalte ' + (d.cols.length + 1));
+      d.rows.forEach(r => r.splice(at, 0, emptyCell()));
+      sel = { r: -1, c: at };
+    });
+    if (a === 'delrow') change(d => {
+      if (d.rows.length <= 1) return;
+      d.rows.splice(sel.r, 1);
+      sel = { r: Math.min(sel.r, d.rows.length - 1), c: sel.c };
+    });
+    if (a === 'delcol') change(d => {
+      if (d.cols.length <= 1) return;
+      d.cols.splice(sel.c, 1);
+      d.rows.forEach(r => r.splice(sel.c, 1));
+      sel = { r: sel.r, c: Math.min(sel.c, d.cols.length - 1) };
+    });
+    if (a === 'delsheet') delSheet(b);
+  });
+  $('sheet-title').addEventListener('input', () => {
+    const s = cur();
+    if (!s) return;
+    s.title = $('sheet-title').value;
+    queueSave();
+    const on = $('sheet-list').querySelector('.on');
+    if (on) on.textContent = s.title || 'Ohne Titel';
+  });
+  const queueSave = () => {
+    saveId = sheetId;
+    $('sheet-state').textContent = 'Speichert …';
+    clearTimeout(saveT);
+    saveT = setTimeout(flushSave, 700);
+  };
+  const flushSave = async () => {
+    clearTimeout(saveT);
+    const id = saveId;
+    saveId = null;
+    const s = sheets.find(x => x.id === id);
+    if (!s) return;
+    const { error } = await sb.from('lead_sheets')
+      .update({ title: s.title || 'Ohne Titel', data: s.data, updated_at: new Date().toISOString(), updated_by: me.id }).eq('id', id);
+    if (sheetId === id) $('sheet-state').textContent = error ? 'Nicht gespeichert!' : 'Gespeichert ✓';
+    if (error) msg('sheet-msg', errText(error));
+  };
+  const delSheet = async b => {
+    if (!b.classList.contains('sure')) {
+      b.classList.add('sure'); b.textContent = 'Wirklich löschen?';
+      setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Tabelle löschen'; }, 3000);
+      return;
+    }
+    b.classList.remove('sure'); b.textContent = 'Tabelle löschen';
+    const id = sheetId;
+    clearTimeout(saveT); saveId = null;
+    const { error } = await sb.from('lead_sheets').delete().eq('id', id);
+    if (error) return msg('sheet-msg', errText(error));
+    sheets = sheets.filter(s => s.id !== id);
+    sheetId = sheets.length ? sheets[0].id : null; sel = null;
+    renderSheetList();
+    renderSheet();
+  };
+  const onSheet = p => {
+    if (p.eventType === 'DELETE') {
+      sheets = sheets.filter(s => s.id !== p.old.id);
+      if (sheetId === p.old.id) { sheetId = sheets.length ? sheets[0].id : null; sel = null; renderSheet(); }
+      renderSheetList();
+      return;
+    }
+    const row = { ...p.new, data: fix(p.new.data) };
+    const i = sheets.findIndex(s => s.id === row.id);
+    if (row.updated_by === me.id && i >= 0) return;
+    if (i < 0) sheets.push(row); else sheets[i] = row;
+    renderSheetList();
+    if (row.id !== sheetId) return;
+    const a = document.activeElement, typing = a && a.tagName === 'INPUT' && $('lead-sheets').contains(a);
+    if (typing && saveId) return;
+    renderSheet();
+    if (typing && sel) { const n = sheetInput(sel.r, sel.c); if (n) n.focus({ preventScroll: true }); }
+    $('sheet-state').textContent = 'Aktualisiert von ' + nameOf(row.updated_by);
+  };
+
+  const startLead = async () => {
+    $('nav-lead').hidden = false;
+    msg('chat-msg', ''); msg('sheet-msg', '');
+    await Promise.all([loadChat(), loadSheets()]);
+    if (!leadCh) {
+      leadCh = sb.channel('leitung')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'lead_messages' }, p => {
+          if (!chat.some(x => x.id === p.new.id)) { setChat([...chat, p.new]); noteNew(p.new); }
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'lead_messages' }, p => setChat(chat.filter(x => x.id !== p.old.id)))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'lead_sheets' }, onSheet)
+        .subscribe();
+    }
+    clearInterval(chatPoll);
+    chatPoll = setInterval(loadChat, 15000);
+  };
+  const stopLead = async () => {
+    clearInterval(chatPoll);
+    if (saveId) await flushSave();
+    if (leadCh) { sb.removeChannel(leadCh); leadCh = null; }
+    chat = []; chatSig = ''; sheets = []; sheetId = null; sel = null;
+    $('chat-list').innerHTML = ''; $('sheet-list').innerHTML = '';
+    $('nav-lead').hidden = true; $('nav-lead-dot').hidden = true;
+  };
+
   const enter = async userId => {
     const { data, error } = await sb.from('profiles').select('id, first, last, role').eq('id', userId).single();
     if (error || !data) { await sb.auth.signOut(); throw new Error('Kein Profil'); }
@@ -710,6 +1146,7 @@ footer b{color:var(--ink)}
     showView('horses');
     loadHorses();
     await loadCrew();
+    if (canLead()) startLead(); else stopLead();
     if (isLead()) {
       const { data: code } = await sb.rpc('get_club_code');
       $('code-in').value = code || '';
@@ -725,6 +1162,7 @@ footer b{color:var(--ink)}
   });
 
   $('logout').addEventListener('click', async () => {
+    await stopLead();
     await sb.auth.signOut();
     me = null; crew = []; horses = [];
     $('h-form').hidden = true;
