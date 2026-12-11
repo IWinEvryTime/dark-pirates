@@ -808,6 +808,9 @@ footer{padding:22px 0 8px;text-align:center}
 .gb .gp{font-weight:800;text-align:center}
 .gb .gn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gb b{color:#ffd36b}
+.gb li.gap{display:block;text-align:center;background:none;color:var(--mute);padding:0}
+.gb.rich b{font-size:13px;font-weight:700}
+.note.wk{margin:-4px 0 8px;color:#ffb0bc;font-size:12.5px}
 .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;background:radial-gradient(circle at 50% 30%,#3a1a10,#120709)}
 .mc{aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;perspective:600px}
 .mci{position:relative;display:block;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
@@ -1073,11 +1076,16 @@ footer{padding:22px 0 8px;text-align:center}
           <div id="fun-tabs" role="group" aria-label="Freizeit">
             <button class="sm on" type="button" data-t="spiele">🎮 Minispiele</button>
             <button class="sm" type="button" data-t="shop">🛒 Dublonen-Shop</button>
+            <button class="sm" type="button" data-t="reich">💰 Reichste Piraten</button>
           </div>
         </div>
         <div id="fun-p-spiele">
-          <p class="note">Spiel Minispiele und verdiene Piraten-Dublonen. Pro Spiel gibt es höchstens 120 Dublonen am Tag, Rekorde zählen aber immer.</p>
+          <p class="note">Spiel Minispiele und verdiene Piraten-Dublonen. Pro Spiel gibt es höchstens 120 Dublonen am Tag. Die Spiel-Ranglisten starten jeden Sonntag um 0 Uhr neu.</p>
           <div id="fun-games"></div>
+        </div>
+        <div id="fun-p-reich" hidden>
+          <p class="note">Wer hat die meisten Piraten-Dublonen in der Truhe? Hier steht nur der Platz, wie viele Dublonen jemand hat, bleibt geheim. Diese Rangliste wird nie zurückgesetzt.</p>
+          <div id="rich-list" aria-live="polite"></div>
         </div>
         <div id="fun-p-shop" hidden>
           <div class="shop-head">
@@ -3101,7 +3109,7 @@ footer{padding:22px 0 8px;text-align:center}
   const renderGameBoard = async (g, inline) => {
     const box = $('game-board');
     box.hidden = false;
-    box.replaceChildren(el('h4', '', '🏆 Rangliste · ' + g.name), el('p', 'note', 'Lädt …'));
+    box.replaceChildren(el('h4', '', '🏆 Rangliste · ' + g.name), el('p', 'note wk', '📅 Diese Woche · Neustart jeden Sonntag um 0 Uhr'), el('p', 'note', 'Lädt …'));
     if (g.base && !inline) {
       const base = GAMES.find(x => x.id === g.base);
       const sw = el('div', 'glv'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Schwierigkeit');
@@ -3112,7 +3120,7 @@ footer{padding:22px 0 8px;text-align:center}
     if (curGame !== g) return;
     if (error) { box.lastChild.textContent = errText(error); return; }
     const rows = (data || []).slice().sort((a, b) => b.best - a.best);
-    if (!rows.length) { box.lastChild.textContent = 'Noch keine Einträge. Sei die erste Person!'; return; }
+    if (!rows.length) { box.lastChild.textContent = 'Diese Woche noch keine Einträge. Sei die erste Person!'; return; }
     const ol = el('ol', 'gb');
     rows.forEach((r, i) => {
       const li = el('li', r.user_id === me.id ? 'me' : '');
@@ -3206,7 +3214,7 @@ footer{padding:22px 0 8px;text-align:center}
       if (note) s.append(el('p', 'note', note));
       const grid = el('div', 'sgrid');
       items.forEach(it => {
-        const has = owned.has(it.id) || (it.tier === 'dev' && me.role === 'dev'), on = mine[it.kind] === it.id;
+        const has = owned.has(it.id) || me.role === 'dev', on = mine[it.kind] === it.id;
         const avail = !it.event || activeEvents.includes(it.event);
         const card = el('div', 'sitem t-' + it.tier + (on ? ' on' : '') + (!avail && !has ? ' locked' : ''));
         card.append(itemPreview(it));
@@ -3236,13 +3244,40 @@ footer{padding:22px 0 8px;text-align:center}
       ...sec('Kommende Events', 'Diese Sachen gibt es nur während des jeweiligen Events.', evLater)
     );
   };
+  // ---------- Reichste Piraten (nur Plätze, keine Beträge) ----------
+  let richReq = 0;
+  const renderRich = async () => {
+    const box = $('rich-list');
+    const req = ++richReq;
+    if (!box.firstChild) box.replaceChildren(el('p', 'note', 'Lädt …'));
+    const { data, error } = await sb.rpc('rich_board');
+    if (req !== richReq) return;
+    if (error) { box.replaceChildren(el('p', 'note', errText(error))); return; }
+    const rows = (data || []).slice().sort((a, b) => a.place - b.place);
+    if (!rows.length) { box.replaceChildren(el('p', 'note', 'Noch niemand in der Liste.')); return; }
+    const ol = el('ol', 'gb rich');
+    let lastTop = true;
+    rows.forEach(r => {
+      if (r.place > 10 && lastTop) { ol.append(el('li', 'gap', '…')); lastTop = false; }
+      const meRow = r.user_id === me.id;
+      const li = el('li', meRow ? 'me' : '');
+      li.append(
+        el('span', 'gp', ['🥇', '🥈', '🥉'][r.place - 1] || r.place + '.'),
+        el('span', 'gn', meRow ? 'Du (' + nameOf(r.user_id) + ')' : nameOf(r.user_id)),
+        el('b', '', r.place === 1 ? '👑 Reichste Person' : 'Platz ' + r.place)
+      );
+      ol.append(li);
+    });
+    box.replaceChildren(ol);
+  };
   const renderFun = () => {
     if (!me) return;
     showCoins();
     $('fun-p-spiele').hidden = funTab !== 'spiele';
     $('fun-p-shop').hidden = funTab !== 'shop';
+    $('fun-p-reich').hidden = funTab !== 'reich';
     document.querySelectorAll('#fun-tabs .sm').forEach(b => b.classList.toggle('on', b.dataset.t === funTab));
-    if (funTab === 'spiele') renderGames(); else renderShop();
+    if (funTab === 'spiele') renderGames(); else if (funTab === 'reich') renderRich(); else renderShop();
   };
   document.querySelectorAll('#fun-tabs .sm').forEach(b => b.addEventListener('click', () => { funTab = b.dataset.t; msg('shop-msg', ''); renderFun(); }));
   document.querySelectorAll('#shop-kinds .sm').forEach(b => b.addEventListener('click', () => { shopKind = b.dataset.k; msg('shop-msg', ''); renderShop(); }));
