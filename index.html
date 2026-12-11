@@ -518,6 +518,14 @@ footer{padding:22px 0 8px;text-align:center}
 .ci.sum{background:rgba(200,16,46,.14);border-left-color:#ffd36b}
 #club-zoom{position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:12px;background:rgba(5,2,3,.9);cursor:zoom-out}
 #club-zoom[hidden]{display:none}
+#av-zoom{position:fixed;inset:0;z-index:26;display:grid;place-items:center;padding:16px;background:rgba(5,2,3,.9);backdrop-filter:blur(4px);cursor:zoom-out;outline:none}
+#av-zoom[hidden]{display:none}
+#av-zoom figure{margin:0;text-align:center;animation:noticeIn .35s cubic-bezier(.22,1,.36,1) both}
+#av-zoom img{display:block;width:min(80vw,62vh,440px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid var(--red);box-shadow:0 0 40px rgba(200,16,46,.45),0 20px 60px rgba(0,0,0,.7)}
+#av-zoom figcaption{margin-top:14px;font:400 30px/1.1 "Pirata One",serif;color:#ffd36b}
+#av-zoom .note{margin:6px 0 0}
+:is(#crew,#pc-list,#chat-list) .zoomable{cursor:zoom-in}
+:is(#crew,#pc-list,#chat-list) .zoomable:hover img{filter:brightness(1.15)}
 .club-meet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .club-meet figure{margin:0}
 .club-meet figcaption{margin-top:8px;font-size:16px;text-align:center}
@@ -1368,7 +1376,7 @@ footer{padding:22px 0 8px;text-align:center}
     <ul id="map-list"></ul>
     <p class="msrc">Hier kannst du das Pferd kaufen. Karte: Screenshot aus Star Stable Online.</p>
   </div>
-</div><div id="club-zoom" hidden role="dialog" aria-label="Bild groß"><img id="club-zoom-img" alt=""></div>
+</div><div id="club-zoom" hidden role="dialog" aria-label="Bild groß"><img id="club-zoom-img" alt=""></div><div id="av-zoom" hidden role="dialog" aria-modal="true" aria-labelledby="av-zoom-name" tabindex="-1"><figure><img id="av-zoom-img" alt=""><figcaption id="av-zoom-name"></figcaption><p class="note">Tippen zum Schließen</p></figure></div>
 <footer><span class="made"><span class="mk" aria-hidden="true">⚔️</span><span class="mt">Made by Zukuri</span><span class="mk" aria-hidden="true">⚓</span></span></footer>
 </main>
 
@@ -2072,11 +2080,34 @@ footer{padding:22px 0 8px;text-align:center}
     if (url) {
       const img = el('img');
       img.src = url; img.alt = ''; img.loading = 'lazy';
-      img.addEventListener('error', () => { a.textContent = initials(m); });
+      img.addEventListener('error', () => { a.textContent = initials(m); a.classList.remove('zoomable'); });
       a.appendChild(img);
+      a.classList.add('zoomable'); a.dataset.who = m.first + ' ' + m.last;
+      a.title = 'Profilbild von ' + m.first + ' groß ansehen';
+      a.tabIndex = 0; a.setAttribute('role', 'button'); a.setAttribute('aria-label', a.title);
     } else a.textContent = m ? initials(m) : '?';
     return a;
   };
+  // Profilbilder anderer groß ansehen (Crew-Liste und Chats)
+  const openAvZoom = a => {
+    const img = a.querySelector('img');
+    if (!img) return;
+    $('av-zoom-img').src = img.src;
+    $('av-zoom-img').alt = 'Profilbild von ' + a.dataset.who;
+    $('av-zoom-name').textContent = a.dataset.who;
+    $('av-zoom').hidden = false;
+    $('av-zoom').focus();
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest(':is(#crew,#pc-list,#chat-list) .zoomable');
+    if (a) { e.preventDefault(); openAvZoom(a); }
+  });
+  document.addEventListener('keydown', e => {
+    const a = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest(':is(#crew,#pc-list,#chat-list) .zoomable');
+    if (a) { e.preventDefault(); openAvZoom(a); }
+    if (e.key === 'Escape') $('av-zoom').hidden = true;
+  });
+  $('av-zoom').addEventListener('click', () => { $('av-zoom').hidden = true; });
   const SHADOW_ON = 'Du bist gerade unsichtbar. Niemand außer dir sieht dich in der Crew-Liste, und deine Chat-Nachrichten erscheinen bei den anderen als „Unsichtbar“.';
   const SHADOW_OFF = 'Schalte ihn ein, wenn du für alle anderen unsichtbar sein willst. Nur du selbst siehst dich dann noch.';
   let profFocus = null;
