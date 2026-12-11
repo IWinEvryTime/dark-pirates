@@ -162,6 +162,20 @@ footer{padding:22px 0 8px;text-align:center}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 .av.mini{flex:none;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;background:var(--red2);font:700 9px Manrope,sans-serif;color:#fff}
 #crew .shadow-tag{margin-left:6px;font-size:12px;color:#b9a7ff}
+#crew .coins{flex:none;font-size:13px;font-weight:700;color:#ffd36b;background:rgba(255,211,107,.1);border:1px solid rgba(255,211,107,.3);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.rq-open{margin:0 0 16px;padding:12px;border:1px solid var(--red);border-radius:12px;background:rgba(200,16,46,.08)}
+.rq-open h3{margin-top:0}
+#rq-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#rq-list li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05)}
+#rq-list .rq-who{flex:1 1 180px;min-width:0}
+#rq-list .rq-who small{display:block;color:var(--mute)}
+.rq-box{margin:0 0 16px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.03)}
+.rq-box summary{cursor:pointer;font-weight:700;padding:4px 0}
+.rq-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rq-row select{flex:1 1 200px;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#1a0c0e;color:var(--ink);font:15px Manrope,sans-serif}
+.rq-row .go{width:auto;margin:0;padding:10px 18px}
+#rq-state p{margin:8px 0 0}
+#rq-state button{margin-left:8px}
 #prof{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(5,2,3,.78);backdrop-filter:blur(4px)}
 #prof[hidden]{display:none}
 .prof-box{position:relative;width:min(100%,440px);max-height:100%;overflow:auto;padding:26px 22px 22px;border:1px solid rgba(200,16,46,.55);border-radius:18px;background:#0d0708;box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center;animation:hello .4s ease-out}
@@ -1068,6 +1082,22 @@ footer{padding:22px 0 8px;text-align:center}
       </div>
 
       <div id="v-crew" hidden>
+      <section id="rq-open" class="rq-open" hidden aria-labelledby="rq-open-h">
+        <h3 id="rq-open-h">📨 Offene Rang-Anfragen</h3>
+        <p class="msg" id="rq-dmsg" role="alert"></p>
+        <ul id="rq-list"></ul>
+      </section>
+      <details id="rq-box" class="rq-box">
+        <summary>🎖️ Rang anfragen</summary>
+        <p class="note">Wähle deinen Rang. Ränge bis Champion bekommst du sofort. Reitlehrerin, Leitung und Besitzerin muss jemand annehmen.</p>
+        <div class="rq-row">
+          <select id="rq-sel" aria-label="Gewünschter Rang"></select>
+          <button class="go" id="rq-go" type="button">Anfragen</button>
+        </div>
+        <p class="note" id="rq-need"></p>
+        <div id="rq-state"></div>
+        <p class="msg" id="rq-msg" role="status"></p>
+      </details>
       <h3 id="crew-h">Unsere Crew</h3>
       <p class="note" id="adm-note" hidden></p>
       <p class="msg" id="adm-msg" role="alert"></p>
@@ -1353,6 +1383,7 @@ footer{padding:22px 0 8px;text-align:center}
     if (t.includes('CODE_ZU_KURZ')) return 'Der Code braucht mindestens 4 Zeichen.';
     if (t.includes('Invalid login')) return 'Gamertag, Nachname oder Passwort stimmt nicht.';
     if (t.includes('already registered')) return 'Diesen Namen gibt es schon in der Crew.';
+    if (/Diesen Rang|Anfrage|Nicht angemeldet/.test(t)) return t;
     if (t.includes('Failed to fetch')) return 'Keine Verbindung. Bist du online?';
     if (t.includes('confirmation email') || t.includes('not confirmed')) return 'Supabase will eine Bestätigungs-Mail schicken. In Supabase „Confirm email“ ausschalten.';
     if (t.includes('signups are disabled') || t.includes('logins are disabled')) return 'Registrieren ist in Supabase gerade ausgeschaltet („Enable Email provider“ einschalten).';
@@ -1395,11 +1426,17 @@ footer{padding:22px 0 8px;text-align:center}
       const av = dec.av;
       const who = el('span', 'who');
       const nm = el('span', 'nm', m.first + ' ' + m.last);
-      if (m.id === me.id && me.shadow) nm.appendChild(el('span', 'shadow-tag', '👻 unsichtbar'));
+      if (m.shadow && (m.id === me.id || me.role === 'dev')) nm.appendChild(el('span', 'shadow-tag', '👻 unsichtbar'));
       who.append(nm);
       if (dec.title) who.append(dec.title);
       who.append(el('span', 'rl r-' + m.role + (LEAD.includes(m.role) ? ' lead' : ''), ROLES[m.role] || 'Mitglied'));
       li.append(av, who);
+      if (me.role === 'dev' && allCoins) {
+        const c = allCoins[m.id] ?? 50;
+        const cs = el('span', 'coins', '💰 ' + c.toLocaleString('de-DE'));
+        cs.title = 'Dublonen von ' + m.first; cs.setAttribute('aria-label', c + ' Dublonen');
+        li.append(cs);
+      }
       if (bonusLimit() && (m.id !== me.id || me.role === 'dev')) {
         const bb = el('button', 'sm bonus-btn', '🎁'); bb.type = 'button';
         bb.title = 'Bonus-Dublonen an ' + m.first + ' geben';
@@ -1467,9 +1504,115 @@ footer{padding:22px 0 8px;text-align:center}
     const mine = crew.find(m => m.id === me.id);
     if (mine) { Object.assign(me, mine); $('me-role').textContent = ROLES[me.role]; }
     $('captain').hidden = !isLead();
-    await loadEquipped();
+    await Promise.all([loadEquipped(), loadAllCoins()]);
     renderCrew();
+    loadRankReqs();
   };
+
+  // ===================== Developer: Dublonen aller Mitglieder =====================
+  let allCoins = null;
+  const loadAllCoins = async () => {
+    if (!me || me.role !== 'dev') { allCoins = null; return; }
+    const { data, error } = await sb.from('wallets').select('user_id, coins');
+    if (error) return;
+    allCoins = Object.fromEntries((data || []).map(w => [w.user_id, w.coins]));
+  };
+
+  // ===================== Rang-Anfragen =====================
+  // Diese Ränge muss jemand annehmen. Alle anderen (außer Developer) gibt es sofort.
+  const RQ_GRANT = { reitlehrerin: ['dev', 'kapitaen', 'offizier'], offizier: ['dev', 'kapitaen'], kapitaen: ['dev'] };
+  const RQ_WHO = { reitlehrerin: 'der Leitung, der Besitzerin oder einem Developer', offizier: 'der Besitzerin oder einem Developer', kapitaen: 'einem Developer' };
+  let rankReqs = [], rqSure = '';
+  const canGrant = r => !!me && (RQ_GRANT[r] || []).includes(me.role);
+  const loadRankReqs = async () => {
+    if (!me) return;
+    const { data, error } = await sb.from('rank_requests').select('id, user_id, role, status, created_at, decided_at').order('created_at', { ascending: false }).limit(100);
+    if (!error) rankReqs = (data || []).sort((a, b) => b.id - a.id);
+    renderRank();
+  };
+  const renderRank = () => {
+    if (!me) return;
+    // Auswahl
+    const sel = $('rq-sel'), keep = sel.value;
+    sel.replaceChildren(...Object.keys(ROLES).filter(k => k !== 'dev' && k !== me.role).map(k => {
+      const o = el('option', '', ROLES[k] + (RQ_GRANT[k] ? ' (muss angenommen werden)' : ''));
+      o.value = k; return o;
+    }));
+    if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+    updateRqNeed();
+    // Eigener Stand
+    const mine = rankReqs.find(q => q.user_id === me.id);
+    const st = $('rq-state');
+    st.replaceChildren();
+    if (mine && mine.status === 'offen') {
+      const p = el('p', 'note', '⏳ Du hast „' + ROLES[mine.role] + '“ angefragt. Das muss von ' + RQ_WHO[mine.role] + ' angenommen werden.');
+      const x = el('button', 'sm', 'Zurückziehen'); x.type = 'button';
+      x.addEventListener('click', async () => {
+        x.disabled = true;
+        const { error } = await sb.rpc('cancel_rank_request');
+        if (error) { x.disabled = false; return msg('rq-msg', errText(error)); }
+        msg('rq-msg', 'Anfrage zurückgezogen.', true);
+        loadRankReqs();
+      });
+      p.append(x); st.append(p);
+    } else if (mine && mine.decided_at && Date.now() - new Date(mine.decided_at) < 7 * 864e5) {
+      st.append(el('p', 'note', mine.status === 'angenommen'
+        ? '✅ Deine Anfrage für „' + ROLES[mine.role] + '“ wurde angenommen.'
+        : '❌ Deine Anfrage für „' + ROLES[mine.role] + '“ wurde abgelehnt.'));
+    }
+    // Offene Anfragen, die ich annehmen darf
+    const open = rankReqs.filter(q => q.status === 'offen' && q.user_id !== me.id && canGrant(q.role)).reverse();
+    $('rq-open').hidden = !open.length;
+    $('rq-open-h').textContent = '📨 Offene Rang-Anfragen · ' + open.length;
+    $('rq-list').replaceChildren(...open.map(q => {
+      const m = crew.find(c => c.id === q.user_id);
+      const li = el('li');
+      const who = el('span', 'rq-who');
+      who.append(el('b', null, m ? m.first + ' ' + m.last : 'Unbekannt'), document.createTextNode(' möchte ' + ROLES[q.role] + ' werden'));
+      who.append(el('small', null, 'Jetzt: ' + (m ? ROLES[m.role] || m.role : '?') + ' · angefragt am ' + new Date(q.created_at).toLocaleDateString('de-DE')));
+      const yes = el('button', 'sm', '✅ Annehmen'), no = el('button', 'sm', '❌ Ablehnen');
+      yes.type = no.type = 'button';
+      const decide = async ok => {
+        yes.disabled = no.disabled = true;
+        const { error } = await sb.rpc('decide_rank_request', { req: q.id, ok });
+        if (error) { yes.disabled = no.disabled = false; return msg('rq-dmsg', errText(error)); }
+        msg('rq-dmsg', (m ? m.first : 'Die Person') + (ok ? ' ist jetzt ' + ROLES[q.role] + '.' : 's Anfrage wurde abgelehnt.'), true);
+        await loadCrew();
+      };
+      yes.addEventListener('click', () => decide(true));
+      no.addEventListener('click', () => decide(false));
+      li.append(who, yes, no);
+      return li;
+    }));
+  };
+  const updateRqNeed = () => {
+    const r = $('rq-sel').value;
+    rqSure = '';
+    $('rq-go').textContent = RQ_GRANT[r] ? 'Anfragen' : 'Rang übernehmen';
+    $('rq-need').textContent = !r ? '' : RQ_GRANT[r]
+      ? 'Diese Anfrage muss von ' + RQ_WHO[r] + ' angenommen werden.'
+      : 'Diesen Rang bekommst du sofort.' + (['dev', 'kapitaen', 'offizier', 'reitlehrerin'].includes(me.role) ? ' Achtung: Dann bist du nicht mehr ' + ROLES[me.role] + '.' : '');
+  };
+  $('rq-sel').addEventListener('change', () => { updateRqNeed(); msg('rq-msg', ''); });
+  $('rq-go').addEventListener('click', async () => {
+    const r = $('rq-sel').value, b = $('rq-go');
+    if (!r) return;
+    // Wer Rechte verliert, muss zweimal tippen
+    if (!RQ_GRANT[r] && ['dev', 'kapitaen', 'offizier', 'reitlehrerin'].includes(me.role) && rqSure !== r) {
+      rqSure = r; b.textContent = 'Wirklich ' + ROLES[r] + ' werden?'; return;
+    }
+    b.disabled = true;
+    const { data, error } = await sb.rpc('request_rank', { r });
+    b.disabled = false; rqSure = '';
+    if (error) { updateRqNeed(); return msg('rq-msg', errText(error)); }
+    if (data === 'sofort') {
+      msg('rq-msg', '🎉 Du bist jetzt ' + ROLES[r] + '!', true);
+      await syncCrew();
+    } else {
+      msg('rq-msg', '📨 Deine Anfrage für „' + ROLES[r] + '“ ist verschickt.', true);
+      await loadRankReqs();
+    }
+  });
 
   // ===================== Pferdeliste =====================
   let horses = [], editId = null;
@@ -3663,7 +3806,12 @@ footer{padding:22px 0 8px;text-align:center}
       .on('postgres_changes', { event: '*', schema: 'public', table: 'horses' }, () => later('horses', loadHorses))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shop_items' }, () => later('fun', syncFun))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'owned_items', filter: 'user_id=eq.' + me.id }, () => later('fun', syncFun))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'wallets', filter: 'user_id=eq.' + me.id }, () => later('wallet', loadWallet))
+      // Ohne Filter: normale Mitglieder bekommen trotzdem nur ihre eigene Börse, Developer alle
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'wallets' }, p => {
+        if ((p.new && p.new.user_id) === me.id || (p.old && p.old.user_id) === me.id) later('wallet', loadWallet);
+        if (me.role === 'dev') later('coins', async () => { await loadAllCoins(); renderCrew(); });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rank_requests' }, () => later('rq', loadRankReqs))
       .subscribe();
   };
   const stopLive = () => {
