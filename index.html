@@ -148,10 +148,11 @@ footer{padding:22px 0 8px;text-align:center}
 @keyframes madeShine{from{background-position:100% 0}to{background-position:-120% 0}}
 @media (prefers-reduced-motion:reduce){.made .mt{animation:none}}
 @media (max-width:600px){.made .mt{font-size:22px}.made{padding:7px 18px}}
-.play #welcome{animation:hello 1.8s ease-out .3s forwards}
-.play .panel{animation:hello 1s ease-out 1.9s forwards}
+.play #welcome,.play .panel{will-change:transform,opacity}
+.play #welcome{animation:rise .75s cubic-bezier(.22,1,.36,1) .05s both}
+.play .panel{animation:rise .7s cubic-bezier(.22,1,.36,1) .3s both}
 .show #welcome,.show .panel{opacity:1}
-@keyframes hello{0%{opacity:0;transform:translateY(14px);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
+@keyframes rise{from{opacity:0;transform:translate3d(0,28px,0)}to{opacity:1;transform:none}}
 @media(max-width:480px){.soon{grid-template-columns:1fr}.panel{padding:18px}}
 @media(prefers-reduced-motion:reduce){.play #welcome,.play .panel{animation:none}#welcome,.panel{opacity:1}}
 /* ---------- Profil ---------- */
@@ -2088,9 +2089,15 @@ footer{padding:22px 0 8px;text-align:center}
     } finally { busy(f, false); }
   });
 
-  $('welcome').addEventListener('animationend', () => stage.classList.add('show'));
+  stage.addEventListener('animationend', e => { if (e.target.classList.contains('panel')) { stage.classList.add('show'); stage.classList.remove('play'); } });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) stage.classList.add('show');
-  else stage.classList.add('play');
+  else {
+    // erst starten, wenn die Piratenschrift geladen ist, damit nichts springt
+    let started = false;
+    const go = () => { if (started) return; started = true; requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('play'))); };
+    (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('400 84px "Pirata One"'), document.fonts.ready]) : Promise.resolve()).then(go, go);
+    setTimeout(go, 900);
+  }
 
   if (!window.supabase || SUPABASE_URL.startsWith('HIER')) {
     $('status').textContent = !window.supabase
