@@ -3433,23 +3433,28 @@ footer{padding:22px 0 8px;text-align:center}
     renderShop(); renderCrew();
   };
   const customBox = mine => {
+    const free = shopFree();
+    const priceTxt = free ? 'Gratis' : nf(CUSTOM_PRICE) + ' ' + COIN;
+    const buyTxt = free ? 'Gratis erstellen' : nf(CUSTOM_PRICE) + ' ' + COIN + ' kaufen';
     const box = el('div', 'cust-box');
-    box.append(el('h4', '', '🏷️ Eigener Titel · ' + nf(CUSTOM_PRICE) + ' ' + COIN),
+    const h = el('h4', '', '🏷️ Eigener Titel · ' + priceTxt);
+    if (free) { const p = el('span', 'sprice', ' (sonst '); p.append(el('s', null, nf(CUSTOM_PRICE) + ' ' + COIN), document.createTextNode(')')); h.append(p); }
+    box.append(h,
       el('p', 'note', 'Denk dir deinen ganz eigenen Titel aus (2 bis 24 Zeichen). Er bleibt für immer in deinem Konto gespeichert, auch wenn du einen anderen anlegst. Du kannst beliebig viele haben. Bitte nichts Gemeines, sonst kann die Leitung ihn löschen.'));
     const row = el('div', 'cust-row');
     const inp = el('input'); inp.type = 'text'; inp.maxLength = 24; inp.placeholder = 'z. B. Herrin der Wellen'; inp.value = customDraft;
     inp.setAttribute('aria-label', 'Dein eigener Titel');
-    const b = el('button', 'sm go', nf(CUSTOM_PRICE) + ' ' + COIN + ' kaufen'); b.type = 'button';
-    if (coins !== null && coins < CUSTOM_PRICE) b.classList.add('poor');
-    inp.addEventListener('input', () => { customDraft = inp.value; b.classList.remove('sure'); b.textContent = nf(CUSTOM_PRICE) + ' ' + COIN + ' kaufen'; });
+    const b = el('button', 'sm go', buyTxt); b.type = 'button';
+    if (!free && coins !== null && coins < CUSTOM_PRICE) b.classList.add('poor');
+    inp.addEventListener('input', () => { customDraft = inp.value; b.classList.remove('sure'); b.textContent = buyTxt; });
     b.addEventListener('click', async () => {
       const name = inp.value.trim().replace(/\s+/g, ' ');
       if (name.length < 2) { msg('shop-msg', 'Der Titel braucht mindestens 2 Zeichen.'); inp.focus(); return; }
-      if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '„' + name + '“ für ' + nf(CUSTOM_PRICE) + ' ' + COIN + ' kaufen?'; return; }
+      if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = free ? '„' + name + '“ erstellen?' : '„' + name + '“ für ' + nf(CUSTOM_PRICE) + ' ' + COIN + ' kaufen?'; return; }
       b.disabled = true;
       const { data, error } = await sb.rpc('buy_custom_title', { t: name });
       b.disabled = false;
-      if (error) { msg('shop-msg', errText(error)); b.classList.remove('sure'); b.textContent = nf(CUSTOM_PRICE) + ' ' + COIN + ' kaufen'; return; }
+      if (error) { msg('shop-msg', errText(error)); b.classList.remove('sure'); b.textContent = buyTxt; return; }
       coins = data.coins; showCoins(); customDraft = '';
       customTitles[data.id] = { id: data.id, user_id: me.id, name: data.name };
       const eq = equipMap[me.id] || (equipMap[me.id] = { user_id: me.id });
