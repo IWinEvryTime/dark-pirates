@@ -650,6 +650,17 @@ footer{padding:22px 0 8px;text-align:center}
 /* Titel */
 .ti{font-size:12.5px;font-weight:700;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ti-standard{color:#d9c7a8;font-style:italic;font-weight:600}
+.ti-custom{background:linear-gradient(90deg,#ff4d6a,#ffd36b,#ff8a9c,#ff4d6a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tiShine 4s linear infinite}
+.cust-box{margin:0 0 14px;padding:12px;border-radius:12px;border:1px solid rgba(255,211,107,.45);background:linear-gradient(160deg,rgba(255,211,107,.08),rgba(200,16,46,.08))}
+.cust-box h4{margin:0 0 4px}
+.cust-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.cust-row input{flex:1 1 200px;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#1a0c0e;color:var(--ink);font:15px Manrope,sans-serif}
+.cust-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.cust-list li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid transparent}
+.cust-list li.on{border-color:var(--red)}
+.cust-list .ti{flex:1;font-size:14px}
+.sprice{font-size:12.5px;color:var(--mute)}
+.sprice s{color:#ffd36b;text-decoration-color:rgba(255,211,107,.6)}
 .ti-spezial{background:linear-gradient(90deg,#ffd36b,#fff3b0,#d4a017,#ffd36b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tiShine 3s linear infinite}
 .ti-weihnachten{color:#7ee08a}.ti-halloween{color:#ff9a3c}.ti-ostern{color:#ffc4e1}.ti-valentin{color:#ff7aa8}.ti-sommer{color:#6fe3ff}
 @keyframes tiShine{to{background-position:-200% 0}}
@@ -851,7 +862,7 @@ footer{padding:22px 0 8px;text-align:center}
 .gb li.gap{display:block;text-align:center;background:none;color:var(--mute);padding:0}
 .gb.rich b{font-size:13px;font-weight:700}
 .note.wk{margin:-4px 0 8px;color:#ffb0bc;font-size:12.5px}
-.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;background:radial-gradient(circle at 50% 30%,#3a1a10,#120709)}
+.mem{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:10px;background:radial-gradient(circle at 50% 30%,#3a1a10,#120709)}
 .mc{aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;perspective:600px}
 .mci{position:relative;display:block;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
 .mc.up .mci{transform:rotateY(180deg)}
@@ -859,6 +870,8 @@ footer{padding:22px 0 8px;text-align:center}
 .mcb{background:repeating-linear-gradient(45deg,#5a1020 0 8px,#3e0b16 8px 16px);border:2px solid #c9a16a;color:#ffd36b}
 .mcf{transform:rotateY(180deg);background:#f3e3c0;border:2px solid #c9a16a}
 .mc.ok .mcf{background:#d8f3d0;border-color:#4caf7a}
+.mem .mcb,.mem .mcf{font-size:clamp(20px,5.5vw,32px)}
+@media (max-width:520px){.mem{grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}}
 .quiz{padding:16px;min-height:300px;background:radial-gradient(circle at 50% 0,#3a0d16,#120709)}
 .quiz .qq{margin:0 0 14px;font:700 18px/1.4 Manrope,sans-serif}
 .quiz .qo{display:grid;gap:8px}
@@ -1089,7 +1102,7 @@ footer{padding:22px 0 8px;text-align:center}
       </section>
       <details id="rq-box" class="rq-box">
         <summary>🎖️ Rang anfragen</summary>
-        <p class="note">Wähle deinen Rang. Ränge bis Champion bekommst du sofort. Reitlehrerin, Leitung und Besitzerin muss jemand annehmen.</p>
+        <p class="note">Wähle den Rang, den du haben möchtest. Jede Anfrage muss angenommen werden: Leitung von der Besitzerin oder einem Developer, Besitzerin nur von einem Developer, alle anderen Ränge von der Leitung und darüber.</p>
         <div class="rq-row">
           <select id="rq-sel" aria-label="Gewünschter Rang"></select>
           <button class="go" id="rq-go" type="button">Anfragen</button>
@@ -1383,7 +1396,7 @@ footer{padding:22px 0 8px;text-align:center}
     if (t.includes('CODE_ZU_KURZ')) return 'Der Code braucht mindestens 4 Zeichen.';
     if (t.includes('Invalid login')) return 'Gamertag, Nachname oder Passwort stimmt nicht.';
     if (t.includes('already registered')) return 'Diesen Namen gibt es schon in der Crew.';
-    if (/Diesen Rang|Anfrage|Nicht angemeldet/.test(t)) return t;
+    if (/Diesen Rang|Anfrage|Nicht angemeldet|Titel|Nicht genug|gehört dir/.test(t)) return t;
     if (t.includes('Failed to fetch')) return 'Keine Verbindung. Bist du online?';
     if (t.includes('confirmation email') || t.includes('not confirmed')) return 'Supabase will eine Bestätigungs-Mail schicken. In Supabase „Confirm email“ ausschalten.';
     if (t.includes('signups are disabled') || t.includes('logins are disabled')) return 'Registrieren ist in Supabase gerade ausgeschaltet („Enable Email provider“ einschalten).';
@@ -1459,6 +1472,20 @@ footer{padding:22px 0 8px;text-align:center}
         });
         ctl.append(sel);
       }
+      const ct = (equipMap[m.id] || {}).custom_title;
+      if (ct && customTitles[ct]) {
+        const tdel = el('button', 'sm', '🏷️ Titel löschen'); tdel.type = 'button';
+        tdel.title = 'Eigenen Titel „' + customTitles[ct].name + '“ löschen';
+        tdel.addEventListener('click', async () => {
+          if (!tdel.classList.contains('sure')) { tdel.classList.add('sure'); tdel.textContent = '„' + customTitles[ct].name + '“ wirklich löschen?'; return; }
+          tdel.disabled = true;
+          const { error } = await sb.rpc('delete_custom_title', { cid: ct });
+          if (error) { tdel.disabled = false; return msg('adm-msg', errText(error)); }
+          msg('adm-msg', 'Der eigene Titel von ' + m.first + ' wurde gelöscht.', true);
+          await loadCrew();
+        });
+        ctl.append(tdel);
+      }
       const pwBtn = el('button', 'sm', 'Passwort');
       pwBtn.type = 'button';
       const del = el('button', 'sm', 'Entfernen');
@@ -1519,14 +1546,16 @@ footer{padding:22px 0 8px;text-align:center}
   };
 
   // ===================== Rang-Anfragen =====================
-  // Diese Ränge muss jemand annehmen. Alle anderen (außer Developer) gibt es sofort.
-  const RQ_GRANT = { reitlehrerin: ['dev', 'kapitaen', 'offizier'], offizier: ['dev', 'kapitaen'], kapitaen: ['dev'] };
-  const RQ_WHO = { reitlehrerin: 'der Leitung, der Besitzerin oder einem Developer', offizier: 'der Besitzerin oder einem Developer', kapitaen: 'einem Developer' };
-  let rankReqs = [], rqSure = '';
-  const canGrant = r => !!me && (RQ_GRANT[r] || []).includes(me.role);
+  // Jeder Rang muss angenommen werden, nur von Leitung und darüber.
+  const RQ_GRANT = { offizier: ['dev', 'kapitaen'], kapitaen: ['dev'] };
+  const RQ_WHO = { offizier: 'der Besitzerin oder einem Developer', kapitaen: 'einem Developer' };
+  const grantRoles = r => RQ_GRANT[r] || ['dev', 'kapitaen', 'offizier'];
+  const grantWho = r => RQ_WHO[r] || 'der Leitung, der Besitzerin oder einem Developer';
+  let rankReqs = [];
+  const canGrant = r => !!me && r !== 'dev' && grantRoles(r).includes(me.role);
   const loadRankReqs = async () => {
     if (!me) return;
-    const { data, error } = await sb.from('rank_requests').select('id, user_id, role, status, created_at, decided_at').order('created_at', { ascending: false }).limit(100);
+    const { data, error } = await sb.from('rank_requests').select('id, user_id, role, status, created_at, decided_at, decided_name').order('created_at', { ascending: false }).limit(100);
     if (!error) rankReqs = (data || []).sort((a, b) => b.id - a.id);
     renderRank();
   };
@@ -1535,7 +1564,7 @@ footer{padding:22px 0 8px;text-align:center}
     // Auswahl
     const sel = $('rq-sel'), keep = sel.value;
     sel.replaceChildren(...Object.keys(ROLES).filter(k => k !== 'dev' && k !== me.role).map(k => {
-      const o = el('option', '', ROLES[k] + (RQ_GRANT[k] ? ' (muss angenommen werden)' : ''));
+      const o = el('option', '', ROLES[k]);
       o.value = k; return o;
     }));
     if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
@@ -1545,7 +1574,7 @@ footer{padding:22px 0 8px;text-align:center}
     const st = $('rq-state');
     st.replaceChildren();
     if (mine && mine.status === 'offen') {
-      const p = el('p', 'note', '⏳ Du hast „' + ROLES[mine.role] + '“ angefragt. Das muss von ' + RQ_WHO[mine.role] + ' angenommen werden.');
+      const p = el('p', 'note', '⏳ Du hast „' + ROLES[mine.role] + '“ angefragt. Das muss von ' + grantWho(mine.role) + ' angenommen werden.');
       const x = el('button', 'sm', 'Zurückziehen'); x.type = 'button';
       x.addEventListener('click', async () => {
         x.disabled = true;
@@ -1557,8 +1586,8 @@ footer{padding:22px 0 8px;text-align:center}
       p.append(x); st.append(p);
     } else if (mine && mine.decided_at && Date.now() - new Date(mine.decided_at) < 7 * 864e5) {
       st.append(el('p', 'note', mine.status === 'angenommen'
-        ? '✅ Deine Anfrage für „' + ROLES[mine.role] + '“ wurde angenommen.'
-        : '❌ Deine Anfrage für „' + ROLES[mine.role] + '“ wurde abgelehnt.'));
+        ? '✅ Deine Anfrage für „' + ROLES[mine.role] + '“ wurde' + (mine.decided_name ? ' von ' + mine.decided_name : '') + ' angenommen.'
+        : '❌ Deine Anfrage für „' + ROLES[mine.role] + '“ wurde' + (mine.decided_name ? ' von ' + mine.decided_name : '') + ' abgelehnt.'));
     }
     // Offene Anfragen, die ich annehmen darf
     const open = rankReqs.filter(q => q.status === 'offen' && q.user_id !== me.id && canGrant(q.role)).reverse();
@@ -1587,31 +1616,19 @@ footer{padding:22px 0 8px;text-align:center}
   };
   const updateRqNeed = () => {
     const r = $('rq-sel').value;
-    rqSure = '';
-    $('rq-go').textContent = RQ_GRANT[r] ? 'Anfragen' : 'Rang übernehmen';
-    $('rq-need').textContent = !r ? '' : RQ_GRANT[r]
-      ? 'Diese Anfrage muss von ' + RQ_WHO[r] + ' angenommen werden.'
-      : 'Diesen Rang bekommst du sofort.' + (['dev', 'kapitaen', 'offizier', 'reitlehrerin'].includes(me.role) ? ' Achtung: Dann bist du nicht mehr ' + ROLES[me.role] + '.' : '');
+    $('rq-need').textContent = !r ? '' : 'Diese Anfrage muss von ' + grantWho(r) + ' angenommen werden.' +
+      (LEAD.includes(me.role) || me.role === 'reitlehrerin' ? ' Achtung: Dann bist du nicht mehr ' + ROLES[me.role] + '.' : '');
   };
   $('rq-sel').addEventListener('change', () => { updateRqNeed(); msg('rq-msg', ''); });
   $('rq-go').addEventListener('click', async () => {
     const r = $('rq-sel').value, b = $('rq-go');
     if (!r) return;
-    // Wer Rechte verliert, muss zweimal tippen
-    if (!RQ_GRANT[r] && ['dev', 'kapitaen', 'offizier', 'reitlehrerin'].includes(me.role) && rqSure !== r) {
-      rqSure = r; b.textContent = 'Wirklich ' + ROLES[r] + ' werden?'; return;
-    }
     b.disabled = true;
-    const { data, error } = await sb.rpc('request_rank', { r });
-    b.disabled = false; rqSure = '';
-    if (error) { updateRqNeed(); return msg('rq-msg', errText(error)); }
-    if (data === 'sofort') {
-      msg('rq-msg', '🎉 Du bist jetzt ' + ROLES[r] + '!', true);
-      await syncCrew();
-    } else {
-      msg('rq-msg', '📨 Deine Anfrage für „' + ROLES[r] + '“ ist verschickt.', true);
-      await loadRankReqs();
-    }
+    const { error } = await sb.rpc('request_rank', { r });
+    b.disabled = false;
+    if (error) return msg('rq-msg', errText(error));
+    msg('rq-msg', '📨 Deine Anfrage für „' + ROLES[r] + '“ ist verschickt.', true);
+    await loadRankReqs();
   });
 
   // ===================== Pferdeliste =====================
@@ -2864,13 +2881,24 @@ footer{padding:22px 0 8px;text-align:center}
     const eq = equipMap[m.id] || {};
     const bi = eq.banner && itemById(eq.banner);
     if (eq.banner && !(bi && bi.tier === 'dev' && m.role !== 'dev')) li.classList.add('brd', 'brd-' + eq.banner);
-    const t = eq.titel && titleEl(eq.titel);
+    const t = eq.custom_title ? customTitleEl(eq.custom_title) : eq.titel && titleEl(eq.titel);
     const ri = eq.rahmen && itemById(eq.rahmen);
     const frOk = !(ri && ri.tier === 'leitung' && !LEAD_ROLES.includes(m.role));
     return { av: frOk ? framed(av, eq.rahmen) : av, title: t };
   };
+  // Eigene Titel (für 5.000 Dublonen, jeder darf beliebig viele haben)
+  const CUSTOM_PRICE = 5000;
+  let customTitles = {};
+  const customTitleEl = cid => {
+    const c = customTitles[cid];
+    return c ? el('span', 'ti ti-custom', '🏷️ ' + c.name) : null;
+  };
   const loadEquipped = async () => {
-    const { data, error } = await sb.from('equipped').select('*');
+    const [{ data, error }, ct] = await Promise.all([
+      sb.from('equipped').select('*'),
+      sb.from('custom_titles').select('id, user_id, name, created_at')
+    ]);
+    if (!ct.error) { customTitles = {}; (ct.data || []).forEach(c => { customTitles[c.id] = c; }); }
     if (error) return;
     equipMap = {};
     (data || []).forEach(r => { equipMap[r.user_id] = r; });
@@ -3141,11 +3169,12 @@ footer{padding:22px 0 8px;text-align:center}
 
   // ---------- Spiel 4: Schatzkarten-Memory ----------
   const gameSchatz = (stage, hud, done) => {
-    const sym = ['⚓', '🦜', '💰', '🗝️', '🧭', '🗺️', '💎', '🐴'];
+    const sym = ['⚓', '🦜', '💰', '🗝️', '🧭', '🗺️', '💎', '🐴', '⛵', '🦈', '🏝️', '🍾'];
+    const PAIRS = sym.length;
     const deck = [...sym, ...sym].map((s, i) => ({ s, i, r: Math.random() })).sort((a, b) => a.r - b.r);
     const grid = el('div', 'mem');
     let open = [], moves = 0, found = 0, lock = false, t0 = 0;
-    const upd = () => hud('🔄 ' + moves + ' Züge · 🏆 ' + found + '/8 Paare');
+    const upd = () => hud('🔄 ' + moves + ' Züge · 🏆 ' + found + '/' + PAIRS + ' Paare');
     deck.forEach(card => {
       const b = el('button', 'mc'); b.type = 'button';
       b.setAttribute('aria-label', 'Verdeckte Karte');
@@ -3162,7 +3191,7 @@ footer{padding:22px 0 8px;text-align:center}
           const [a, z] = open;
           if (a.card.s === z.card.s) {
             found++; a.b.classList.add('ok'); z.b.classList.add('ok'); open = []; lock = false;
-            if (found === 8) setTimeout(() => done(moves), 500);
+            if (found === PAIRS) setTimeout(() => done(moves), 500);
           } else setTimeout(() => { a.b.classList.remove('up'); z.b.classList.remove('up'); a.b.setAttribute('aria-label', 'Verdeckte Karte'); z.b.setAttribute('aria-label', 'Verdeckte Karte'); open = []; lock = false; }, 800);
           upd();
         }
@@ -3243,7 +3272,7 @@ footer{padding:22px 0 8px;text-align:center}
     { id: 'kanone', name: 'Kanonen-Salve', icon: '💣', desc: 'Versenke in 30 Sekunden so viele feindliche Schiffe wie möglich. Je schwerer, desto schneller und gefährlicher die Schiffe.', board: true, unit: 'Treffer', max: 'bis zu 35', levels: ['bis zu 35', 'bis zu 40', 'bis zu 45'], run: gameKanone },
     { id: 'rennen', name: 'Galopp-Sprint', icon: '🐎', desc: 'Spring über Fässer und Zäune. Je weiter du kommst, desto mehr Dublonen.', board: true, unit: 'm', max: 'bis zu 40', run: gameRennen },
     { id: 'regen', name: 'Dublonen-Regen', icon: '💰', desc: 'Fang Dublonen und Edelsteine mit der Schatztruhe, aber keine Bomben! Je schwerer, desto schneller fällt alles und desto mehr Bomben.', board: true, unit: 'Punkte', max: 'bis zu 40', levels: ['bis zu 40', 'bis zu 45', 'bis zu 50'], run: gameRegen },
-    { id: 'schatz', name: 'Schatzkarten-Memory', icon: '🗺️', desc: 'Finde alle 8 Paare. Je weniger Züge, desto größer die Beute.', board: false, unit: 'Züge', max: 'bis zu 34', run: gameSchatz },
+    { id: 'schatz', name: 'Schatzkarten-Memory', icon: '🗺️', desc: 'Finde alle 12 Paare. Je weniger Züge, desto größer die Beute.', board: false, unit: 'Züge', max: 'bis zu 34', run: gameSchatz },
     { id: 'quiz', name: 'Jorvik-Quiz', icon: '❓', desc: '8 Fragen zu Pferden, Orten und unserem Club. 3 Dublonen pro richtiger Antwort.', board: false, unit: 'richtig', max: 'bis zu 24', run: gameQuiz }
   ];
 
@@ -3337,7 +3366,8 @@ footer{padding:22px 0 8px;text-align:center}
     const av = framed(avatarEl(me), eq.rahmen);
     const who = el('span', 'who');
     who.append(el('span', 'nm', me.first + ' ' + me.last));
-    if (eq.titel) { const t = titleEl(eq.titel); if (t) who.append(t); }
+    const t = eq.custom_title ? customTitleEl(eq.custom_title) : eq.titel ? titleEl(eq.titel) : null;
+    if (t) who.append(t);
     who.append(el('span', 'rl r-' + me.role, label || ROLES[me.role] || 'Mitglied'));
     li.append(av, who);
     return li;
@@ -3381,6 +3411,7 @@ footer{padding:22px 0 8px;text-align:center}
     if (error) return msg('shop-msg', errText(error));
     const eq = equipMap[me.id] || (equipMap[me.id] = { user_id: me.id });
     eq[it.kind] = on ? it.id : null;
+    if (on && it.kind === 'titel') eq.custom_title = null;
     msg('shop-msg', on ? '„' + it.name + '“ angelegt. Schau mal in die Crew-Liste!' : '„' + it.name + '“ abgelegt.', true);
     renderShop(); renderCrew();
   };
@@ -3391,6 +3422,58 @@ footer{padding:22px 0 8px;text-align:center}
     return p;
   };
   const shopFree = () => !!me && ['dev', 'kapitaen', 'offizier'].includes(me.role);
+  let customDraft = '';
+  const equipCustom = async cid => {
+    const { error } = await sb.rpc('equip_custom_title', { cid });
+    if (error) return msg('shop-msg', errText(error));
+    const eq = equipMap[me.id] || (equipMap[me.id] = { user_id: me.id });
+    eq.custom_title = cid;
+    if (cid) eq.titel = null;
+    msg('shop-msg', cid ? '„' + customTitles[cid].name + '“ angelegt. Schau mal in die Crew-Liste!' : 'Eigener Titel abgelegt. Er bleibt gespeichert.', true);
+    renderShop(); renderCrew();
+  };
+  const customBox = mine => {
+    const box = el('div', 'cust-box');
+    box.append(el('h4', '', '🏷️ Eigener Titel · ' + nf(CUSTOM_PRICE) + ' ' + COIN),
+      el('p', 'note', 'Denk dir deinen ganz eigenen Titel aus (2 bis 24 Zeichen). Er bleibt für immer in deinem Konto gespeichert, auch wenn du einen anderen anlegst. Du kannst beliebig viele haben. Bitte nichts Gemeines, sonst kann die Leitung ihn löschen.'));
+    const row = el('div', 'cust-row');
+    const inp = el('input'); inp.type = 'text'; inp.maxLength = 24; inp.placeholder = 'z. B. Herrin der Wellen'; inp.value = customDraft;
+    inp.setAttribute('aria-label', 'Dein eigener Titel');
+    const b = el('button', 'sm go', nf(CUSTOM_PRICE) + ' ' + COIN + ' kaufen'); b.type = 'button';
+    if (coins !== null && coins < CUSTOM_PRICE) b.classList.add('poor');
+    inp.addEventListener('input', () => { customDraft = inp.value; b.classList.remove('sure'); b.textContent = nf(CUSTOM_PRICE) + ' ' + COIN + ' kaufen'; });
+    b.addEventListener('click', async () => {
+      const name = inp.value.trim().replace(/\s+/g, ' ');
+      if (name.length < 2) { msg('shop-msg', 'Der Titel braucht mindestens 2 Zeichen.'); inp.focus(); return; }
+      if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '„' + name + '“ für ' + nf(CUSTOM_PRICE) + ' ' + COIN + ' kaufen?'; return; }
+      b.disabled = true;
+      const { data, error } = await sb.rpc('buy_custom_title', { t: name });
+      b.disabled = false;
+      if (error) { msg('shop-msg', errText(error)); b.classList.remove('sure'); b.textContent = nf(CUSTOM_PRICE) + ' ' + COIN + ' kaufen'; return; }
+      coins = data.coins; showCoins(); customDraft = '';
+      customTitles[data.id] = { id: data.id, user_id: me.id, name: data.name };
+      const eq = equipMap[me.id] || (equipMap[me.id] = { user_id: me.id });
+      eq.custom_title = data.id; eq.titel = null;
+      msg('shop-msg', '🎉 „' + data.name + '“ gehört jetzt dir und ist schon angelegt!', true);
+      renderShop(); renderCrew();
+    });
+    row.append(inp, b);
+    box.append(row);
+    const list = Object.values(customTitles).filter(c => c.user_id === me.id).sort((a, z) => a.id - z.id);
+    if (list.length) {
+      const ul = el('ul', 'cust-list');
+      list.forEach(c => {
+        const on = mine.custom_title === c.id;
+        const li = el('li', on ? 'on' : '');
+        const tb = el('button', 'sm' + (on ? '' : ' go'), on ? '✓ Angelegt · ablegen' : 'Anlegen'); tb.type = 'button';
+        tb.addEventListener('click', () => equipCustom(on ? null : c.id));
+        li.append(customTitleEl(c.id), tb);
+        ul.append(li);
+      });
+      box.append(el('p', 'note', 'Deine eigenen Titel (' + list.length + '):'), ul);
+    }
+    return box;
+  };
   const renderShop = () => {
     document.querySelectorAll('#shop-kinds .sm').forEach(b => b.classList.toggle('on', b.dataset.k === shopKind));
     const mine = equipMap[me.id] || {};
@@ -3414,6 +3497,12 @@ footer{padding:22px 0 8px;text-align:center}
         if (it.tier === 'advent') nm.append(el('span', 'badge av', '🎄 Adventsgeschenk'));
         if (it.event) nm.append(el('span', 'badge ev', EVENTS[it.event].icon + ' ' + EVENTS[it.event].name));
         card.append(nm);
+        // Leitung und darüber bekommen alles gratis, sehen aber den echten Preis
+        if (has && !owned.has(it.id) && it.price > 0) {
+          const p = el('span', 'sprice', 'Preis: ');
+          p.append(el('s', null, nf(it.price) + ' ' + COIN), document.createTextNode(' · für dich gratis'));
+          card.append(p);
+        }
         const b = el('button', 'sm'); b.type = 'button';
         if (on) { b.textContent = '✓ Angelegt · ablegen'; b.addEventListener('click', () => equipItem(it, false)); }
         else if (has) { b.textContent = 'Anlegen'; b.classList.add('go'); b.addEventListener('click', () => equipItem(it, true)); }
@@ -3429,6 +3518,7 @@ footer{padding:22px 0 8px;text-align:center}
     const evLater = list.filter(i => i.event && !activeEvents.includes(i.event));
     $('shop-list').replaceChildren(
       ...(shopFree() ? [el('p', 'note free', '🎁 Als ' + ROLES[me.role] + ' bekommst du alles im Shop kostenlos. Einfach anlegen!')] : []),
+      ...(shopKind === 'titel' ? [customBox(mine)] : []),
       ...(me.role === 'dev' ? sec('👑 Nur für Developer', 'Gehört dir automatisch, solange du Developer bist. Kann man nicht kaufen.', list.filter(i => i.tier === 'dev')) : []),
       ...sec('🎄 Adventsgeschenke', 'Aus dem Adventskalender geschenkt. Kann man nicht kaufen.', list.filter(i => i.tier === 'advent' && owned.has(i.id))),
       ...(shopFree() ? sec('⚔️ Nur für die Leitung', 'Nur für Leitung, Besitzerin und Developer. Kann man nicht kaufen.', list.filter(i => i.tier === 'leitung')) : []),
@@ -3614,17 +3704,23 @@ footer{padding:22px 0 8px;text-align:center}
   const showNotice = () => {
     const n = notices[0];
     if (!n) { $('notice-dlg').hidden = true; return; }
-    const bonus = n.kind === 'bonus';
+    const bonus = n.kind === 'bonus', rang = n.kind === 'rang';
+    const rok = rang && n.status === 'angenommen', by = rang ? (n.decided_name || 'der Leitung') : '';
     const t = bonus
       ? { ico: '🎁', title: 'Bonus: +' + nf(n.amount) + ' Dublonen!', text: nameOf(n.giver) + ' hat dir einen Bonus geschenkt. Die Dublonen sind schon in deiner Truhe. Weiter so! 🏴' }
-      : (NOTICE[n.kind] || NOTICE.umgesetzt);
-    const body = bonus ? n.reason : n.idea_body;
-    $('notice-dlg').classList.toggle('no', n.kind === 'abgelehnt');
-    $('notice-dlg').classList.toggle('gift', bonus);
+      : rang
+        ? (rok
+          ? { ico: '🎖️', title: 'Du bist jetzt ' + ROLES[n.role] + '!', text: 'Deine Rang-Anfrage wurde von ' + by + ' angenommen.' }
+          : { ico: '⚓', title: 'Rang-Anfrage abgelehnt', text: 'Deine Rang-Anfrage für „' + ROLES[n.role] + '“ wurde von ' + by + ' abgelehnt.' })
+        : (NOTICE[n.kind] || NOTICE.umgesetzt);
+    const body = bonus ? n.reason : rang ? '' : n.idea_body;
+    $('notice-dlg').classList.toggle('no', n.kind === 'abgelehnt' || (rang && !rok));
+    $('notice-dlg').classList.toggle('gift', bonus || rok);
     $('notice-ico').textContent = t.ico;
     $('notice-title').textContent = t.title;
     $('notice-text').textContent = t.text;
-    $('notice-idea').textContent = (bonus ? 'Grund: ' : '') + '„' + (body.length > 220 ? body.slice(0, 220) + ' …' : body) + '“';
+    $('notice-idea').hidden = !body;
+    $('notice-idea').textContent = body ? (bonus ? 'Grund: ' : '') + '„' + (body.length > 220 ? body.slice(0, 220) + ' …' : body) + '“' : '';
     moreTxt();
     const card = $('notice-dlg').querySelector('.ncard');
     card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
@@ -3633,13 +3729,15 @@ footer{padding:22px 0 8px;text-align:center}
   };
   const loadNotices = async () => {
     if (!me) return;
-    const [a, b] = await Promise.all([
+    const [a, b, c] = await Promise.all([
       sb.from('idea_notices').select('*').eq('owner', me.id).order('created_at'),
-      sb.from('coin_bonuses').select('*').eq('target', me.id).eq('seen', false).order('created_at')
+      sb.from('coin_bonuses').select('*').eq('target', me.id).eq('seen', false).order('created_at'),
+      sb.from('rank_requests').select('id, role, status, decided_name, decided_at').eq('user_id', me.id).eq('seen', false).neq('status', 'offen')
     ]);
     const list = [
       ...(a.error ? [] : (a.data || []).map(x => ({ ...x, key: 'i' + x.id }))),
-      ...(b.error ? [] : (b.data || []).map(x => ({ ...x, kind: 'bonus', key: 'b' + x.id })))
+      ...(b.error ? [] : (b.data || []).map(x => ({ ...x, kind: 'bonus', key: 'b' + x.id }))),
+      ...(c.error ? [] : (c.data || []).map(x => ({ ...x, req_status: x.status, kind: 'rang', key: 'r' + x.id, created_at: x.decided_at })))
     ].sort((x, y) => String(x.created_at).localeCompare(String(y.created_at)));
     const open = $('notice-dlg').hidden ? null : notices[0];
     notices = open ? [open, ...list.filter(x => x.key !== open.key)] : list;
@@ -3651,6 +3749,7 @@ footer{padding:22px 0 8px;text-align:center}
     showNotice();
     if (!n) return;
     if (n.kind === 'bonus') await sb.rpc('bonus_seen', { b: n.id });
+    else if (n.kind === 'rang') await sb.rpc('rank_seen', { req: n.id });
     else await sb.from('idea_notices').delete().eq('id', n.id);
   });
   const startNotices = async () => {
@@ -3811,7 +3910,8 @@ footer{padding:22px 0 8px;text-align:center}
         if ((p.new && p.new.user_id) === me.id || (p.old && p.old.user_id) === me.id) later('wallet', loadWallet);
         if (me.role === 'dev') later('coins', async () => { await loadAllCoins(); renderCrew(); });
       })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'rank_requests' }, () => later('rq', loadRankReqs))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rank_requests' }, () => later('rq', () => { loadRankReqs(); loadNotices(); }))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'custom_titles' }, () => later('crew', syncCrew))
       .subscribe();
   };
   const stopLive = () => {
