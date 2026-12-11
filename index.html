@@ -569,6 +569,21 @@ footer{padding:22px 0 8px;text-align:center}
 #notice-dlg p{margin:0 0 12px;line-height:1.5}
 #notice-dlg blockquote{margin:0 0 16px;padding:8px 12px;border-left:3px solid var(--line);border-radius:6px;background:rgba(255,255,255,.05);color:var(--mute);font-size:14px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
 #notice-dlg .nmore{font-size:12px;color:var(--mute);margin:10px 0 0}
+#notice-dlg.gift .ncard{border-color:#ffd36b;box-shadow:0 0 40px rgba(255,211,107,.35),0 24px 70px rgba(0,0,0,.7)}
+#bonus-dlg{position:fixed;inset:0;z-index:23;display:grid;place-items:center;padding:16px;background:rgba(5,2,3,.82);backdrop-filter:blur(4px)}
+#bonus-dlg[hidden]{display:none}
+#bonus-dlg .ncard{width:min(440px,100%);padding:20px;border-radius:18px;text-align:left;background:linear-gradient(170deg,#1d0c10,#120709);border:1px solid rgba(255,211,107,.5);box-shadow:0 24px 70px rgba(0,0,0,.7);animation:noticeIn .4s cubic-bezier(.22,1,.36,1) both}
+#bonus-dlg .nico{font-size:40px;text-align:center;line-height:1}
+#bonus-dlg h3{margin:4px 0 6px;text-align:center;font:400 28px/1.1 "Pirata One",serif;color:#ffd36b}
+#bonus-dlg p{margin:0 0 12px;line-height:1.45}
+#bonus-dlg .blab{display:block;font-weight:700;margin:10px 0 6px}
+#bonus-dlg .blab span{font-weight:400;color:var(--mute)}
+#bonus-dlg .bamt{display:flex;align-items:center;gap:8px}
+#bonus-dlg .bamt input{flex:1;font-size:20px;font-weight:800}
+#bonus-dlg .bquick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#bonus-dlg textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.06);color:var(--ink);font:15px/1.4 Manrope,sans-serif}
+#bonus-dlg .bbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bonus-btn{margin-left:auto;font-size:16px;padding:4px 9px}
 @keyframes noticeIn{from{opacity:0;transform:translate3d(0,24px,0) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#notice-dlg .ncard{animation:none}}.linkish{all:unset;cursor:pointer;color:#ff8a9c;text-decoration:underline;text-underline-offset:2px}
 .linkish:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -628,7 +643,11 @@ footer{padding:22px 0 8px;text-align:center}
 .fr.fr-r-weihnacht::before{animation-duration:6s}
 .fr-r-silber{--ring:linear-gradient(135deg,#fafafa,#8d8d95 45%,#f0f0f0 60%,#7a7a82)}
 .fr-r-seil{--ring:repeating-conic-gradient(#d9b27a 0 14deg,#7a5a32 14deg 28deg)}
-.fr-r-gold{--ring:linear-gradient(135deg,#fff3b0,#d4a017 40%,#8a6400 60%,#ffd36b);box-shadow:0 0 8px rgba(255,211,107,.45)}
+.fr-r-gold{--ring:linear-gradient(135deg,#fff3b0,#d4a017 40%,#8a6400 60%,#ffd36b)}
+.fr-r-kupfer{--ring:linear-gradient(135deg,#f3b38a,#b8653a 45%,#e7a07a 60%,#8a4423)}
+.fr-r-rubin{--ring:linear-gradient(135deg,#ff5a6e,#8a0d22 50%,#c8102e)}
+.fr-r-ebenholz{--ring:linear-gradient(135deg,#4a3a33,#140e0c 50%,#3a2c26)}
+.fr-r-elfenbein{--ring:linear-gradient(135deg,#fffaf0,#e8dcc2 50%,#fff6e0)}
 .fr-r-flamme{--ring:conic-gradient(#ff2a00,#ffb300,#ff5a00,#c8102e,#ffb300,#ff2a00);box-shadow:0 0 12px rgba(255,90,0,.65)}
 .fr-r-sterne{--ring:conic-gradient(#7b5cff,#00e5ff,#ff4ecd,#ffd36b,#7b5cff);box-shadow:0 0 12px rgba(123,92,255,.6)}
 .fr-r-weihnacht{--ring:repeating-conic-gradient(#ffffff 0 15deg,#d4102e 15deg 30deg)}
@@ -644,7 +663,10 @@ footer{padding:22px 0 8px;text-align:center}
 :is(#crew,.fakecrew) li.brd::after{position:absolute;right:6px;top:-9px;font-size:16px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 :is(#crew,.fakecrew) li.brd-b-seil{border:2px dashed #c9a16a}
 :is(#crew,.fakecrew) li.brd-b-holz{border:2px solid #8b5a2b;background:repeating-linear-gradient(90deg,rgba(139,90,43,.28) 0 26px,rgba(90,55,25,.32) 26px 28px)}
-:is(#crew,.fakecrew) li.brd-b-gold{border:1px solid #ffd36b;box-shadow:0 0 0 1px rgba(255,211,107,.3) inset,0 0 14px rgba(255,211,107,.25)}
+:is(#crew,.fakecrew) li.brd-b-gold{border:2px solid #d4a017}
+:is(#crew,.fakecrew) li.brd-b-rot{border:2px solid #c8102e}
+:is(#crew,.fakecrew) li.brd-b-nacht{border:2px solid #000;background:rgba(0,0,0,.35)}
+:is(#crew,.fakecrew) li.brd-b-silber{border:2px solid #b8b8c0}
 :is(#crew,.fakecrew) li.brd-b-blutmond{border:1px solid #ff2a3d;background:radial-gradient(circle at 12% 50%,rgba(200,16,46,.35),rgba(30,4,8,.6) 70%);animation:bnBlood 2.6s ease-in-out infinite}
 :is(#crew,.fakecrew) li.brd-b-blutmond::after{content:"🌕";filter:sepia(1) saturate(6) hue-rotate(-40deg) drop-shadow(0 0 6px #ff2a3d)}
 :is(#crew,.fakecrew) li.brd-b-polar{border:2px solid transparent;background:linear-gradient(#170b10,#170b10) padding-box,linear-gradient(90deg,#00ffa3,#00b4ff,#b14dff,#ff4ecd,#00ffa3) 0 0/300% 100% border-box;animation:bnPolar 6s linear infinite}
@@ -1106,6 +1128,20 @@ footer{padding:22px 0 8px;text-align:center}
     <button class="go" id="notice-ok" type="button">Verstanden</button>
     <p class="nmore" id="notice-more" hidden></p>
   </div>
+</div>
+<div id="bonus-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="bonus-title">
+  <form class="ncard" id="bonus-form" novalidate>
+    <div class="nico" aria-hidden="true">🎁</div>
+    <h3 id="bonus-title">Bonus vergeben</h3>
+    <p id="bonus-who"></p>
+    <label class="blab" for="bonus-amt">Wie viele Dublonen? <span id="bonus-max"></span></label>
+    <div class="bamt"><input id="bonus-amt" type="number" inputmode="numeric" min="1" step="1" required><span aria-hidden="true">🪙</span></div>
+    <div class="bquick" id="bonus-quick"></div>
+    <label class="blab" for="bonus-why">Wofür? (sieht die Person im Pop-up)</label>
+    <textarea id="bonus-why" maxlength="200" rows="2" placeholder="z. B. Gewinnspiel gewonnen, super aktiv beim Clubtreffen …" required></textarea>
+    <p class="msg" id="bonus-msg" role="status"></p>
+    <div class="bbtns"><button class="go" id="bonus-send" type="submit">Bonus schenken</button><button class="sm" id="bonus-x" type="button">Abbrechen</button></div>
+  </form>
 </div><div id="game-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="game-title">
   <div class="gbox">
     <div class="gtop"><h3 id="game-title">Spiel</h3><button class="sm" id="game-x" type="button">Schließen</button></div>
@@ -1218,6 +1254,13 @@ footer{padding:22px 0 8px;text-align:center}
       if (dec.title) who.append(dec.title);
       who.append(el('span', 'rl r-' + m.role + (LEAD.includes(m.role) ? ' lead' : ''), ROLES[m.role] || 'Mitglied'));
       li.append(av, who);
+      if (bonusLimit() && (m.id !== me.id || me.role === 'dev')) {
+        const bb = el('button', 'sm bonus-btn', '🎁'); bb.type = 'button';
+        bb.title = 'Bonus-Dublonen an ' + m.first + ' geben';
+        bb.setAttribute('aria-label', 'Bonus-Dublonen an ' + m.first + ' ' + m.last + ' geben');
+        bb.addEventListener('click', () => openBonus(m));
+        li.append(bb);
+      }
       if (!canManage(m)) return li;
 
       const ctl = el('span', 'ctl');
@@ -3162,17 +3205,22 @@ footer{padding:22px 0 8px;text-align:center}
     umgesetzt: { ico: '🎉', title: 'Deine Idee ist umgesetzt!', text: 'Der Developer hat deine Idee umgesetzt. Wir danken dir für deinen Vorschlag! Zögere nicht, uns weitere Ideen zu schicken.' },
     abgelehnt: { ico: '⚓', title: 'Danke für deine Idee', text: 'Leider passt deine Idee nicht zu unseren Vorstellungen für die App oder kann nicht umgesetzt werden. Danke trotzdem, dass du mitdenkst, schick uns gern weitere Ideen!' }
   };
+  const moreTxt = () => { $('notice-more').hidden = notices.length < 2; $('notice-more').textContent = 'Noch ' + (notices.length - 1) + ' weitere Nachricht' + (notices.length > 2 ? 'en' : ''); };
   const showNotice = () => {
     const n = notices[0];
     if (!n) { $('notice-dlg').hidden = true; return; }
-    const t = NOTICE[n.kind] || NOTICE.umgesetzt;
+    const bonus = n.kind === 'bonus';
+    const t = bonus
+      ? { ico: '🎁', title: 'Bonus: +' + nf(n.amount) + ' Dublonen!', text: nameOf(n.giver) + ' hat dir einen Bonus geschenkt. Die Dublonen sind schon in deiner Truhe. Weiter so! 🏴' }
+      : (NOTICE[n.kind] || NOTICE.umgesetzt);
+    const body = bonus ? n.reason : n.idea_body;
     $('notice-dlg').classList.toggle('no', n.kind === 'abgelehnt');
+    $('notice-dlg').classList.toggle('gift', bonus);
     $('notice-ico').textContent = t.ico;
     $('notice-title').textContent = t.title;
     $('notice-text').textContent = t.text;
-    $('notice-idea').textContent = '„' + (n.idea_body.length > 220 ? n.idea_body.slice(0, 220) + ' …' : n.idea_body) + '“';
-    $('notice-more').hidden = notices.length < 2;
-    $('notice-more').textContent = 'Noch ' + (notices.length - 1) + ' weitere Nachricht' + (notices.length > 2 ? 'en' : '');
+    $('notice-idea').textContent = (bonus ? 'Grund: ' : '') + '„' + (body.length > 220 ? body.slice(0, 220) + ' …' : body) + '“';
+    moreTxt();
     const card = $('notice-dlg').querySelector('.ncard');
     card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
     $('notice-dlg').hidden = false;
@@ -3180,26 +3228,82 @@ footer{padding:22px 0 8px;text-align:center}
   };
   const loadNotices = async () => {
     if (!me) return;
-    const { data, error } = await sb.from('idea_notices').select('*').eq('owner', me.id).order('created_at');
-    if (error) return;
+    const [a, b] = await Promise.all([
+      sb.from('idea_notices').select('*').eq('owner', me.id).order('created_at'),
+      sb.from('coin_bonuses').select('*').eq('target', me.id).eq('seen', false).order('created_at')
+    ]);
+    const list = [
+      ...(a.error ? [] : (a.data || []).map(x => ({ ...x, key: 'i' + x.id }))),
+      ...(b.error ? [] : (b.data || []).map(x => ({ ...x, kind: 'bonus', key: 'b' + x.id })))
+    ].sort((x, y) => String(x.created_at).localeCompare(String(y.created_at)));
     const open = $('notice-dlg').hidden ? null : notices[0];
-    notices = data || [];
-    if (open && notices[0] && notices[0].id === open.id) { $('notice-more').hidden = notices.length < 2; $('notice-more').textContent = 'Noch ' + (notices.length - 1) + ' weitere Nachricht' + (notices.length > 2 ? 'en' : ''); return; }
+    notices = open ? [open, ...list.filter(x => x.key !== open.key)] : list;
+    if (open) { moreTxt(); return; }
     showNotice();
   };
   $('notice-ok').addEventListener('click', async () => {
     const n = notices.shift();
     showNotice();
-    if (n) await sb.from('idea_notices').delete().eq('id', n.id);
+    if (!n) return;
+    if (n.kind === 'bonus') await sb.rpc('bonus_seen', { b: n.id });
+    else await sb.from('idea_notices').delete().eq('id', n.id);
   });
   const startNotices = async () => {
     await loadNotices();
-    if (!noticeCh) noticeCh = sb.channel('ideen-antwort').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'idea_notices', filter: 'owner=eq.' + me.id }, () => loadNotices()).subscribe();
+    if (!noticeCh) noticeCh = sb.channel('ideen-antwort')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'idea_notices', filter: 'owner=eq.' + me.id }, () => loadNotices())
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'coin_bonuses', filter: 'target=eq.' + me.id }, () => { loadNotices(); if (typeof loadWallet === 'function') loadWallet(); })
+      .subscribe();
   };
   const stopNotices = () => {
     if (noticeCh) { sb.removeChannel(noticeCh); noticeCh = null; }
-    notices = []; $('notice-dlg').hidden = true;
+    notices = []; $('notice-dlg').hidden = true; $('bonus-dlg').hidden = true;
   };
+
+  // ===================== Dublonen-Bonus (Leitung) =====================
+  const BONUS_MAX = { dev: Infinity, kapitaen: 750, offizier: 300, reitlehrerin: 150 };
+  const bonusLimit = () => (me && BONUS_MAX[me.role]) || 0;
+  let bonusFor = null;
+  const openBonus = m => {
+    bonusFor = m;
+    const lim = bonusLimit();
+    $('bonus-who').textContent = 'Für ' + m.first + ' ' + m.last + '. Die Dublonen landen sofort in der Truhe, und ' + m.first + ' bekommt ein Pop-up.';
+    $('bonus-max').textContent = lim === Infinity ? '(als Developer ohne Grenze)' : '(höchstens ' + nf(lim) + ')';
+    const amt = $('bonus-amt');
+    amt.value = ''; amt.max = lim === Infinity ? '' : String(lim);
+    const q = $('bonus-quick'); q.replaceChildren();
+    [25, 50, 100, 150, 300, 500, 750, 1000].filter(v => v <= lim).forEach(v => {
+      const b = el('button', 'sm', '+' + nf(v)); b.type = 'button';
+      b.addEventListener('click', () => { amt.value = v; amt.focus(); });
+      q.append(b);
+    });
+    $('bonus-why').value = '';
+    msg('bonus-msg', '');
+    busy($('bonus-form'), false); $('bonus-why').disabled = false;
+    $('bonus-dlg').hidden = false;
+    amt.focus();
+  };
+  const closeBonus = () => { $('bonus-dlg').hidden = true; bonusFor = null; };
+  $('bonus-x').addEventListener('click', closeBonus);
+  $('bonus-dlg').addEventListener('click', e => { if (e.target.id === 'bonus-dlg') closeBonus(); });
+  $('bonus-dlg').addEventListener('keydown', e => { if (e.key === 'Escape') closeBonus(); });
+  $('bonus-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!bonusFor) return;
+    const lim = bonusLimit();
+    const amt = Math.floor(Number($('bonus-amt').value));
+    const why = $('bonus-why').value.trim();
+    if (!amt || amt < 1) return msg('bonus-msg', 'Bitte eine Anzahl Dublonen eingeben.');
+    if (amt > lim) return msg('bonus-msg', 'Du darfst höchstens ' + nf(lim) + ' Dublonen auf einmal vergeben.');
+    if (why.length < 2) return msg('bonus-msg', 'Bitte schreib kurz, wofür der Bonus ist.');
+    busy($('bonus-form'), true); $('bonus-why').disabled = true;
+    msg('bonus-msg', 'Wird verschickt …', true);
+    const { error } = await sb.rpc('give_bonus', { t: bonusFor.id, amt, why });
+    if (error) { busy($('bonus-form'), false); $('bonus-why').disabled = false; return msg('bonus-msg', errText(error)); }
+    msg('bonus-msg', '🎉 ' + nf(amt) + ' Dublonen an ' + bonusFor.first + ' verschenkt!', true);
+    if (bonusFor.id === me.id && typeof loadWallet === 'function') loadWallet();
+    setTimeout(closeBonus, 1400);
+  });
   const startIdeas = async () => {
     $('ideas-open').hidden = !isDev();
     if (!isDev()) return;
