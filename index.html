@@ -504,7 +504,11 @@ footer{padding:22px 0 8px;text-align:center}
 .ci.sum{background:rgba(200,16,46,.14);border-left-color:#ffd36b}
 #club-zoom{position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:12px;background:rgba(5,2,3,.9);cursor:zoom-out}
 #club-zoom[hidden]{display:none}
-#club-zoom img{max-width:min(96vw,1000px);max-height:92vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.club-meet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.club-meet figure{margin:0}
+.club-meet figcaption{margin-top:8px;font-size:16px;text-align:center}
+@media (max-width:640px){.club-meet{grid-template-columns:1fr}}
+#club-zoom img{max-width:min(96vw,1400px);max-height:92vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
 @media (max-width:640px){.club-horses,.club-set{grid-template-columns:1fr}}
 /* ---------- Karte ---------- */
 .mapbtn{min-height:32px;padding:4px 10px;font-size:13px}
@@ -1091,6 +1095,19 @@ footer{padding:22px 0 8px;text-align:center}
           <div class="club-list" id="club-outfit"></div>
         </div>
         <p class="note">„Überall“ heißt: Das Teil gibt es in vielen Läden in ganz Jorvik. JS = Jorvik Shillings, SC = Star Coins. Preise ohne Gewähr.</p>
+
+        <h3 class="club-h">📍 Treffpunkte für Clubtreffen</h3>
+        <p class="note">Hier treffen wir uns zu unseren Clubtreffen. Tipp ein Bild an, dann wird es groß.</p>
+        <div class="club-meet">
+          <figure>
+            <button class="club-img" type="button" data-img="treff-arena.webp" aria-label="Bild der Reitarena groß anzeigen"><img src="treff-arena.webp" alt="Die Reitarena: helles Gebäude mit großen Bogenfenstern, Zypressen und Rosenbeeten davor" loading="lazy" width="1920" height="1080"></button>
+            <figcaption><b>🏟️ Reitarena</b></figcaption>
+          </figure>
+          <figure>
+            <button class="club-img" type="button" data-img="treff-farm.webp" aria-label="Bild von Steves Farm groß anzeigen"><img src="treff-farm.webp" alt="Steves Farm: Blumenwiese mit Tulpen, ein blauer Blumenwagen, Heuballen und die rote Scheune" loading="lazy" width="1920" height="1080"></button>
+            <figcaption><b>🌷 Steves Farm</b></figcaption>
+          </figure>
+        </div>
       </div>
 
       <div id="v-fun" hidden>
