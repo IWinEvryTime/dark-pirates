@@ -207,16 +207,16 @@ footer{padding:22px 0 8px;text-align:center}
 .tab .dot[hidden]{display:none}
 .subtabs{display:flex;gap:6px;margin:0 0 12px}
 .subtabs .sm.on,.sheet-list .sm.on{background:var(--red2);border-color:var(--red);color:#fff}
-#chat-list{list-style:none;margin:0;padding:12px;display:flex;flex-direction:column;gap:8px;height:min(52vh,480px);overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.28)}
-#chat-list li{max-width:84%;align-self:flex-start;padding:8px 12px 9px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.08)}
-#chat-list li.mine{align-self:flex-end;border-radius:14px 14px 4px 14px;background:rgba(200,16,46,.3)}
-#chat-list li.day{align-self:center;max-width:none;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.05);font-size:12px;color:var(--mute)}
-#chat-list .who{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;font-size:12.5px;color:var(--mute)}
-#chat-list .who b{color:var(--ink);font-size:13.5px}
-#chat-list .txt{margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
-#chat-list .del{margin-left:auto;min-width:28px;min-height:26px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--mute);font:600 13px Manrope,sans-serif;cursor:pointer}
-#chat-list .del:hover{color:#fff;background:rgba(255,255,255,.08)}
-#chat-list .del.sure{background:var(--red2);color:#fff}
+:is(#chat-list,#pc-list){list-style:none;margin:0;padding:12px;display:flex;flex-direction:column;gap:8px;height:min(52vh,480px);overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.28)}
+:is(#chat-list,#pc-list) li{max-width:84%;align-self:flex-start;padding:8px 12px 9px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.08)}
+:is(#chat-list,#pc-list) li.mine{align-self:flex-end;border-radius:14px 14px 4px 14px;background:rgba(200,16,46,.3)}
+:is(#chat-list,#pc-list) li.day{align-self:center;max-width:none;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.05);font-size:12px;color:var(--mute)}
+:is(#chat-list,#pc-list) .who{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;font-size:12.5px;color:var(--mute)}
+:is(#chat-list,#pc-list) .who b{color:var(--ink);font-size:13.5px}
+:is(#chat-list,#pc-list) .txt{margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+:is(#chat-list,#pc-list) .del{margin-left:auto;min-width:28px;min-height:26px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--mute);font:600 13px Manrope,sans-serif;cursor:pointer}
+:is(#chat-list,#pc-list) .del:hover{color:#fff;background:rgba(255,255,255,.08)}
+:is(#chat-list,#pc-list) .del.sure{background:var(--red2);color:#fff}
 .chat-in{display:flex;gap:8px;margin-top:8px;align-items:flex-end}
 .chat-in textarea{flex:1;min-height:48px;max-height:160px;resize:vertical;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.06);color:var(--ink);font:16px/1.4 Manrope,sans-serif}
 .chat-in textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.3)}
@@ -1050,6 +1050,7 @@ footer{padding:22px 0 8px;text-align:center}
         <button class="tab" id="nav-horses" type="button">Pferdeliste</button>
         <button class="tab" id="nav-club" type="button">⭐ Club</button>
         <button class="tab" id="nav-fun" type="button">🎮 Freizeit</button>
+        <button class="tab" id="nav-pc" type="button">💬 Chat<span class="dot" id="nav-pc-dot" hidden></span></button>
         <button class="tab" id="nav-lead" type="button" hidden>Leitung<span class="dot" id="nav-lead-dot" hidden></span></button>
       </div>
 
@@ -1095,6 +1096,17 @@ footer{padding:22px 0 8px;text-align:center}
         </form>
         <ul id="horses"></ul>
         <p class="src">Daten: <a href="https://jorvikipedia.fandom.com/" target="_blank" rel="noopener">Jorvikipedia (Fandom)</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de" target="_blank" rel="noopener">CC BY-SA</a>, Stand Dezember 2026. Ohne Gewähr, Preise können sich im Spiel ändern.</p>
+      </div>
+
+      <div id="v-pc" hidden>
+        <h3>💬 Crew-Chat</h3>
+        <p class="note">Hier können alle aus der Crew schreiben. Bleibt nett zueinander! Die Leitung kann Nachrichten löschen.</p>
+        <ul id="pc-list" aria-live="polite"></ul>
+        <form id="pc-form" class="chat-in" novalidate>
+          <textarea id="pc-text" rows="1" maxlength="500" placeholder="Nachricht an die Crew …" aria-label="Nachricht an die Crew"></textarea>
+          <button class="go" id="pc-send" type="submit">Senden</button>
+        </form>
+        <p class="msg" id="pc-msg" role="alert"></p>
       </div>
 
       <div id="v-crew" hidden>
@@ -1653,7 +1665,11 @@ footer{padding:22px 0 8px;text-align:center}
     $('v-lead').hidden = v !== 'lead';
     $('nav-lead').classList.toggle('on', v === 'lead');
     if (v === 'lead' && leadView === 'chat') { $('nav-lead-dot').hidden = true; scrollChat(); }
+    $('v-pc').hidden = v !== 'pc';
+    $('nav-pc').classList.toggle('on', v === 'pc');
+    if (v === 'pc') { $('nav-pc-dot').hidden = true; pcScroll(); }
   };
+  $('nav-pc').addEventListener('click', () => showView('pc'));
   $('nav-lead').addEventListener('click', () => showView('lead'));
   $('nav-horses').addEventListener('click', () => showView('horses'));
   $('nav-crew').addEventListener('click', () => showView('crew'));
@@ -2282,6 +2298,88 @@ footer{padding:22px 0 8px;text-align:center}
   $('chat-text').addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chat-form').requestSubmit(); }
   });
+
+  // ===================== Crew-Chat (für alle) =====================
+  let pc = [], pcSig = '', pcCh = null, pcPoll = 0;
+  const pcScroll = () => { const l = $('pc-list'); l.scrollTop = l.scrollHeight; };
+  const pcRender = () => {
+    const l = $('pc-list');
+    const atBottom = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
+    l.replaceChildren();
+    if (!pc.length) l.appendChild(el('li', 'day', 'Noch keine Nachrichten. Schreib die erste! ✍️'));
+    let last = '';
+    pc.forEach(m => {
+      const d = dayLabel(m.created_at);
+      if (d !== last) { l.appendChild(el('li', 'day', d)); last = d; }
+      const li = el('li', m.author === me.id ? 'mine' : '');
+      const who = el('div', 'who');
+      who.append(avatarEl(crew.find(c => c.id === m.author), 'av mini'), el('b', null, nameOf(m.author)), el('span', null, (ROLES[roleOf(m.author)] || '') + ' · ' + hhmm(m.created_at)));
+      if (m.author === me.id || LEAD.includes(me.role)) {
+        const del = el('button', 'del', '×'); del.type = 'button';
+        del.title = 'Nachricht löschen'; del.setAttribute('aria-label', 'Nachricht löschen');
+        del.addEventListener('click', async () => {
+          if (!del.classList.contains('sure')) {
+            del.classList.add('sure'); del.textContent = 'Löschen?';
+            setTimeout(() => { del.classList.remove('sure'); del.textContent = '×'; }, 3000);
+            return;
+          }
+          const { error } = await sb.from('public_messages').delete().eq('id', m.id);
+          if (error) return msg('pc-msg', errText(error));
+          pcSet(pc.filter(x => x.id !== m.id));
+        });
+        who.appendChild(del);
+      }
+      li.append(who, el('div', 'txt', m.body));
+      l.appendChild(li);
+    });
+    if (atBottom) pcScroll();
+  };
+  const pcSet = list => {
+    const sig = list.map(m => m.id).join(',');
+    if (sig === pcSig) return false;
+    pc = list; pcSig = sig; pcRender();
+    return true;
+  };
+  const pcNote = m => { if (m && m.author !== me.id && $('v-pc').hidden) $('nav-pc-dot').hidden = false; };
+  const pcLoad = async () => {
+    if (!me) return;
+    const { data, error } = await sb.from('public_messages').select('id, author, body, created_at').order('created_at', { ascending: false }).limit(200);
+    if (error) return;
+    const lastId = pc.length ? pc[pc.length - 1].id : 0;
+    if (pcSet(data.slice().sort((a, b) => a.id - b.id)) && lastId) { const n = pc[pc.length - 1]; if (n && n.id > lastId) pcNote(n); }
+  };
+  $('pc-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const t = $('pc-text'), body = t.value.trim();
+    if (!body) return;
+    $('pc-send').disabled = true;
+    const { data, error } = await sb.from('public_messages').insert({ body }).select('id, author, body, created_at').single();
+    $('pc-send').disabled = false;
+    if (error) return msg('pc-msg', /schnell/i.test(error.message || '') ? 'Nicht so schnell! Warte kurz.' : errText(error));
+    msg('pc-msg', '');
+    t.value = ''; t.focus();
+    if (!pc.some(x => x.id === data.id)) pcSet([...pc, data]);
+    pcScroll();
+  });
+  $('pc-text').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('pc-form').requestSubmit(); }
+  });
+  const startPc = async () => {
+    await pcLoad();
+    if (!pcCh) pcCh = sb.channel('crew-chat')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'public_messages' }, p => {
+        if (!pc.some(x => x.id === p.new.id)) { pcSet([...pc, p.new]); pcNote(p.new); }
+      })
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'public_messages' }, p => pcSet(pc.filter(x => x.id !== p.old.id)))
+      .subscribe();
+    clearInterval(pcPoll);
+    pcPoll = setInterval(pcLoad, 20000);
+  };
+  const stopPc = () => {
+    clearInterval(pcPoll);
+    if (pcCh) { sb.removeChannel(pcCh); pcCh = null; }
+    pc = []; pcSig = ''; $('pc-list').replaceChildren(); $('nav-pc-dot').hidden = true; msg('pc-msg', '');
+  };
 
   // ----- Tabellen -----
   const emptyCell = () => ({ v: '', c: '', x: false });
@@ -3952,7 +4050,7 @@ footer{padding:22px 0 8px;text-align:center}
     loadHorses();
     await loadCrew();
     startAnns();
-    startFeedback(); startIdeas(); startNotices(); startFun(); startLive();
+    startFeedback(); startIdeas(); startNotices(); startFun(); startLive(); startPc();
     if (canLead()) startLead(); else stopLead();
     if (isLead()) {
       const { data: code } = await sb.rpc('get_club_code');
@@ -3971,7 +4069,7 @@ footer{padding:22px 0 8px;text-align:center}
   $('logout').addEventListener('click', async () => {
     await stopLead();
     stopAnns();
-    stopFeedback(); stopIdeas(); stopNotices(); stopFun(); stopLive();
+    stopFeedback(); stopIdeas(); stopNotices(); stopFun(); stopLive(); stopPc();
     closeProfile();
     await sb.auth.signOut();
     me = null; crew = []; horses = [];
