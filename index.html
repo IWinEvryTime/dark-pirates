@@ -54,6 +54,22 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans
 #horses li.event{border-left-color:#ffb23e}
 #horses .hn{font:700 17px/1.3 Manrope,sans-serif}
 #horses .fell{font-size:15px;color:#ffb3bf;margin-top:1px}
+#horses li.grp{display:block;padding:0}
+#horses .ghead{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:12px 14px;cursor:pointer;border-radius:12px}
+#horses .ghead:hover{background:rgba(255,255,255,.04)}
+#horses .ghead:focus-visible{outline:2px solid #ff6b80;outline-offset:-2px}
+#horses .gcount{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+#horses .chev{display:inline-block;transition:transform .25s}
+#horses li.grp.open .chev{transform:rotate(180deg)}
+#horses .vars{list-style:none;margin:0;padding:0 14px 12px;display:grid;gap:6px;animation:varsIn .25s ease}
+@keyframes varsIn{from{opacity:0;transform:translateY(-4px)}}
+#horses .vars[hidden]{display:none}
+#horses li.var .ed{grid-column:auto;gap:4px}
+#horses li.var .ed .sm{padding:4px 9px;font-size:12px}
+#horses li.var{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;align-items:center;padding:8px 12px;border-radius:9px;background:rgba(0,0,0,.25);border-left:3px solid rgba(255,255,255,.12)}
+#horses li.var.event{border-left-color:#ffb23e}
+#horses .vn{font-size:15px;font-weight:600}
+#horses .vp{white-space:nowrap;color:#ff6b80;font-weight:700}
 #horses .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 #horses .tag{font-size:13px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mute);white-space:nowrap}
 #horses .tag.ev{background:rgba(255,178,62,.16);color:#ffcf85}
@@ -714,6 +730,7 @@ footer b{color:var(--ink)}
 
   // ===================== Pferdeliste =====================
   let horses = [], editId = null;
+  const openGroups = new Set();
   const canEditHorses = () => me && ['dev', 'kapitaen', 'offizier'].includes(me.role);
   const AV = { dauerhaft: 'Dauerhaft', event: 'Event', zeitweise: 'Zeitweise' };
 
@@ -758,50 +775,119 @@ footer b{color:var(--ink)}
     };
     list.sort(by[sort] || by.name);
     $('h-count').textContent = list.length === horses.length
-      ? horses.length + ' Pferde · ' + new Set(horses.map(h => h.name)).size + ' Rassen'
-      : list.length + ' von ' + horses.length + ' Pferden';
+      ? new Set(horses.map(h => h.name)).size + ' Pferde · ' + horses.length + ' Fellfarben'
+      : list.length + ' von ' + horses.length + ' Fellfarben';
     const ul = $('horses');
     if (!list.length) {
       ul.replaceChildren(el('li', 'empty', horses.length ? 'Kein Pferd passt zu deiner Suche.' : 'Noch keine Pferde eingetragen.'));
       return;
     }
     const edit = canEditHorses();
-    ul.replaceChildren(...list.map(h => {
+    const fmt = n => n.toLocaleString('de-DE');
+    const evText = h => (h.event ? h.event : AV[h.verfuegbar]) + (h.verfuegbar === 'event' ? ' · nur zum Event' : ' · zeitweise');
+    const edBox = h => {
+      const ed = el('div', 'ed');
+      const b1 = el('button', 'sm', 'Bearbeiten'); b1.type = 'button';
+      const b2 = el('button', 'sm', 'Löschen'); b2.type = 'button';
+      b1.addEventListener('click', () => openForm(h));
+      b2.addEventListener('click', async () => {
+        if (!b2.classList.contains('sure')) { b2.classList.add('sure'); b2.textContent = 'Wirklich löschen?'; return; }
+        b2.disabled = true;
+        const { error } = await sb.from('horses').delete().eq('id', h.id);
+        if (error) { b2.disabled = false; $('h-count').textContent = errText(error); return; }
+        await loadHorses();
+      });
+      ed.append(b1, b2);
+      return ed;
+    };
+    const priceBox = h => {
+      const price = el('div', 'price');
+      if (h.preis === null || h.preis === undefined) price.append(el('strong', '', '?'), el('span', '', h.typ === 'Belohnung' ? 'Belohnung' : 'Preis unbekannt'));
+      else if (h.preis === 0) price.append(el('strong', '', 'gratis'), el('span', '', ''));
+      else price.append(el('strong', '', fmt(h.preis)), el('span', '', 'Star Coins'));
+      return price;
+    };
+    const single = h => {
       const li = el('li', (h.typ === 'Magisch' ? 'magisch ' : '') + (h.verfuegbar !== 'dauerhaft' ? 'event' : ''));
       const main = el('div');
       main.append(el('div', 'hn', h.name));
       if (h.fell) main.append(el('div', 'fell', h.fell));
       const tags = el('div', 'tags');
       tags.append(el('span', 'tag' + (h.typ === 'Magisch' ? ' mg' : ''), h.typ));
-      if (h.verfuegbar !== 'dauerhaft') tags.append(el('span', 'tag ev', (h.event ? h.event : AV[h.verfuegbar]) + (h.verfuegbar === 'event' ? ' · nur zum Event' : ' · zeitweise')));
+      if (h.verfuegbar !== 'dauerhaft') tags.append(el('span', 'tag ev', evText(h)));
       if (h.level !== null && h.level !== undefined) tags.append(el('span', 'tag', 'ab Level ' + h.level));
       main.append(tags);
       const where = el('div', 'where');
       where.append(el('b', '', 'Ort: '), document.createTextNode(h.ort || 'unbekannt'));
       main.append(where);
       if (h.hinweis) main.append(el('div', 'hint', h.hinweis));
-      const price = el('div', 'price');
-      if (h.preis === null || h.preis === undefined) price.append(el('strong', '', '?'), el('span', '', h.typ === 'Belohnung' ? 'Belohnung' : 'Preis unbekannt'));
-      else if (h.preis === 0) price.append(el('strong', '', 'gratis'), el('span', '', ''));
-      else price.append(el('strong', '', h.preis.toLocaleString('de-DE')), el('span', '', 'Star Coins'));
-      li.append(main, price);
-      if (edit) {
-        const ed = el('div', 'ed');
-        const b1 = el('button', 'sm', 'Bearbeiten'); b1.type = 'button';
-        const b2 = el('button', 'sm', 'Löschen'); b2.type = 'button';
-        b1.addEventListener('click', () => openForm(h));
-        b2.addEventListener('click', async () => {
-          if (!b2.classList.contains('sure')) { b2.classList.add('sure'); b2.textContent = 'Wirklich löschen?'; return; }
-          b2.disabled = true;
-          const { error } = await sb.from('horses').delete().eq('id', h.id);
-          if (error) { b2.disabled = false; $('h-count').textContent = errText(error); return; }
-          await loadHorses();
-        });
-        ed.append(b1, b2);
-        li.append(ed);
-      }
+      li.append(main, priceBox(h));
+      if (edit) li.append(edBox(h));
       return li;
-    }));
+    };
+    const group = g => {
+      const h0 = g[0], name = h0.name;
+      const open = openGroups.has(name) || (q && !key(name).includes(q));
+      const allEv = g.every(h => h.verfuegbar !== 'dauerhaft');
+      const li = el('li', 'grp' + (h0.typ === 'Magisch' ? ' magisch' : '') + (allEv ? ' event' : '') + (open ? ' open' : ''));
+      const head = el('button', 'ghead'); head.type = 'button';
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const main = el('div');
+      main.append(el('div', 'hn', name));
+      const cnt = el('div', 'fell gcount', g.length + ' Fellfarben ');
+      cnt.append(el('span', 'chev', '▾'));
+      main.append(cnt);
+      const tags = el('div', 'tags');
+      tags.append(el('span', 'tag' + (h0.typ === 'Magisch' ? ' mg' : ''), h0.typ));
+      const evs = g.filter(h => h.verfuegbar !== 'dauerhaft').length;
+      if (evs) tags.append(el('span', 'tag ev', allEv ? evText(h0) : evs + ' davon nur zum Event'));
+      const lv = g.map(h => h.level).filter(v => v !== null && v !== undefined);
+      if (lv.length) tags.append(el('span', 'tag', 'ab Level ' + Math.min(...lv)));
+      main.append(tags);
+      const freq = {};
+      g.forEach(h => String(h.ort || '').split(',').map(norm).filter(Boolean).forEach(o => { freq[o] = (freq[o] || 0) + 1; }));
+      const orte = Object.keys(freq).sort((a, b) => freq[b] - freq[a]);
+      const mainOrt = g.map(h => h.ort).sort((a, b) => g.filter(x => x.ort === b).length - g.filter(x => x.ort === a).length)[0];
+      const where = el('div', 'where');
+      where.append(el('b', '', 'Ort: '), document.createTextNode(orte.join(', ') || 'unbekannt'));
+      main.append(where);
+      const ps = g.map(h => h.preis).filter(v => v !== null && v !== undefined);
+      const lo = ps.length ? Math.min(...ps) : null, hi = ps.length ? Math.max(...ps) : null;
+      const price = el('div', 'price');
+      if (lo === null) price.append(el('strong', '', '?'), el('span', '', 'Preis unbekannt'));
+      else price.append(el('strong', '', lo === hi ? fmt(lo) : fmt(lo) + '–' + fmt(hi)), el('span', '', 'Star Coins'));
+      head.append(main, price);
+      const vl = el('ul', 'vars');
+      vl.hidden = !open;
+      vl.append(...g.map(h => {
+        const v = el('li', 'var' + (h.verfuegbar !== 'dauerhaft' ? ' event' : ''));
+        const m = el('div');
+        m.append(el('div', 'vn', h.fell || 'ohne Fellfarbe'));
+        const t = el('div', 'tags');
+        if (h.verfuegbar !== 'dauerhaft') t.append(el('span', 'tag ev', evText(h)));
+        if (h.ort !== mainOrt) t.append(el('span', 'tag', 'Ort: ' + (h.ort || 'unbekannt')));
+        if (h.level !== null && h.level !== undefined && h.level !== Math.min(...lv)) t.append(el('span', 'tag', 'ab Level ' + h.level));
+        if (t.childNodes.length) m.append(t);
+        if (h.hinweis) m.append(el('div', 'hint', h.hinweis));
+        v.append(m);
+        if (lo !== hi) v.append(el('div', 'vp', h.preis === null || h.preis === undefined ? '?' : fmt(h.preis) + ' SC'));
+        else v.append(el('div'));
+        if (edit) v.append(edBox(h));
+        return v;
+      }));
+      head.addEventListener('click', () => {
+        const o = vl.hidden;
+        vl.hidden = !o;
+        li.classList.toggle('open', o);
+        head.setAttribute('aria-expanded', o ? 'true' : 'false');
+        if (o) openGroups.add(name); else openGroups.delete(name);
+      });
+      li.append(head, vl);
+      return li;
+    };
+    const groups = new Map();
+    list.forEach(h => { const g = groups.get(h.name); if (g) g.push(h); else groups.set(h.name, [h]); });
+    ul.replaceChildren(...[...groups.values()].map(g => (g.length === 1 ? single(g[0]) : group(g))));
   };
 
   const loadHorses = async () => {
