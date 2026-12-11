@@ -131,6 +131,38 @@ footer b{color:var(--ink)}
 @keyframes hello{0%{opacity:0;transform:translateY(14px);filter:blur(6px)}100%{opacity:1;transform:none;filter:none}}
 @media(max-width:480px){.soon{grid-template-columns:1fr}.panel{padding:18px}}
 @media(prefers-reduced-motion:reduce){.play #welcome,.play .panel{animation:none}#welcome,.panel{opacity:1}}
+/* ---------- Profil ---------- */
+.me-link{padding:0;border:0;background:none;color:var(--red);font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:6px;text-decoration-thickness:2px;transition:text-decoration-color .2s}
+.me-link:hover,.me-link:focus-visible{text-decoration-color:rgba(200,16,46,.7);outline:none}
+.av{overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.mini{flex:none;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;background:var(--red2);font:700 9px Manrope,sans-serif;color:#fff}
+#crew .shadow-tag{margin-left:6px;font-size:12px;color:#b9a7ff}
+#prof{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(5,2,3,.78);backdrop-filter:blur(4px)}
+#prof[hidden]{display:none}
+.prof-box{position:relative;width:min(100%,440px);max-height:100%;overflow:auto;padding:26px 22px 22px;border:1px solid rgba(200,16,46,.55);border-radius:18px;background:#0d0708;box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center;animation:hello .4s ease-out}
+#prof-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+#prof-x:hover{border-color:var(--red)}
+.prof-pic{position:relative;width:132px;height:132px;margin:0 auto 12px;border-radius:50%;padding:4px;background:conic-gradient(from 200deg,var(--red),#ffd36b,var(--red2),var(--red))}
+.prof-pic .av{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:var(--red2);border:3px solid #0d0708;font:400 46px/1 "Pirata One",serif;color:#fff}
+.prof-pic.busy::after{content:"";position:absolute;inset:4px;border-radius:50%;background:rgba(0,0,0,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='14' fill='none' stroke='%23fff' stroke-width='4' stroke-dasharray='60 30'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 20 20' to='360 20 20' dur='1s' repeatCount='indefinite'/%3E%3C/circle%3E%3C/svg%3E") center/40px no-repeat}
+#prof-name{margin:0;font:400 clamp(30px,6vw,38px)/1.05 "Pirata One",serif}
+#prof-role{margin:4px 0 0;color:#ff6b80;font-weight:700}
+.prof-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+.prof-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 0}
+.prof-stats div{padding:12px 8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.prof-stats b{display:block;font:400 26px/1.1 "Pirata One",serif;color:#ffd36b}
+.prof-stats span{font-size:13px;color:var(--mute)}
+.shadow-box{margin-top:16px;padding:14px;border-radius:12px;text-align:left;border:1px dashed rgba(185,167,255,.5);background:rgba(120,90,255,.08)}
+.shadow-box.on{border-style:solid;background:rgba(120,90,255,.18)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;color:var(--ink);font-weight:700;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .knob{flex:none;position:relative;width:52px;height:30px;border-radius:999px;background:#3a2a33;transition:background .2s}
+.switch .knob::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch input:checked+.knob{background:#7a5cff}
+.switch input:checked+.knob::after{transform:translateX(22px)}
+.switch input:focus-visible+.knob{outline:2px solid #fff;outline-offset:2px}
+.shadow-box p{margin:8px 0 0;font-size:14px;color:var(--mute)}
 /* ---------- Leitung: Chat und Tabellen ---------- */
 .views{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .tab .dot{display:inline-block;width:9px;height:9px;margin-left:7px;border-radius:50%;background:#ffd36b;vertical-align:middle;box-shadow:0 0 8px #ffd36b}
@@ -336,6 +368,33 @@ footer b{color:var(--ink)}
   </div>
 </div>
 
+<div id="prof" role="dialog" aria-modal="true" aria-labelledby="prof-name" hidden>
+  <div class="prof-box">
+    <button id="prof-x" type="button" aria-label="Profil schließen">×</button>
+    <div class="prof-pic" id="prof-pic"></div>
+    <h2 id="prof-name"></h2>
+    <p id="prof-role"></p>
+    <div class="prof-btns">
+      <button class="sm" id="prof-up" type="button">📷 Profilbild ändern</button>
+      <button class="sm" id="prof-del" type="button" hidden>Bild entfernen</button>
+      <input id="prof-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    </div>
+    <p class="msg" id="prof-msg" role="alert"></p>
+    <div class="prof-stats">
+      <div><b id="prof-joined">–</b><span>Dabei seit</span></div>
+      <div><b id="prof-count">–</b><span>Geschriebene Nachrichten</span></div>
+    </div>
+    <div class="shadow-box" id="shadow-box" hidden>
+      <label class="switch">
+        <span>👻 Shadow-Modus</span>
+        <input type="checkbox" id="shadow-in">
+        <span class="knob" aria-hidden="true"></span>
+      </label>
+      <p id="shadow-txt"></p>
+    </div>
+  </div>
+</div>
+
 <main class="stage" id="stage">
   <div class="wrap">
     <section id="welcome">
@@ -381,7 +440,7 @@ footer b{color:var(--ink)}
     </section>
 
     <section class="panel" id="home" hidden aria-label="Startseite">
-      <h2>Ahoi, <span id="me-name"></span>!</h2>
+      <h2>Ahoi, <button id="me-name" class="me-link" type="button" title="Mein Profil öffnen"></button>!</h2>
       <p class="mine">Deine Rolle: <b id="me-role">Mitglied</b></p>
 
       <div class="tabs views">
@@ -582,9 +641,11 @@ footer b{color:var(--ink)}
     ul.classList.toggle('adm', admin);
     ul.replaceChildren(...list.map(m => {
       const li = el('li', m.id === me.id ? 'me' : '');
-      const av = el('span', 'av', (norm(m.first)[0] || '?').toUpperCase() + (norm(m.last)[0] || '').toUpperCase());
+      const av = avatarEl(m);
       const who = el('span', 'who');
-      who.append(el('span', 'nm', m.first + ' ' + m.last), el('span', 'rl r-' + m.role + (LEAD.includes(m.role) ? ' lead' : ''), ROLES[m.role] || 'Mitglied'));
+      const nm = el('span', 'nm', m.first + ' ' + m.last);
+      if (m.id === me.id && me.shadow) nm.appendChild(el('span', 'shadow-tag', '👻 unsichtbar'));
+      who.append(nm, el('span', 'rl r-' + m.role + (LEAD.includes(m.role) ? ' lead' : ''), ROLES[m.role] || 'Mitglied'));
       li.append(av, who);
       if (!canManage(m)) return li;
 
@@ -640,11 +701,11 @@ footer b{color:var(--ink)}
   };
 
   const loadCrew = async () => {
-    const { data, error } = await sb.from('profiles').select('id, first, last, role, joined');
+    const { data, error } = await sb.from('profiles').select('id, first, last, role, joined, avatar, shadow');
     if (error) { $('crew-h').textContent = 'Unsere Crew (konnte nicht geladen werden)'; return; }
     crew = data;
     const mine = crew.find(m => m.id === me.id);
-    if (mine) { me.role = mine.role; $('me-role').textContent = ROLES[me.role]; }
+    if (mine) { Object.assign(me, mine); $('me-role').textContent = ROLES[me.role]; }
     $('captain').hidden = !isLead();
     renderCrew();
   };
@@ -795,11 +856,144 @@ footer b{color:var(--ink)}
 
   ['h-q', 'h-ort', 'h-typ', 'h-av', 'h-sort'].forEach(id => $(id).addEventListener('input', renderHorses));
 
+  // ===================== Profil =====================
+  const avatarUrl = path => path ? sb.storage.from('avatars').getPublicUrl(path).data.publicUrl : '';
+  const initials = m => (norm(m.first)[0] || '?').toUpperCase() + (norm(m.last)[0] || '').toUpperCase();
+  const avatarEl = (m, cls) => {
+    const a = el('span', cls || 'av');
+    const url = m && avatarUrl(m.avatar);
+    if (url) {
+      const img = el('img');
+      img.src = url; img.alt = ''; img.loading = 'lazy';
+      img.addEventListener('error', () => { a.textContent = initials(m); });
+      a.appendChild(img);
+    } else a.textContent = m ? initials(m) : '?';
+    return a;
+  };
+  const SHADOW_ON = 'Du bist gerade unsichtbar. Niemand außer dir sieht dich in der Crew-Liste, und deine Chat-Nachrichten erscheinen bei den anderen als „Unsichtbar“.';
+  const SHADOW_OFF = 'Schalte ihn ein, wenn du für alle anderen unsichtbar sein willst. Nur du selbst siehst dich dann noch.';
+  let profFocus = null;
+
+  const renderProfile = () => {
+    $('prof-pic').replaceChildren(avatarEl(me));
+    $('prof-name').textContent = me.first + ' ' + me.last;
+    $('prof-role').textContent = ROLES[me.role] || me.role;
+    $('prof-del').hidden = !me.avatar;
+    $('prof-joined').textContent = me.joined ? new Date(me.joined).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–';
+    $('shadow-box').hidden = me.role !== 'dev';
+    $('shadow-in').checked = !!me.shadow;
+    $('shadow-box').classList.toggle('on', !!me.shadow);
+    $('shadow-txt').textContent = me.shadow ? SHADOW_ON : SHADOW_OFF;
+  };
+  const openProfile = async () => {
+    profFocus = document.activeElement;
+    msg('prof-msg', '');
+    renderProfile();
+    $('prof').hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    $('prof-x').focus();
+    $('prof-count').textContent = '…';
+    const { data, error } = await sb.rpc('my_message_count');
+    $('prof-count').textContent = error ? '–' : String(data ?? 0);
+  };
+  const closeProfile = () => {
+    $('prof').hidden = true;
+    document.documentElement.style.overflow = '';
+    if (profFocus) profFocus.focus();
+  };
+  $('me-name').addEventListener('click', openProfile);
+  $('prof-x').addEventListener('click', closeProfile);
+  $('prof').addEventListener('click', e => { if (e.target === $('prof')) closeProfile(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('prof').hidden) closeProfile(); });
+
+  // Bild auf 320 x 320 zuschneiden und verkleinern, damit es schnell lädt
+  const squareImage = file => new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const S = 320, c = document.createElement('canvas');
+      c.width = c.height = S;
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
+      const g = c.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => {
+        if (b && b.type === 'image/webp') return resolve(b);
+        c.toBlob(j => j ? resolve(j) : reject(new Error('Bild')), 'image/jpeg', .88);
+      }, 'image/webp', .86);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Bild')); };
+    img.src = url;
+  });
+  const syncMe = () => {
+    const c = crew.find(x => x.id === me.id);
+    if (c) Object.assign(c, { avatar: me.avatar, shadow: me.shadow });
+    renderProfile();
+    renderCrew();
+    if (canLead()) renderChat();
+  };
+  $('prof-up').addEventListener('click', () => $('prof-file').click());
+  $('prof-file').addEventListener('change', async () => {
+    const file = $('prof-file').files[0];
+    $('prof-file').value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return msg('prof-msg', 'Das ist leider kein Bild.');
+    if (file.size > 20 * 1024 * 1024) return msg('prof-msg', 'Das Bild ist zu groß (höchstens 20 MB).');
+    $('prof-pic').classList.add('busy');
+    $('prof-up').disabled = true;
+    msg('prof-msg', '');
+    try {
+      const blob = await squareImage(file);
+      const path = me.id + '/' + Date.now() + (blob.type === 'image/webp' ? '.webp' : '.jpg');
+      const up = await sb.storage.from('avatars').upload(path, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false });
+      if (up.error) throw up.error;
+      const { error } = await sb.rpc('set_avatar', { path });
+      if (error) { await sb.storage.from('avatars').remove([path]); throw error; }
+      const old = me.avatar;
+      me.avatar = path;
+      if (old) sb.storage.from('avatars').remove([old]);
+      syncMe();
+      msg('prof-msg', 'Neues Profilbild gespeichert! Alle sehen es jetzt.', true);
+    } catch (e) {
+      msg('prof-msg', e && e.message === 'Bild' ? 'Das Bild konnte nicht gelesen werden. Versuch ein anderes (JPG oder PNG).' : errText(e));
+    }
+    $('prof-pic').classList.remove('busy');
+    $('prof-up').disabled = false;
+  });
+  $('prof-del').addEventListener('click', async () => {
+    const b = $('prof-del');
+    if (!b.classList.contains('sure')) {
+      b.classList.add('sure'); b.textContent = 'Wirklich entfernen?';
+      setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Bild entfernen'; }, 3000);
+      return;
+    }
+    b.classList.remove('sure'); b.textContent = 'Bild entfernen';
+    const old = me.avatar;
+    const { error } = await sb.rpc('set_avatar', { path: null });
+    if (error) return msg('prof-msg', errText(error));
+    me.avatar = null;
+    if (old) sb.storage.from('avatars').remove([old]);
+    syncMe();
+    msg('prof-msg', 'Profilbild entfernt.', true);
+  });
+  $('shadow-in').addEventListener('change', async () => {
+    const want = $('shadow-in').checked;
+    $('shadow-in').disabled = true;
+    const { error } = await sb.rpc('set_shadow', { active: want });
+    $('shadow-in').disabled = false;
+    if (error) { $('shadow-in').checked = !want; return msg('prof-msg', errText(error)); }
+    me.shadow = want;
+    syncMe();
+    msg('prof-msg', want ? '👻 Du bist jetzt unsichtbar.' : 'Du bist wieder für alle sichtbar.', true);
+  });
+
   // ===================== Leitung: Chat und Tabellen =====================
   const canLead = () => !!me && LEAD.includes(me.role);
   let chat = [], chatSig = '', sheets = [], sheetId = null, sel = null, leadCh = null, chatPoll = 0;
   let saveT = 0, saveId = null, leadView = 'chat';
-  const nameOf = id => { const p = crew.find(c => c.id === id); return p ? p.first + ' ' + p.last : 'Unbekannt'; };
+  const nameOf = id => { const p = crew.find(c => c.id === id); return p ? p.first + ' ' + p.last : 'Unsichtbar'; };
   const roleOf = id => (crew.find(c => c.id === id) || {}).role;
   const hhmm = iso => new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   const dayLabel = iso => {
@@ -835,7 +1029,7 @@ footer b{color:var(--ink)}
       if (d !== last) { l.appendChild(el('li', 'day', d)); last = d; }
       const li = el('li', m.author === me.id ? 'mine' : '');
       const who = el('div', 'who');
-      who.append(el('b', null, nameOf(m.author)), el('span', null, (ROLES[roleOf(m.author)] || '') + ' · ' + hhmm(m.created_at)));
+      who.append(avatarEl(crew.find(c => c.id === m.author), 'av mini'), el('b', null, nameOf(m.author)), el('span', null, (ROLES[roleOf(m.author)] || '') + ' · ' + hhmm(m.created_at)));
       if (m.author === me.id || isLead()) {
         const del = el('button', 'del', '×');
         del.type = 'button';
@@ -1134,7 +1328,7 @@ footer b{color:var(--ink)}
   };
 
   const enter = async userId => {
-    const { data, error } = await sb.from('profiles').select('id, first, last, role').eq('id', userId).single();
+    const { data, error } = await sb.from('profiles').select('id, first, last, role, joined, avatar, shadow').eq('id', userId).single();
     if (error || !data) { await sb.auth.signOut(); throw new Error('Kein Profil'); }
     me = data;
     $('me-name').textContent = me.first + ' ' + me.last;
@@ -1163,6 +1357,7 @@ footer b{color:var(--ink)}
 
   $('logout').addEventListener('click', async () => {
     await stopLead();
+    closeProfile();
     await sb.auth.signOut();
     me = null; crew = []; horses = [];
     $('h-form').hidden = true;
