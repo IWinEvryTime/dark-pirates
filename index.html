@@ -471,6 +471,41 @@ footer{padding:22px 0 8px;text-align:center}
 #fb-list .rt{grid-row:span 2;display:grid;justify-items:end;gap:4px}
 #fb-list .new{width:10px;height:10px;border-radius:50%;background:#ff3b5c}
 #fb-list .empty{color:var(--mute);padding:8px 2px}
+/* ---------- Club-Reiter ---------- */
+.club-hero h3{margin:0}
+.club-h{margin:22px 0 10px}
+.club-horses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ch-card{padding:12px 14px;border-radius:12px;background:linear-gradient(160deg,rgba(200,16,46,.16),rgba(255,255,255,.04));border:1px solid rgba(200,16,46,.4)}
+.ch-card .ch-n{font:400 24px/1.1 "Pirata One",serif;color:var(--ink)}
+.ch-card .ch-s{font-size:13px;color:var(--mute)}
+.ch-card .ch-p{margin-top:6px;font:400 22px/1 "Pirata One",serif;color:#ff6b80}
+.ch-card .ch-p small{font:500 12px Manrope,sans-serif;color:var(--mute)}
+.ch-card .ch-r{margin-top:6px;font-size:14px}
+.ch-card .ch-r b{color:var(--mute);font-weight:500}
+.ch-card .ch-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ch-card .ch-btns .sm{min-height:34px;font-size:13px}
+.ch-card ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
+.ch-card li{padding:5px 8px;border-radius:7px;background:rgba(0,0,0,.25)}
+.ch-card li small{color:#ffcf85}
+.ch-card li .co{color:var(--mute);font-size:12px}
+.club-set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:start}
+.club-img{all:unset;cursor:zoom-in;display:block;border-radius:14px;overflow:hidden;border:1px solid rgba(200,16,46,.45);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.club-img:focus-visible{outline:2px solid #ffd36b;outline-offset:2px}
+.club-img img{display:block;width:100%;height:auto}
+.club-list{display:grid;gap:6px}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.05);border-left:3px solid var(--red2)}
+.ci .cn{font-weight:700}
+.ci .cw{font-size:13px;color:var(--mute)}
+.ci .cw b{color:#ffd36b;font-weight:600}
+.ci .cp{grid-row:span 2;text-align:right;white-space:nowrap;font-size:14px;line-height:1.35}
+.ci .cp .sc{color:#ff6b80;font-weight:700}
+.ci .cp .js{color:var(--ink)}
+.ci .cp .no{color:var(--mute);font-size:12px}
+.ci.sum{background:rgba(200,16,46,.14);border-left-color:#ffd36b}
+#club-zoom{position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:12px;background:rgba(5,2,3,.9);cursor:zoom-out}
+#club-zoom[hidden]{display:none}
+#club-zoom img{max-width:min(96vw,1000px);max-height:92vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+@media (max-width:640px){.club-horses,.club-set{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -633,6 +668,7 @@ footer{padding:22px 0 8px;text-align:center}
       <div class="tabs views">
         <button class="tab on" id="nav-crew" type="button">Crew</button>
         <button class="tab" id="nav-horses" type="button">Pferdeliste</button>
+        <button class="tab" id="nav-club" type="button">⭐ Club</button>
         <button class="tab" id="nav-lead" type="button" hidden>Leitung<span class="dot" id="nav-lead-dot" hidden></span></button>
       </div>
 
@@ -685,6 +721,29 @@ footer{padding:22px 0 8px;text-align:center}
       <p class="note" id="adm-note" hidden></p>
       <p class="msg" id="adm-msg" role="alert"></p>
       <ul id="crew"></ul>
+      </div>
+
+      <div id="v-club" hidden>
+        <div class="club-hero">
+          <h3>⭐ Club-Standard der Dark Pirates</h3>
+          <p class="note">Unsere Clubpferde, die Ausrüstung fürs Pferd und das Cluboutfit, mit Preis und Ort.</p>
+        </div>
+
+        <h3 class="club-h">🐴 Clubpferde</h3>
+        <div class="club-horses" id="club-horses"></div>
+
+        <h3 class="club-h">🏇 Ausrüstung fürs Clubpferd</h3>
+        <div class="club-set">
+          <button class="club-img" type="button" data-img="clubpferd.jpg" aria-label="Bild der Pferde-Ausrüstung groß anzeigen"><img src="clubpferd.jpg" alt="Clubpferd mit Diamantensattel, Pferdedecke, Zaumzeug und Wickelgamaschen" loading="lazy" width="1000" height="1000"></button>
+          <div class="club-list" id="club-tack"></div>
+        </div>
+
+        <h3 class="club-h">🎩 Cluboutfit</h3>
+        <div class="club-set">
+          <button class="club-img" type="button" data-img="cluboutfit.jpg" aria-label="Bild des Cluboutfits groß anzeigen"><img src="cluboutfit.jpg" alt="Reiterin im Cluboutfit mit Baronesshut, roter Jacke, schwarzer Hose und weißen Stiefeln" loading="lazy" width="1000" height="1000"></button>
+          <div class="club-list" id="club-outfit"></div>
+        </div>
+        <p class="note">„Überall“ heißt: Das Teil gibt es in vielen Läden in ganz Jorvik. JS = Jorvik Shillings, SC = Star Coins. Preise ohne Gewähr.</p>
       </div>
 
       <div id="v-lead" hidden>
@@ -773,12 +832,13 @@ footer{padding:22px 0 8px;text-align:center}
       </div>
 
       <h3>Bald in der App</h3>
-      <div class="soon"><div>Clubpferde &amp; Cluboutfit-Pinn</div><div>Karte</div></div>
+      <div class="soon"><div>Karte</div></div>
       <div class="foot"><button class="ghost" id="logout" type="button">Abmelden</button></div>
     </section>
   </div>
 
-  <footer><span class="made"><span class="mk" aria-hidden="true">⚔️</span><span class="mt">Made by Zukuri</span><span class="mk" aria-hidden="true">⚓</span></span></footer>
+  <div id="club-zoom" hidden role="dialog" aria-label="Bild groß"><img id="club-zoom-img" alt=""></div>
+<footer><span class="made"><span class="mk" aria-hidden="true">⚔️</span><span class="mt">Made by Zukuri</span><span class="mk" aria-hidden="true">⚓</span></span></footer>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -936,6 +996,8 @@ footer{padding:22px 0 8px;text-align:center}
   const showView = v => {
     $('v-horses').hidden = v !== 'horses';
     $('v-crew').hidden = v !== 'crew';
+    $('v-club').hidden = v !== 'club';
+    $('nav-club').classList.toggle('on', v === 'club');
     $('nav-horses').classList.toggle('on', v === 'horses');
     $('nav-crew').classList.toggle('on', v === 'crew');
     $('v-lead').hidden = v !== 'lead';
@@ -945,6 +1007,7 @@ footer{padding:22px 0 8px;text-align:center}
   $('nav-lead').addEventListener('click', () => showView('lead'));
   $('nav-horses').addEventListener('click', () => showView('horses'));
   $('nav-crew').addEventListener('click', () => showView('crew'));
+  $('nav-club').addEventListener('click', () => showView('club'));
 
   const fillOrte = () => {
     const orte = [...new Set(horses.flatMap(h => String(h.ort || '').split(',').map(norm)).filter(Boolean))]
@@ -1089,6 +1152,100 @@ footer{padding:22px 0 8px;text-align:center}
     ul.replaceChildren(...[...groups.values()].map(g => (g.length === 1 ? single(g[0]) : group(g))));
   };
 
+  // ===================== Club-Standard =====================
+  const CLUB_HORSES = [
+    { name: 'Norwegisches Fjordpferd', db: ['Norwegisches Fjordpferd'] },
+    { name: 'Friese', db: ['Friese'] },
+    { name: 'Friesisches Sportpferd', sub: 'Friesian Sport Horse', db: ['Friesian Sport Horse', 'Friesisches Sportpferd'] },
+    { name: 'KWPN', sub: 'Holländisches Warmblut', db: ['KWPN', 'Holländisches Warmblut'] }
+  ];
+  const CLUB_TACK = [
+    { n: 'Rot-schwarzer Diamantensattel', o: 'Westkap Fischerdorf', js: null, sc: 98 },
+    { n: 'Dicke, schwarze Pferdedecke', o: 'überall', js: 600, sc: 15 },
+    { n: 'Ebenholzfarbenes Zaumzeug', o: 'überall', js: 5500, sc: 55 },
+    { n: 'Dunkelrote Wickelgamaschen', o: 'Jarlaheim', js: null, sc: 75 }
+  ];
+  const CLUB_OUTFIT = [
+    { n: 'Baronesshut', o: 'Silverglade', js: 9050, sc: 84 },
+    { n: 'Rote modische Jacke', o: 'überall', js: 5000, sc: 50 },
+    { n: 'Schicke schwarze Hose', o: 'überall', js: 7000, sc: 70 },
+    { n: 'Weiße Reiterstiefel', o: 'überall', js: 6850, sc: 71 }
+  ];
+  const nf = n => n.toLocaleString('de-DE');
+  const clubOpen = new Set();
+  const itemList = (box, items) => {
+    const rows = items.map(it => {
+      const d = el('div', 'ci');
+      d.append(el('div', 'cn', it.n));
+      const w = el('div', 'cw', 'Ort: ');
+      w.append(el('b', '', it.o));
+      const p = el('div', 'cp');
+      p.append(el('div', 'sc', nf(it.sc) + ' SC'));
+      p.append(it.js === null ? el('div', 'no', 'nicht für JS') : el('div', 'js', nf(it.js) + ' JS'));
+      d.append(p, w);
+      return d;
+    });
+    const sc = items.reduce((a, it) => a + it.sc, 0);
+    const jsItems = items.filter(it => it.js !== null);
+    const js = jsItems.reduce((a, it) => a + it.js, 0);
+    const s = el('div', 'ci sum');
+    s.append(el('div', 'cn', 'Zusammen'));
+    const p = el('div', 'cp');
+    p.append(el('div', 'sc', nf(sc) + ' SC'));
+    if (jsItems.length === items.length) p.append(el('div', 'js', 'oder ' + nf(js) + ' JS'));
+    else if (jsItems.length) p.append(el('div', 'no', nf(js) + ' JS geht nur für ' + jsItems.length + ' Teile'));
+    s.append(p, el('div', 'cw', jsItems.length === items.length ? 'alles mit Star Coins oder Jorvik Shillings' : 'Sattel und Gamaschen gibt es nur für Star Coins'));
+    box.replaceChildren(...rows, s);
+  };
+  const renderClub = () => {
+    const box = $('club-horses');
+    box.replaceChildren(...CLUB_HORSES.map(c => {
+      const list = horses.filter(h => c.db.includes(h.name));
+      const card = el('div', 'ch-card');
+      card.append(el('div', 'ch-n', c.name));
+      if (c.sub) card.append(el('div', 'ch-s', c.sub));
+      if (!list.length) { card.append(el('div', 'ch-r', 'Noch nicht in der Pferdeliste.')); return card; }
+      const ps = list.map(h => h.preis).filter(v => v !== null && v !== undefined);
+      const lv = list.map(h => h.level).filter(v => v !== null && v !== undefined);
+      const orte = [...new Set(list.flatMap(h => String(h.ort || '').split(',').map(norm)).filter(Boolean))];
+      if (ps.length) {
+        const lo = Math.min(...ps), hi = Math.max(...ps);
+        const p = el('div', 'ch-p', lo === hi ? nf(lo) : nf(lo) + '–' + nf(hi));
+        p.append(el('small', '', ' Star Coins'));
+        card.append(p);
+      }
+      const r1 = el('div', 'ch-r'); r1.append(el('b', '', 'Wo: '), document.createTextNode(orte.join(', ') || 'unbekannt'));
+      card.append(r1);
+      if (lv.length) { const r2 = el('div', 'ch-r'); r2.append(el('b', '', 'Ab Level: '), document.createTextNode(String(Math.min(...lv)))); card.append(r2); }
+      const btns = el('div', 'ch-btns');
+      const b1 = el('button', 'sm', list.length + (list.length === 1 ? ' Fellfarbe ' : ' Fellfarben ') + (clubOpen.has(c.name) ? '▴' : '▾')); b1.type = 'button';
+      b1.addEventListener('click', () => { if (clubOpen.has(c.name)) clubOpen.delete(c.name); else clubOpen.add(c.name); renderClub(); });
+      const b2 = el('button', 'sm', 'In der Pferdeliste'); b2.type = 'button';
+      b2.addEventListener('click', () => { $('h-q').value = c.db[0]; ['h-ort', 'h-typ', 'h-av'].forEach(i => { $(i).value = ''; }); showView('horses'); renderHorses(); $('v-horses').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      btns.append(b1, b2);
+      card.append(btns);
+      if (clubOpen.has(c.name)) {
+        const ul = el('ul');
+        list.slice().sort((a, b) => String(a.fell).localeCompare(String(b.fell), 'de')).forEach(h => {
+          const li = el('li', '', h.fell || 'Fellfarbe');
+          if (h.verfuegbar !== 'dauerhaft') li.append(document.createTextNode(' '), el('small', '', '· ' + (h.event || 'Event')));
+          if (h.ort && orte.length > 1) li.append(el('div', 'co', h.ort));
+          ul.append(li);
+        });
+        card.append(ul);
+      }
+      return card;
+    }));
+  };
+  itemList($('club-tack'), CLUB_TACK);
+  itemList($('club-outfit'), CLUB_OUTFIT);
+  document.querySelectorAll('.club-img').forEach(b => b.addEventListener('click', () => {
+    $('club-zoom-img').src = b.dataset.img; $('club-zoom-img').alt = b.querySelector('img').alt;
+    $('club-zoom').hidden = false;
+  }));
+  $('club-zoom').addEventListener('click', () => { $('club-zoom').hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('club-zoom').hidden = true; });
+
   const loadHorses = async () => {
     const { data, error } = await sb.from('horses').select('*').order('name');
     if (error) { $('h-count').textContent = 'Pferdeliste konnte nicht geladen werden.'; horses = []; $('horses').replaceChildren(); return; }
@@ -1096,6 +1253,7 @@ footer{padding:22px 0 8px;text-align:center}
     $('h-add').hidden = !canEditHorses();
     fillOrte();
     renderHorses();
+    renderClub();
   };
 
   const openForm = h => {
