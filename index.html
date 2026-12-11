@@ -53,6 +53,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans
 #horses li.magisch{border-left-color:#b07cff}
 #horses li.event{border-left-color:#ffb23e}
 #horses .hn{font:700 17px/1.3 Manrope,sans-serif}
+#horses .fell{font-size:15px;color:#ffb3bf;margin-top:1px}
 #horses .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 #horses .tag{font-size:13px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mute);white-space:nowrap}
 #horses .tag.ev{background:rgba(255,178,62,.16);color:#ffcf85}
@@ -451,7 +452,7 @@ footer b{color:var(--ink)}
 
       <div id="v-horses">
         <div class="hbar">
-          <input id="h-q" type="search" placeholder="Pferd oder Ort suchen …" aria-label="Pferd oder Ort suchen" autocomplete="off">
+          <input id="h-q" type="search" placeholder="Pferd, Fellfarbe oder Ort suchen …" aria-label="Pferd, Fellfarbe oder Ort suchen" autocomplete="off">
           <div class="hfil">
             <select id="h-ort" aria-label="Ort"><option value="">Alle Orte</option></select>
             <select id="h-typ" aria-label="Art">
@@ -473,6 +474,7 @@ footer b{color:var(--ink)}
           <h3 id="hf-title">Pferd hinzufügen</h3>
           <div class="hgrid">
             <label>Name<input id="hf-name" maxlength="60"></label>
+            <label>Fellfarbe<input id="hf-fell" maxlength="80" placeholder="z. B. Dapple Grey"></label>
             <label>Art<select id="hf-typ"><option>Rasse</option><option>Magisch</option><option>Startpferd</option><option>Belohnung</option></select></label>
             <label>Preis (Star Coins)<input id="hf-preis" type="number" min="0" max="99999" inputmode="numeric"></label>
             <label>Ab Level<input id="hf-level" type="number" min="0" max="99" inputmode="numeric"></label>
@@ -741,21 +743,22 @@ footer b{color:var(--ink)}
   const renderHorses = () => {
     const q = key($('h-q').value), ort = $('h-ort').value, typ = $('h-typ').value, av = $('h-av').value, sort = $('h-sort').value;
     let list = horses.filter(h =>
-      (!q || key(h.name + ' ' + h.ort + ' ' + h.event + ' ' + h.hinweis).includes(q)) &&
+      (!q || key(h.name + ' ' + (h.fell || '') + ' ' + h.ort + ' ' + h.event + ' ' + h.hinweis).includes(q)) &&
       (!ort || String(h.ort).split(',').map(norm).includes(ort)) &&
       (!typ || h.typ === typ) &&
       (!av || h.verfuegbar === av));
     const num = (v, d) => (v === null || v === undefined ? d : v);
+    const nm = (a, b) => a.name.localeCompare(b.name, 'de') || String(a.fell || '').localeCompare(String(b.fell || ''), 'de');
     const by = {
-      name: (a, b) => a.name.localeCompare(b.name, 'de'),
-      preis: (a, b) => num(a.preis, 1e9) - num(b.preis, 1e9) || a.name.localeCompare(b.name, 'de'),
-      'preis-d': (a, b) => num(b.preis, -1) - num(a.preis, -1) || a.name.localeCompare(b.name, 'de'),
-      level: (a, b) => num(a.level, 1e9) - num(b.level, 1e9) || a.name.localeCompare(b.name, 'de'),
-      ort: (a, b) => String(a.ort).localeCompare(String(b.ort), 'de') || a.name.localeCompare(b.name, 'de')
+      name: nm,
+      preis: (a, b) => num(a.preis, 1e9) - num(b.preis, 1e9) || nm(a, b),
+      'preis-d': (a, b) => num(b.preis, -1) - num(a.preis, -1) || nm(a, b),
+      level: (a, b) => num(a.level, 1e9) - num(b.level, 1e9) || nm(a, b),
+      ort: (a, b) => String(a.ort).localeCompare(String(b.ort), 'de') || nm(a, b)
     };
     list.sort(by[sort] || by.name);
     $('h-count').textContent = list.length === horses.length
-      ? horses.length + ' Pferde'
+      ? horses.length + ' Pferde · ' + new Set(horses.map(h => h.name)).size + ' Rassen'
       : list.length + ' von ' + horses.length + ' Pferden';
     const ul = $('horses');
     if (!list.length) {
@@ -767,6 +770,7 @@ footer b{color:var(--ink)}
       const li = el('li', (h.typ === 'Magisch' ? 'magisch ' : '') + (h.verfuegbar !== 'dauerhaft' ? 'event' : ''));
       const main = el('div');
       main.append(el('div', 'hn', h.name));
+      if (h.fell) main.append(el('div', 'fell', h.fell));
       const tags = el('div', 'tags');
       tags.append(el('span', 'tag' + (h.typ === 'Magisch' ? ' mg' : ''), h.typ));
       if (h.verfuegbar !== 'dauerhaft') tags.append(el('span', 'tag ev', (h.event ? h.event : AV[h.verfuegbar]) + (h.verfuegbar === 'event' ? ' · nur zum Event' : ' · zeitweise')));
@@ -813,6 +817,7 @@ footer b{color:var(--ink)}
     editId = h ? h.id : null;
     $('hf-title').textContent = h ? h.name + ' bearbeiten' : 'Pferd hinzufügen';
     $('hf-name').value = h ? h.name : '';
+    $('hf-fell').value = h ? (h.fell || '') : '';
     $('hf-typ').value = h ? h.typ : 'Rasse';
     $('hf-preis').value = h && h.preis !== null ? h.preis : '';
     $('hf-level').value = h && h.level !== null ? h.level : '';
@@ -834,6 +839,7 @@ footer b{color:var(--ink)}
     const toInt = v => (String(v).trim() === '' ? null : Math.max(0, parseInt(v, 10) || 0));
     const row = {
       name: norm($('hf-name').value),
+      fell: norm($('hf-fell').value),
       typ: $('hf-typ').value,
       preis: toInt($('hf-preis').value),
       level: toInt($('hf-level').value),
