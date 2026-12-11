@@ -530,6 +530,34 @@ footer{padding:22px 0 8px;text-align:center}
 #map-list li.off .pn{background:rgba(255,255,255,.15)}
 #map-dlg .msrc{margin:10px 0 0;font-size:12px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.pin,.pin::after{animation:none}}
+/* ---------- Ideen-Kasten ---------- */
+.ideas-box{margin-top:18px;padding:14px;border:1px dashed rgba(255,211,107,.45);border-radius:12px;background:rgba(255,211,107,.05)}
+.ideas-box h3{margin:0 0 4px}
+.ideas-box .note{margin:0 0 10px}
+.idea-btns{display:flex;flex-wrap:wrap;gap:8px}
+.idea-n{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:#ff3b5c;color:#fff;font-size:12px;font-weight:800}
+.idea-n[hidden]{display:none}
+.idlg{position:fixed;inset:0;z-index:21;display:grid;place-items:center;padding:12px;background:rgba(5,2,3,.8);backdrop-filter:blur(4px)}
+.idlg[hidden],.idlg [hidden]{display:none !important}
+.idlg .icard{width:min(520px,100%);max-height:92vh;overflow:auto;padding:16px;border:1px solid var(--line);border-radius:16px;background:#140b0d;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.idlg .icard.wide{width:min(640px,100%)}
+.idlg .ihead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.idlg .ihead h3{margin:0;font:400 26px/1.1 "Pirata One",serif;color:#ffd36b}
+.idlg label{display:block;margin-bottom:6px;font-weight:600}
+.idlg textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:110px}
+.idlg .irow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.idlg .idone{font-size:17px;margin:6px 0 12px}
+.idlg .subtabs{margin-bottom:10px}
+#ideas-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#ideas-list li{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);border-left:3px solid var(--line)}
+#ideas-list li.neu{border-left-color:#ff3b5c;background:rgba(200,16,46,.12)}
+#ideas-list li.umgesetzt{border-left-color:#4caf7a}
+#ideas-list .im{font-size:13px;color:var(--mute);margin-bottom:4px}
+#ideas-list .im b{color:var(--ink)}
+#ideas-list .it{white-space:pre-wrap;overflow-wrap:anywhere}
+#ideas-list .ib{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#ideas-list .tagn{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:#ff3b5c;color:#fff;font-size:11px;font-weight:800}
+#ideas-list .empty{text-align:center;color:var(--mute);border-left:0}
 </style>
 </head>
 <body>
@@ -855,13 +883,46 @@ footer{padding:22px 0 8px;text-align:center}
         </div>
       </div>
 
-      <h3>Bald in der App</h3>
-      <div class="soon"><div>Karte</div></div>
+      <div class="ideas-box">
+        <h3>💡 Deine Idee für die App</h3>
+        <p class="note">Was soll die App noch können? Schick uns deine Idee. Sie geht direkt an die Developer und ist für die anderen nicht sichtbar.</p>
+        <div class="idea-btns">
+          <button class="sm" id="idea-open" type="button">💡 Idee einreichen</button>
+          <button class="sm" id="ideas-open" type="button" hidden>📬 Alle Vorschläge<span class="idea-n" id="ideas-n" hidden></span></button>
+        </div>
+      </div>
       <div class="foot"><button class="ghost" id="logout" type="button">Abmelden</button></div>
     </section>
   </div>
 
-  <div id="map-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="map-title">
+  <div id="idea-dlg" class="idlg" hidden role="dialog" aria-modal="true" aria-labelledby="idea-title">
+  <div class="icard">
+    <div class="ihead"><h3 id="idea-title">💡 Deine Idee</h3><button class="sm" id="idea-x" type="button">Schließen</button></div>
+    <form id="idea-form">
+      <label for="idea-text">Was wünschst du dir in der App?</label>
+      <textarea id="idea-text" maxlength="1000" rows="5" placeholder="z. B. Ein Kalender für unsere Clubtreffen …" required></textarea>
+      <div class="irow"><span class="note" id="idea-cnt">0 / 1000</span><button id="idea-send" type="submit">Abschicken</button></div>
+      <p class="msg" id="idea-msg" role="alert"></p>
+    </form>
+    <div id="idea-done" hidden>
+      <p class="idone">⚓ Danke! Deine Idee ist bei den Developern angekommen.</p>
+      <button class="sm" id="idea-more" type="button">Noch eine Idee schicken</button>
+    </div>
+  </div>
+</div>
+<div id="ideas-dlg" class="idlg" hidden role="dialog" aria-modal="true" aria-labelledby="ideas-title">
+  <div class="icard wide">
+    <div class="ihead"><h3 id="ideas-title">📬 Vorschläge</h3><button class="sm" id="ideas-x" type="button">Schließen</button></div>
+    <div class="subtabs" role="group" aria-label="Filter">
+      <button class="sm on" type="button" data-f="offen">Offen</button>
+      <button class="sm" type="button" data-f="umgesetzt">Umgesetzt</button>
+      <button class="sm" type="button" data-f="alle">Alle</button>
+    </div>
+    <ul id="ideas-list"></ul>
+    <p class="msg" id="ideas-msg" role="alert"></p>
+  </div>
+</div>
+<div id="map-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="map-title">
   <div class="mbox">
     <div class="mtop"><h3 id="map-title">Karte</h3><button class="sm" id="map-x" type="button">Schließen</button></div>
     <div class="map-wrap"><img src="karte.webp" alt="Karte von Jorvik" width="707" height="771"><div id="map-pins"></div></div>
@@ -2230,6 +2291,113 @@ footer{padding:22px 0 8px;text-align:center}
     } finally { busy(f, false); $('fb-text').focus({ preventScroll: true }); }
   });
 
+  // ===================== Ideen-Kasten =====================
+  let ideas = [], ideaCh = null, ideaFilter = 'offen';
+  const isDev = () => !!me && me.role === 'dev';
+  const openIdea = () => {
+    $('idea-form').hidden = false; $('idea-done').hidden = true; msg('idea-msg', '');
+    $('idea-dlg').hidden = false; $('idea-text').focus();
+  };
+  const closeIdea = () => { $('idea-dlg').hidden = true; };
+  $('idea-open').addEventListener('click', openIdea);
+  $('idea-x').addEventListener('click', closeIdea);
+  $('idea-more').addEventListener('click', openIdea);
+  $('idea-dlg').addEventListener('click', e => { if (e.target === $('idea-dlg')) closeIdea(); });
+  $('idea-text').addEventListener('input', () => { $('idea-cnt').textContent = $('idea-text').value.length + ' / 1000'; });
+  $('idea-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = $('idea-text').value.trim();
+    if (body.length < 3) return msg('idea-msg', 'Schreib bitte ein bisschen mehr.');
+    $('idea-send').disabled = true;
+    try {
+      const { error } = await sb.from('ideas').insert({ body });
+      if (error) return msg('idea-msg', /10 Ideen/.test(error.message || '') ? 'Du hast heute schon 10 Ideen geschickt. Morgen geht es weiter!' : errText(error));
+      $('idea-text').value = ''; $('idea-cnt').textContent = '0 / 1000';
+      $('idea-form').hidden = true; $('idea-done').hidden = false; $('idea-more').focus();
+    } finally { $('idea-send').disabled = false; }
+  });
+
+  const ideaBadge = () => {
+    const n = ideas.filter(i => i.status === 'neu').length;
+    $('ideas-n').textContent = String(n); $('ideas-n').hidden = !n;
+  };
+  const loadIdeas = async () => {
+    if (!isDev()) return;
+    const { data, error } = await sb.from('ideas').select('*').order('created_at', { ascending: false });
+    if (error) { msg('ideas-msg', errText(error)); return; }
+    ideas = data || [];
+    ideaBadge();
+    if (!$('ideas-dlg').hidden) renderIdeas();
+  };
+  const setIdea = async (i, status) => {
+    const { error } = await sb.from('ideas').update({ status }).eq('id', i.id);
+    if (error) return msg('ideas-msg', errText(error));
+    i.status = status; ideaBadge(); renderIdeas();
+  };
+  const renderIdeas = () => {
+    const list = ideas.filter(i => ideaFilter === 'alle' || (ideaFilter === 'umgesetzt' ? i.status === 'umgesetzt' : i.status !== 'umgesetzt'));
+    const ul = $('ideas-list');
+    if (!list.length) { ul.replaceChildren(el('li', 'empty', ideaFilter === 'umgesetzt' ? 'Noch nichts umgesetzt.' : 'Keine offenen Vorschläge. 🏴')); return; }
+    ul.replaceChildren(...list.map(i => {
+      const li = el('li', i.status);
+      const m = el('div', 'im');
+      m.append(el('b', '', nameOf(i.author)), document.createTextNode(' · ' + whenTxt(i.created_at)));
+      if (i.status === 'neu') m.append(el('span', 'tagn', 'NEU'));
+      if (i.status === 'umgesetzt') m.append(document.createTextNode(' · ✅ umgesetzt'));
+      li.append(m, el('div', 'it', i.body));
+      const b = el('div', 'ib');
+      const bd = el('button', 'sm', i.status === 'umgesetzt' ? 'Wieder offen' : '✅ Umgesetzt'); bd.type = 'button';
+      bd.addEventListener('click', () => setIdea(i, i.status === 'umgesetzt' ? 'gelesen' : 'umgesetzt'));
+      const bx = el('button', 'sm', 'Löschen'); bx.type = 'button';
+      bx.addEventListener('click', async () => {
+        if (!bx.classList.contains('sure')) { bx.classList.add('sure'); bx.textContent = 'Wirklich löschen?'; return; }
+        bx.disabled = true;
+        const { error } = await sb.from('ideas').delete().eq('id', i.id);
+        if (error) { bx.disabled = false; return msg('ideas-msg', errText(error)); }
+        ideas = ideas.filter(x => x.id !== i.id); ideaBadge(); renderIdeas();
+      });
+      b.append(bd, bx);
+      li.append(b);
+      return li;
+    }));
+  };
+  document.querySelectorAll('#ideas-dlg .subtabs .sm').forEach(b => b.addEventListener('click', () => {
+    ideaFilter = b.dataset.f;
+    document.querySelectorAll('#ideas-dlg .subtabs .sm').forEach(x => x.classList.toggle('on', x === b));
+    renderIdeas();
+  }));
+  const closeIdeas = async () => {
+    $('ideas-dlg').hidden = true;
+    const fresh = ideas.filter(i => i.status === 'neu');
+    if (!fresh.length) return;
+    fresh.forEach(i => { i.status = 'gelesen'; });
+    ideaBadge();
+    await sb.from('ideas').update({ status: 'gelesen' }).in('id', fresh.map(i => i.id));
+  };
+  $('ideas-open').addEventListener('click', async () => {
+    msg('ideas-msg', '');
+    $('ideas-dlg').hidden = false; renderIdeas();
+    await loadIdeas();
+  });
+  $('ideas-x').addEventListener('click', closeIdeas);
+  $('ideas-dlg').addEventListener('click', e => { if (e.target === $('ideas-dlg')) closeIdeas(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!$('idea-dlg').hidden) closeIdea();
+    if (!$('ideas-dlg').hidden) closeIdeas();
+  });
+  const startIdeas = async () => {
+    $('ideas-open').hidden = !isDev();
+    if (!isDev()) return;
+    await loadIdeas();
+    if (!ideaCh) ideaCh = sb.channel('ideen').on('postgres_changes', { event: '*', schema: 'public', table: 'ideas' }, () => loadIdeas()).subscribe();
+  };
+  const stopIdeas = () => {
+    if (ideaCh) { sb.removeChannel(ideaCh); ideaCh = null; }
+    ideas = []; ideaBadge();
+    $('ideas-open').hidden = true; $('idea-dlg').hidden = true; $('ideas-dlg').hidden = true;
+  };
+
   const startFeedback = async () => {
     $('fb-btn').hidden = false;
     fbMode = 'mine'; fbKind = 'spiel'; fbTicket = null;
@@ -2294,7 +2462,7 @@ footer{padding:22px 0 8px;text-align:center}
     loadHorses();
     await loadCrew();
     startAnns();
-    startFeedback();
+    startFeedback(); startIdeas();
     if (canLead()) startLead(); else stopLead();
     if (isLead()) {
       const { data: code } = await sb.rpc('get_club_code');
@@ -2313,7 +2481,7 @@ footer{padding:22px 0 8px;text-align:center}
   $('logout').addEventListener('click', async () => {
     await stopLead();
     stopAnns();
-    stopFeedback();
+    stopFeedback(); stopIdeas();
     closeProfile();
     await sb.auth.signOut();
     me = null; crew = []; horses = [];
