@@ -655,6 +655,70 @@ footer{padding:22px 0 8px;text-align:center}
 .fr-r-ostern{--ring:conic-gradient(#ffd1e8,#c8f7c5,#fff3a8,#c9e4ff,#ffd1e8)}
 .fr-r-valentin{--ring:conic-gradient(#ff4f8b,#ffb3c8,#ff4f8b);box-shadow:0 0 10px rgba(255,79,139,.6);animation:frBeat 1.4s ease-in-out infinite}
 .fr-r-sommer{--ring:conic-gradient(#00b4d8,#90e0ef,#0077b6,#caf0f8,#00b4d8)}
+/* ---------- Schwierigkeit ---------- */
+.glv{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.glv .sm{min-height:32px;padding:4px 10px;font-size:13px}
+.glv .sm.on{background:rgba(200,16,46,.3);border-color:var(--red);color:#fff}
+#game-board .glv{margin:0 0 10px}
+/* ---------- Mehr Rahmen: Standard ---------- */
+.fr-r-holz{--ring:linear-gradient(135deg,#a8774a,#5a3a1e 50%,#8a5f38)}
+.fr-r-rose{--ring:linear-gradient(135deg,#ffe0ea,#e7a0b8 50%,#ffc8d8)}
+.fr-r-smaragd{--ring:linear-gradient(135deg,#7ee2a8,#0f7a45 50%,#3fbf7f)}
+.fr-r-saphir{--ring:linear-gradient(135deg,#8ab8ff,#1a3f9a 50%,#4f7fe0)}
+.fr-r-amethyst{--ring:linear-gradient(135deg,#d6a8ff,#5b2a8a 50%,#9d5fd6)}
+.fr-r-club{--ring:conic-gradient(#c8102e 0 50%,#111 50% 100%)}
+.fr-r-schwarzgold{--ring:repeating-conic-gradient(#111 0 20deg,#d4a017 20deg 40deg)}
+.fr-r-kette{--ring:repeating-conic-gradient(#e8e8ee 0 8deg,#55555e 8deg 12deg)}
+/* ---------- Mehr Rahmen: Spezial ---------- */
+.fr.fr-r-eis::before,.fr.fr-r-blitz::before,.fr.fr-r-regenbogen::before,.fr.fr-r-galaxie::before,.fr.fr-r-krone::before{inset:-40%;border-radius:0;animation:frSpin 3s linear infinite}
+.fr-r-eis{--ring:conic-gradient(#e8fbff,#6fe3ff,#ffffff,#2fa8ff,#e8fbff);box-shadow:0 0 12px rgba(111,227,255,.65)}
+.fr.fr-r-eis::before{animation-duration:5s}
+.fr-r-lava{--ring:conic-gradient(#ffde59,#ff5a00,#7a0a00,#ff5a00,#ffde59);animation:frLava 1.6s ease-in-out infinite}
+.fr-r-blitz{--ring:conic-gradient(#fff,#6fd3ff,#1a3f9a,#fff,#6fd3ff,#1a3f9a,#fff);animation:frZap 2.4s steps(1) infinite}
+.fr.fr-r-blitz::before{animation-duration:1.4s}
+.fr-r-regenbogen{--ring:conic-gradient(#ff3b3b,#ffb300,#ffe600,#3bd16f,#2fa8ff,#8a5cff,#ff3bd1,#ff3b3b);box-shadow:0 0 12px rgba(255,255,255,.35)}
+.fr.fr-r-regenbogen::before{animation-duration:2.4s}
+.fr-r-galaxie{--ring:conic-gradient(#0b0221,#5b2a8a,#1a0b4a,#ff4ecd,#0b0221,#2fa8ff,#0b0221);box-shadow:0 0 14px rgba(140,90,255,.6)}
+.fr.fr-r-galaxie::before{animation-duration:8s}
+.fr-r-krone{--ring:conic-gradient(#fff3b0,#d4a017,#8a6400,#ffd36b,#fff3b0,#d4a017,#8a6400,#fff3b0);animation:frCrown 2.2s ease-in-out infinite}
+.fr.fr-r-krone::before{animation-duration:2.5s}
+@keyframes frLava{0%,100%{box-shadow:0 0 6px rgba(255,90,0,.5)}50%{box-shadow:0 0 20px rgba(255,90,0,.95)}}
+@keyframes frZap{0%{box-shadow:0 0 6px rgba(111,211,255,.4)}6%{box-shadow:0 0 24px #d6f3ff}10%{box-shadow:0 0 6px rgba(111,211,255,.4)}14%{box-shadow:0 0 18px #d6f3ff}18%{box-shadow:0 0 6px rgba(111,211,255,.4)}}
+@keyframes frCrown{0%,100%{box-shadow:0 0 10px rgba(255,211,107,.6)}50%{box-shadow:0 0 22px rgba(255,211,107,1)}}
+/* ---------- Mehr Banner: Standard ---------- */
+:is(#crew,.fakecrew) li.brd-b-punkte{border:2px dotted #e8dcc2}
+:is(#crew,.fakecrew) li.brd-b-wald{border:2px solid #2f7a4a}
+:is(#crew,.fakecrew) li.brd-b-ozean{border:2px solid #2f7fd6}
+:is(#crew,.fakecrew) li.brd-b-lavendel{border:2px solid #9d7fe0}
+:is(#crew,.fakecrew) li.brd-b-doppel{border:4px double #c8102e}
+:is(#crew,.fakecrew) li.brd-b-club{border:2px solid transparent;background:linear-gradient(#1a0c10,#1a0c10) padding-box,linear-gradient(90deg,#c8102e,#111 50%,#c8102e) border-box}
+:is(#crew,.fakecrew) li.brd-b-streifen{border:2px solid #e8e8ee;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 10px,rgba(47,127,214,.14) 10px 20px)}
+:is(#crew,.fakecrew) li.brd-b-karte{border:2px solid #8a6a3a;background:linear-gradient(135deg,rgba(232,206,150,.18),rgba(160,120,60,.12))}
+:is(#crew,.fakecrew) li.brd-b-karte::after{content:"🗺️"}
+/* ---------- Mehr Banner: Spezial ---------- */
+:is(#crew,.fakecrew) li.brd-b-gewitter{border:2px solid #3a5fa0;background:linear-gradient(180deg,rgba(26,63,154,.35),rgba(10,10,30,.5));animation:bnZap 3s steps(1) infinite}
+:is(#crew,.fakecrew) li.brd-b-gewitter::after{content:"⚡"}
+:is(#crew,.fakecrew) li.brd-b-feuer{border:2px solid #ff5a00;background:linear-gradient(0deg,rgba(255,90,0,.38),rgba(200,16,46,.12) 45%,transparent 75%);animation:bnFire 1.1s ease-in-out infinite alternate}
+:is(#crew,.fakecrew) li.brd-b-feuer::after{content:"🔥"}
+:is(#crew,.fakecrew) li.brd-b-tiefsee{border:2px solid #00b4d8;background:radial-gradient(circle,rgba(255,255,255,.35) 2px,transparent 3px) 0 0/26px 30px,radial-gradient(circle,rgba(255,255,255,.22) 1.5px,transparent 2.5px) 13px 12px/34px 26px,linear-gradient(180deg,#03304a,#011420);animation:bnBubbles 3s linear infinite}
+:is(#crew,.fakecrew) li.brd-b-tiefsee::after{content:"🐙"}
+:is(#crew,.fakecrew) li.brd-b-sternhimmel{border:1px solid #8a8cff;background:radial-gradient(circle,#fff 1px,transparent 2px) 0 0/23px 19px,radial-gradient(circle,rgba(255,255,255,.7) 1px,transparent 2px) 11px 7px/31px 23px,linear-gradient(135deg,#0b1240,#1a0b2e);animation:bnSky 6s linear infinite;box-shadow:0 0 12px rgba(138,140,255,.35)}
+:is(#crew,.fakecrew) li.brd-b-sternhimmel::after{content:"🌠"}
+:is(#crew,.fakecrew) li.brd-b-regenbogen{border:2px solid transparent;background:linear-gradient(#170b10,#170b10) padding-box,linear-gradient(90deg,#ff3b3b,#ffb300,#ffe600,#3bd16f,#2fa8ff,#8a5cff,#ff3bd1,#ff3b3b) 0 0/300% 100% border-box;animation:bnPolar 3s linear infinite;box-shadow:0 0 12px rgba(255,255,255,.15)}
+:is(#crew,.fakecrew) li.brd-b-regenbogen::after{content:"🌈"}
+@keyframes bnZap{0%{box-shadow:none;border-color:#3a5fa0}5%{box-shadow:0 0 24px #bfe9ff;border-color:#fff}8%{box-shadow:none;border-color:#3a5fa0}11%{box-shadow:0 0 16px #bfe9ff;border-color:#fff}14%{box-shadow:none;border-color:#3a5fa0}}
+@keyframes bnFire{from{box-shadow:0 0 6px rgba(255,90,0,.4)}to{box-shadow:0 -3px 20px rgba(255,120,0,.85)}}
+@keyframes bnBubbles{to{background-position:0 -30px,13px -14px,0 0}}
+@keyframes bnSky{to{background-position:23px 19px,-20px 23px,0 0}}
+/* ---------- Mehr Titel: Spezial-Farben ---------- */
+.ti-spezial.tid-t-drache{background-image:linear-gradient(90deg,#ff2a00,#ffb300,#ff5a00,#ff2a00)}
+.ti-spezial.tid-t-sturm{background-image:linear-gradient(90deg,#6fd3ff,#ffffff,#2f7fd6,#6fd3ff)}
+.ti-spezial.tid-t-seele{background-image:linear-gradient(90deg,#b48cff,#ffe9ff,#7b5cff,#b48cff)}
+.ti-spezial.tid-t-kraken{background-image:linear-gradient(90deg,#00e0c6,#b8fff3,#0077b6,#00e0c6)}
+.ti-spezial.tid-t-unbesiegbar{background-image:linear-gradient(90deg,#ff3b3b,#ffb300,#ffe600,#3bd16f,#2fa8ff,#8a5cff,#ff3b3b)}
+.ti-spezial.tid-t-phoenix{background-image:linear-gradient(90deg,#ff4e00,#ffd36b,#ff2a6d,#ff4e00)}
+.ti-spezial.tid-t-lebend{background-image:linear-gradient(90deg,#ffd36b,#ffffff,#ff4ecd,#6fe3ff,#ffd36b);filter:drop-shadow(0 0 4px rgba(255,211,107,.6))}
+@media (prefers-reduced-motion:reduce){.fr-r-lava,.fr-r-blitz,.fr-r-krone{animation:none !important}}
 @keyframes frSpin{to{transform:rotate(360deg)}}
 @keyframes frBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.08)}30%{transform:scale(1)}45%{transform:scale(1.06)}}
 
@@ -2551,7 +2615,7 @@ footer{padding:22px 0 8px;text-align:center}
     valentin: { name: 'Valentinstag', icon: '💘', when: '1. bis 15. Februar' },
     sommer: { name: 'Sommer', icon: '🌴', when: '21. Juni bis 31. August' }
   };
-  const TITLE_ICON = { 't-schrecken': '⚓', 't-geist': '💀', 't-legende': '👑', 't-weihnacht': '🎄', 't-halloween': '🎃', 't-ostern': '🐣', 't-valentin': '💘', 't-sommer': '🌴' };
+  const TITLE_ICON = { 't-schrecken': '⚓', 't-geist': '💀', 't-legende': '👑', 't-weihnacht': '🎄', 't-halloween': '🎃', 't-ostern': '🐣', 't-valentin': '💘', 't-sommer': '🌴', 't-drache': '🐉', 't-sturm': '⚡', 't-seele': '🌙', 't-kraken': '🐙', 't-unbesiegbar': '🏆', 't-phoenix': '🔥', 't-lebend': '💫' };
   const KIND_NAME = { titel: 'Titel', rahmen: 'Profilbild-Rahmen', banner: 'Banner-Rand' };
   let shopItems = [], owned = new Set(), equipMap = {}, coins = null, activeEvents = [], todayGame = {};
   let funTab = 'spiele', shopKind = 'titel';
@@ -2561,7 +2625,7 @@ footer{padding:22px 0 8px;text-align:center}
   const titleEl = id => {
     const it = itemById(id);
     if (!it) return null;
-    const t = el('span', 'ti ti-' + it.tier + (it.event ? ' ti-' + it.event : ''), (TITLE_ICON[id] ? TITLE_ICON[id] + ' ' : '') + it.name);
+    const t = el('span', 'ti ti-' + it.tier + ' tid-' + it.id + (it.event ? ' ti-' + it.event : ''), (TITLE_ICON[id] ? TITLE_ICON[id] + ' ' : '') + it.name);
     return t;
   };
   const framed = (av, id) => {
@@ -2600,7 +2664,7 @@ footer{padding:22px 0 8px;text-align:center}
     const { data, error } = await sb.from('game_scores').select('game, reward, created_at').eq('user_id', me.id).gte('created_at', dayStartIso());
     if (error) return;
     todayGame = {};
-    (data || []).forEach(r => { todayGame[r.game] = (todayGame[r.game] || 0) + (r.reward || 0); });
+    (data || []).forEach(r => { const k = String(r.game).split('-')[0]; todayGame[k] = (todayGame[k] || 0) + (r.reward || 0); });
   };
 
   // ---------- Spiel-Helfer ----------
@@ -2647,21 +2711,63 @@ footer{padding:22px 0 8px;text-align:center}
   };
 
   // ---------- Spiel 1: Kanonen-Salve ----------
-  const gameKanone = (stage, hud, done) => {
+  // Mittel: Piratenschiff, Schwer: großer Piratenkreuzer (beide nach rechts gezeichnet)
+  const pirateShip = (ctx, x, y, r, right, big, clock) => {
+    ctx.save(); ctx.translate(x, y + Math.sin(clock * 3 + x / 40) * 1.5); if (!right) ctx.scale(-1, 1);
+    const L = big ? r * 1.5 : r * 1.15, hy = r * 0.15, hh = big ? r * 0.62 : r * 0.5;
+    // Rumpf
+    ctx.fillStyle = big ? '#1b0d0a' : '#6b3f1f'; ctx.strokeStyle = '#120806'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-L, hy); ctx.lineTo(L * 1.08, hy - (big ? 4 : 2)); ctx.lineTo(L * 0.82, hy + hh); ctx.lineTo(-L * 0.86, hy + hh); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (big) {
+      ctx.fillStyle = '#c8102e'; ctx.fillRect(-L * 0.92, hy + hh * 0.22, L * 1.9, hh * 0.16);
+      ctx.fillStyle = '#ffd36b';
+      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(-L * 0.62 + i * L * 0.32, hy + hh * 0.62, r * 0.07, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = '#6b3f1f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L * 1.05, hy - 3); ctx.lineTo(L * 1.45, hy - r * 0.35); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#c9a16a'; ctx.fillRect(-L * 0.8, hy + hh * 0.3, L * 1.6, 2);
+    }
+    // Masten und Segel
+    const masts = big ? [-L * 0.45, L * 0.35] : [0];
+    masts.forEach((mx, k) => {
+      const mh = big ? r * (k ? 1.45 : 1.75) : r * 1.45;
+      ctx.strokeStyle = '#3a2412'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(mx, hy); ctx.lineTo(mx, hy - mh); ctx.stroke();
+      const sw = big ? r * 0.62 : r * 0.7, sh = mh * 0.62, sy = hy - mh * 0.92;
+      ctx.fillStyle = big ? '#5c0a18' : '#141414';
+      ctx.beginPath(); ctx.moveTo(mx - sw, sy); ctx.quadraticCurveTo(mx, sy + 4, mx + sw, sy); ctx.lineTo(mx + sw * 0.9, sy + sh); ctx.quadraticCurveTo(mx, sy + sh + 6, mx - sw * 0.9, sy + sh); ctx.closePath(); ctx.fill();
+      if (!big || k === 0) {
+        ctx.fillStyle = '#f2e8d8'; ctx.font = Math.round(sh * 0.55) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('☠', mx, sy + sh * 0.52);
+      }
+      // Flagge
+      if (k === 0) {
+        const wave = Math.sin(clock * 8 + x) * 2;
+        ctx.fillStyle = big ? '#111' : '#c8102e';
+        ctx.beginPath(); ctx.moveTo(mx, hy - mh); ctx.lineTo(mx - r * 0.5, hy - mh + 3 + wave); ctx.lineTo(mx, hy - mh + 8); ctx.closePath(); ctx.fill();
+      }
+    });
+    ctx.restore();
+  };
+  const KANONE_LV = [
+    { speed: 1, size: [18, 8] },
+    { speed: 1.35, size: [20, 7] },
+    { speed: 1.75, size: [24, 6] }
+  ];
+  const gameKanone = (stage, hud, done, lv = 0) => {
     const { c, ctx, pos } = makeCanvas(stage);
+    const L = KANONE_LV[lv] || KANONE_LV[0];
     let ships = [], fx = [], t = 30, score = 0, spawn = 0, run = false, clock = 0;
     const tap = e => {
       if (!run) return;
       const p = pos(e);
       let hit = null;
-      for (const s of ships) if (!s.dead && Math.hypot(s.x - p.x, s.y - p.y) < s.r + 10) { hit = s; break; }
-      if (hit) { hit.dead = true; score++; fx.push({ x: hit.x, y: hit.y, t: 0.5, ch: '💥' }); }
+      for (const s of ships) if (!s.dead && Math.hypot(s.x - p.x, s.y - (lv ? s.r * 0.45 : 0) - p.y) < s.r * (lv ? 1.4 : 1) + 10) { hit = s; break; }
+      if (hit) { hit.dead = true; score++; fx.push({ x: hit.x, y: hit.y - (lv ? hit.r * 0.45 : 0), t: 0.5, ch: '💥' }); }
       else fx.push({ x: p.x, y: p.y, t: 0.35, ring: true });
     };
     c.addEventListener('pointerdown', tap);
     const draw = () => {
       sea(ctx, clock);
-      for (const s of ships) if (!s.dead) emoji(ctx, '⛵', s.x, s.y, s.r * 2, s.v > 0);
+      for (const s of ships) if (!s.dead) { if (lv === 0) emoji(ctx, '⛵', s.x, s.y, s.r * 2, s.v > 0); else pirateShip(ctx, s.x, s.y, s.r, s.v > 0, lv === 2, clock); }
       for (const f of fx) {
         if (f.ring) { ctx.strokeStyle = 'rgba(255,255,255,' + f.t * 2 + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, f.y, 26 - f.t * 40, 0, Math.PI * 2); ctx.stroke(); }
         else emoji(ctx, f.ch, f.x, f.y, 40 + (0.5 - f.t) * 40);
@@ -2675,8 +2781,8 @@ footer{padding:22px 0 8px;text-align:center}
       stop = loop(dt => {
         clock += dt; t -= dt; spawn -= dt;
         if (spawn <= 0) {
-          const lvl = (30 - t) / 30, dir = Math.random() < 0.5 ? 1 : -1, r = 18 + Math.random() * 8;
-          ships.push({ x: dir > 0 ? -30 : W + 30, y: 170 + Math.random() * 270, r, v: dir * (70 + lvl * 120 + Math.random() * 60) });
+          const lvl = (30 - t) / 30, dir = Math.random() < 0.5 ? 1 : -1, r = L.size[0] + Math.random() * L.size[1];
+          ships.push({ x: dir > 0 ? -30 : W + 30, y: 170 + Math.random() * 270, r, v: dir * (70 + lvl * 120 + Math.random() * 60) * L.speed });
           spawn = 0.75 - lvl * 0.35 + Math.random() * 0.3;
         }
         ships.forEach(s => { s.x += s.v * dt; });
@@ -2747,7 +2853,9 @@ footer{padding:22px 0 8px;text-align:center}
   };
 
   // ---------- Spiel 3: Dublonen-Regen ----------
-  const gameRegen = (stage, hud, done) => {
+  const REGEN_LV = [{ speed: 1, bomb: 0 }, { speed: 1.3, bomb: 0.06 }, { speed: 1.6, bomb: 0.12 }];
+  const gameRegen = (stage, hud, done, lv = 0) => {
+    const L = REGEN_LV[lv] || REGEN_LV[0];
     const { c, ctx, pos } = makeCanvas(stage);
     let bx = W / 2, tx = W / 2, items = [], fx = [], t = 45, score = 0, lives = 3, spawn = 0, run = false, clock = 0, keys = {};
     const move = e => { if (run) tx = Math.max(36, Math.min(W - 36, pos(e).x)); };
@@ -2779,8 +2887,8 @@ footer{padding:22px 0 8px;text-align:center}
         const lvl = (45 - t) / 45;
         if (spawn <= 0) {
           const r = Math.random();
-          items.push({ k: r < 0.18 + lvl * 0.12 ? 'bomb' : r < 0.28 + lvl * 0.12 ? 'gem' : 'coin', x: 20 + Math.random() * (W - 40), y: -20, v: 130 + lvl * 160 + Math.random() * 60 });
-          spawn = 0.55 - lvl * 0.25;
+          items.push({ k: r < 0.18 + L.bomb + lvl * 0.12 ? 'bomb' : r < 0.28 + L.bomb + lvl * 0.12 ? 'gem' : 'coin', x: 20 + Math.random() * (W - 40), y: -20, v: (130 + lvl * 160 + Math.random() * 60) * L.speed });
+          spawn = (0.55 - lvl * 0.25) / (1 + lv * 0.12);
         }
         items.forEach(i => { i.y += i.v * dt; });
         items = items.filter(i => {
@@ -2901,12 +3009,18 @@ footer{padding:22px 0 8px;text-align:center}
   };
 
   const GAMES = [
-    { id: 'kanone', name: 'Kanonen-Salve', icon: '💣', desc: 'Versenke in 30 Sekunden so viele feindliche Schiffe wie möglich.', board: true, unit: 'Treffer', max: 'bis zu 35', run: gameKanone },
+    { id: 'kanone', name: 'Kanonen-Salve', icon: '💣', desc: 'Versenke in 30 Sekunden so viele feindliche Schiffe wie möglich. Je schwerer, desto schneller und gefährlicher die Schiffe.', board: true, unit: 'Treffer', max: 'bis zu 35', levels: ['bis zu 35', 'bis zu 40', 'bis zu 45'], run: gameKanone },
     { id: 'rennen', name: 'Galopp-Sprint', icon: '🐎', desc: 'Spring über Fässer und Zäune. Je weiter du kommst, desto mehr Dublonen.', board: true, unit: 'm', max: 'bis zu 40', run: gameRennen },
-    { id: 'regen', name: 'Dublonen-Regen', icon: '💰', desc: 'Fang Dublonen und Edelsteine mit der Schatztruhe, aber keine Bomben!', board: true, unit: 'Punkte', max: 'bis zu 40', run: gameRegen },
+    { id: 'regen', name: 'Dublonen-Regen', icon: '💰', desc: 'Fang Dublonen und Edelsteine mit der Schatztruhe, aber keine Bomben! Je schwerer, desto schneller fällt alles und desto mehr Bomben.', board: true, unit: 'Punkte', max: 'bis zu 40', levels: ['bis zu 40', 'bis zu 45', 'bis zu 50'], run: gameRegen },
     { id: 'schatz', name: 'Schatzkarten-Memory', icon: '🗺️', desc: 'Finde alle 8 Paare. Je weniger Züge, desto größer die Beute.', board: false, unit: 'Züge', max: 'bis zu 34', run: gameSchatz },
     { id: 'quiz', name: 'Jorvik-Quiz', icon: '❓', desc: '8 Fragen zu Pferden, Orten und unserem Club. 3 Dublonen pro richtiger Antwort.', board: false, unit: 'richtig', max: 'bis zu 24', run: gameQuiz }
   ];
+
+  const LEVELS = [{ s: '', n: 'Einfach', i: '🟢' }, { s: '-m', n: 'Mittel', i: '🟡' }, { s: '-s', n: 'Schwer', i: '🔴' }];
+  const lvMem = {};
+  const gameLv = g => { if (g.id in lvMem) return lvMem[g.id]; try { const v = +localStorage.getItem('dp-lv-' + g.id); return v >= 0 && v <= 2 ? v : 0; } catch (e) { return 0; } };
+  const setLv = (g, v) => { lvMem[g.id] = v; try { localStorage.setItem('dp-lv-' + g.id, String(v)); } catch (e) {} };
+  const variant = (g, lv) => !g.levels ? g : { ...g, id: g.id + LEVELS[lv].s, base: g.id, lv, name: g.name + ' · ' + LEVELS[lv].n, max: g.levels[lv], run: (s, h, d) => g.run(s, h, d, lv) };
 
   // ---------- Spiel-Fenster ----------
   let curGame = null, gameStop = null;
@@ -2928,7 +3042,7 @@ footer{padding:22px 0 8px;text-align:center}
     if (res.error) { $('ge-reward').textContent = 'Konnte nicht gespeichert werden'; $('ge-note').textContent = errText(res.error); return; }
     const r = res.data || {};
     coins = r.coins; showCoins();
-    todayGame[g.id] = r.today;
+    todayGame[g.base || g.id] = r.today;
     $('ge-reward').textContent = '+' + r.reward + ' ' + COIN + ' Dublonen';
     $('ge-note').textContent = r.today >= r.cap
       ? 'Für heute hast du in diesem Spiel alle ' + r.cap + ' Dublonen geholt. Morgen gibt es neue! Spielen und Rekorde gehen trotzdem.'
@@ -2953,6 +3067,12 @@ footer{padding:22px 0 8px;text-align:center}
     const box = $('game-board');
     box.hidden = false;
     box.replaceChildren(el('h4', '', '🏆 Rangliste · ' + g.name), el('p', 'note', 'Lädt …'));
+    if (g.base && !inline) {
+      const base = GAMES.find(x => x.id === g.base);
+      const sw = el('div', 'glv'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Schwierigkeit');
+      LEVELS.forEach((L, i) => { const b = el('button', 'sm' + (i === g.lv ? ' on' : ''), L.i + ' ' + L.n); b.type = 'button'; b.setAttribute('aria-pressed', String(i === g.lv)); b.addEventListener('click', () => { curGame = variant(base, i); $('game-title').textContent = '🏆 ' + curGame.name; renderGameBoard(curGame, false); }); sw.append(b); });
+      box.firstChild.after(sw);
+    }
     const { data, error } = await sb.rpc('game_board', { g: g.id });
     if (curGame !== g) return;
     if (error) { box.lastChild.textContent = errText(error); return; }
@@ -2997,14 +3117,21 @@ footer{padding:22px 0 8px;text-align:center}
       const card = el('div', 'gcard');
       const head = el('div', 'gh');
       head.append(el('span', 'gi', g.icon), el('b', '', g.name));
+      const lv = gameLv(g), v = variant(g, lv);
       const today = todayGame[g.id] || 0;
       const bar = el('div', 'gbar'); const fill = el('span'); fill.style.width = Math.min(100, today / DAY_CAP * 100) + '%'; bar.append(fill);
       const btns = el('div', 'gbtns');
       const play = el('button', 'go sm', '▶ Spielen'); play.type = 'button';
-      play.addEventListener('click', () => playGame(g));
+      play.addEventListener('click', () => playGame(variant(g, gameLv(g))));
       btns.append(play);
-      if (g.board) { const b = el('button', 'sm', '🏆 Rangliste'); b.type = 'button'; b.addEventListener('click', () => openGameBoard(g)); btns.append(b); }
-      card.append(head, el('p', '', g.desc), el('div', 'gm', COIN + ' ' + g.max + ' pro Runde · heute ' + today + '/' + DAY_CAP), bar, btns);
+      if (g.board) { const b = el('button', 'sm', '🏆 Rangliste'); b.type = 'button'; b.addEventListener('click', () => openGameBoard(variant(g, gameLv(g)))); btns.append(b); }
+      card.append(head, el('p', '', g.desc));
+      if (g.levels) {
+        const sw = el('div', 'glv'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Schwierigkeit für ' + g.name);
+        LEVELS.forEach((L, i) => { const b = el('button', 'sm' + (i === lv ? ' on' : ''), L.i + ' ' + L.n); b.type = 'button'; b.setAttribute('aria-pressed', String(i === lv)); b.addEventListener('click', () => { setLv(g, i); renderGames(); }); sw.append(b); });
+        card.append(sw);
+      }
+      card.append(el('div', 'gm', COIN + ' ' + v.max + ' pro Runde · heute ' + today + '/' + DAY_CAP), bar, btns);
       return card;
     }));
   };
