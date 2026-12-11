@@ -836,13 +836,15 @@ footer{padding:22px 0 8px;text-align:center}
 /* Spiel-Fenster */
 #game-dlg{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:10px;background:rgba(5,2,3,.88);backdrop-filter:blur(4px)}
 #game-dlg[hidden],#game-dlg [hidden]{display:none !important}
-#game-dlg .gbox{width:min(440px,100%);max-height:96vh;overflow:auto;padding:12px;border-radius:16px;background:#120709;border:1px solid rgba(200,16,46,.55);box-shadow:0 24px 70px rgba(0,0,0,.7)}
+#game-dlg .gbox{width:min(760px,100%,calc((96vh - 104px) * .75 + 24px));min-width:min(440px,100%);max-height:96vh;overflow:auto;padding:12px;border-radius:16px;background:#120709;border:1px solid rgba(200,16,46,.55);box-shadow:0 24px 70px rgba(0,0,0,.7)}
 #game-dlg .gtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 #game-dlg h3{margin:0;font:400 24px/1.1 "Pirata One",serif}
 #game-dlg .ghud{display:flex;justify-content:space-between;gap:8px;min-height:22px;margin-bottom:6px;font:700 14px Manrope,sans-serif;color:#ffd36b}
 #game-stage{position:relative;border-radius:12px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #game-stage.dim{filter:brightness(.45)}
 .gcv{display:block;width:100%;height:auto;aspect-ratio:3/4;background:#0c0507}
+@media (max-width:520px){#game-dlg{padding:4px}#game-dlg .gbox{padding:8px;max-height:99vh}}
+@media (min-width:600px){.quiz{padding:24px}.quiz .qq{font-size:22px}.quiz .qb{min-height:56px;font-size:18px}#game-dlg .ghud{font-size:16px}}
 .gstart{position:absolute;inset:0;display:grid;place-content:center;gap:8px;padding:24px;border:0;background:rgba(8,3,5,.72);color:var(--ink);text-align:center;cursor:pointer;font:500 15px/1.45 Manrope,sans-serif}
 .gstart b{font:400 34px/1 "Pirata One",serif;color:#ffd36b}
 #game-end{margin-top:10px;padding:14px;border-radius:12px;text-align:center;background:rgba(255,211,107,.07);border:1px solid rgba(255,211,107,.35)}
@@ -870,8 +872,9 @@ footer{padding:22px 0 8px;text-align:center}
 .mcb{background:repeating-linear-gradient(45deg,#5a1020 0 8px,#3e0b16 8px 16px);border:2px solid #c9a16a;color:#ffd36b}
 .mcf{transform:rotateY(180deg);background:#f3e3c0;border:2px solid #c9a16a}
 .mc.ok .mcf{background:#d8f3d0;border-color:#4caf7a}
-.mem .mcb,.mem .mcf{font-size:clamp(20px,5.5vw,32px)}
-@media (max-width:520px){.mem{grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}}
+.mem{container-type:inline-size}
+.mem .mcb,.mem .mcf{font-size:clamp(20px,8.5cqw,60px)}
+@media (max-width:520px){.mem{grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}.mem .mcb,.mem .mcf{font-size:clamp(20px,12cqw,52px)}}
 .quiz{padding:16px;min-height:300px;background:radial-gradient(circle at 50% 0,#3a0d16,#120709)}
 .quiz .qq{margin:0 0 14px;font:700 18px/1.4 Manrope,sans-serif}
 .quiz .qo{display:grid;gap:8px}
@@ -2928,8 +2931,9 @@ footer{padding:22px 0 8px;text-align:center}
   const W = 360, H = 480;
   const makeCanvas = stage => {
     const c = el('canvas', 'gcv');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    c.width = W * dpr; c.height = H * dpr;
+    // Schärfe passend zur angezeigten Größe (größeres Fenster = mehr Pixel)
+    const dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, (stage.clientWidth || W) / W));
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
     const ctx = c.getContext('2d');
     ctx.scale(dpr, dpr);
     stage.append(c);
