@@ -141,8 +141,13 @@ h3{margin:22px 0 10px;font:700 15px Manrope,sans-serif;color:var(--mute)}
 .soon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .soon div{padding:12px;border-radius:10px;border:1px dashed var(--line);font-size:14px;color:var(--mute);text-align:center}
 .foot{display:flex;justify-content:flex-end;margin-top:20px}
-footer{padding-top:12px;text-align:center;font-size:13px;color:var(--mute)}
-footer b{color:var(--ink)}
+footer{padding:22px 0 8px;text-align:center}
+.made{display:inline-flex;align-items:center;gap:12px;padding:8px 22px;border:1px solid rgba(255,211,107,.45);border-radius:999px;background:linear-gradient(180deg,rgba(40,10,14,.85),rgba(15,6,8,.85));box-shadow:0 0 0 1px rgba(200,16,46,.35) inset,0 8px 26px rgba(0,0,0,.55),0 0 22px rgba(200,16,46,.25)}
+.made .mk{font-size:20px;filter:drop-shadow(0 0 6px rgba(255,211,107,.5))}
+.made .mt{font:400 26px/1.1 "Pirata One",serif;letter-spacing:1px;background:linear-gradient(90deg,#ff6b80 0%,#ffd36b 35%,#fff3c4 50%,#ffd36b 65%,#ff6b80 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:madeShine 5s linear infinite}
+@keyframes madeShine{from{background-position:100% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.made .mt{animation:none}}
+@media (max-width:600px){.made .mt{font-size:22px}.made{padding:7px 18px}}
 .play #welcome{animation:hello 1.8s ease-out .3s forwards}
 .play .panel{animation:hello 1s ease-out 1.9s forwards}
 .show #welcome,.show .panel{opacity:1}
@@ -772,7 +777,7 @@ footer b{color:var(--ink)}
     </section>
   </div>
 
-  <footer>Erstellt von <b>Zukuri</b></footer>
+  <footer><span class="made"><span class="mk" aria-hidden="true">⚔️</span><span class="mt">Made by Zukuri</span><span class="mk" aria-hidden="true">⚓</span></span></footer>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
