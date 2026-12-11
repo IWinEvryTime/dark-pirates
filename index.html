@@ -558,7 +558,19 @@ footer{padding:22px 0 8px;text-align:center}
 #ideas-list .ib{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #ideas-list .tagn{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:#ff3b5c;color:#fff;font-size:11px;font-weight:800}
 #ideas-list .empty{text-align:center;color:var(--mute);border-left:0}
-</style>
+/* ---------- Rückmeldung-Pop-up ---------- */
+#notice-dlg{position:fixed;inset:0;z-index:24;display:grid;place-items:center;padding:16px;background:rgba(5,2,3,.82);backdrop-filter:blur(4px)}
+#notice-dlg[hidden]{display:none}
+#notice-dlg .ncard{width:min(440px,100%);padding:22px 20px 18px;border-radius:18px;text-align:center;background:linear-gradient(170deg,#1d0c10,#120709);border:1px solid rgba(255,211,107,.5);box-shadow:0 24px 70px rgba(0,0,0,.7);animation:noticeIn .5s cubic-bezier(.22,1,.36,1) both}
+#notice-dlg.no .ncard{border-color:rgba(200,16,46,.6)}
+#notice-dlg .nico{font-size:44px;line-height:1;margin-bottom:6px}
+#notice-dlg h3{margin:0 0 8px;font:400 28px/1.1 "Pirata One",serif;color:#ffd36b}
+#notice-dlg.no h3{color:#ff6b80}
+#notice-dlg p{margin:0 0 12px;line-height:1.5}
+#notice-dlg blockquote{margin:0 0 16px;padding:8px 12px;border-left:3px solid var(--line);border-radius:6px;background:rgba(255,255,255,.05);color:var(--mute);font-size:14px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+#notice-dlg .nmore{font-size:12px;color:var(--mute);margin:10px 0 0}
+@keyframes noticeIn{from{opacity:0;transform:translate3d(0,24px,0) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#notice-dlg .ncard{animation:none}}</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -901,7 +913,7 @@ footer{padding:22px 0 8px;text-align:center}
     <form id="idea-form">
       <label for="idea-text">Was wünschst du dir in der App?</label>
       <textarea id="idea-text" maxlength="1000" rows="5" placeholder="z. B. Ein Kalender für unsere Clubtreffen …" required></textarea>
-      <div class="irow"><span class="note" id="idea-cnt">0 / 1000</span><button id="idea-send" type="submit">Abschicken</button></div>
+      <div class="irow"><span class="note" id="idea-cnt">0 / 1000</span><button class="go" id="idea-send" type="submit">Abschicken</button></div>
       <p class="msg" id="idea-msg" role="alert"></p>
     </form>
     <div id="idea-done" hidden>
@@ -922,7 +934,16 @@ footer{padding:22px 0 8px;text-align:center}
     <p class="msg" id="ideas-msg" role="alert"></p>
   </div>
 </div>
-<div id="map-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="map-title">
+<div id="notice-dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="notice-title" aria-describedby="notice-text">
+  <div class="ncard">
+    <div class="nico" id="notice-ico" aria-hidden="true">🎉</div>
+    <h3 id="notice-title">Deine Idee ist umgesetzt!</h3>
+    <p id="notice-text"></p>
+    <blockquote id="notice-idea"></blockquote>
+    <button class="go" id="notice-ok" type="button">Verstanden</button>
+    <p class="nmore" id="notice-more" hidden></p>
+  </div>
+</div><div id="map-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="map-title">
   <div class="mbox">
     <div class="mtop"><h3 id="map-title">Karte</h3><button class="sm" id="map-x" type="button">Schließen</button></div>
     <div class="map-wrap"><img src="karte.webp" alt="Karte von Jorvik" width="707" height="771"><div id="map-pins"></div></div>
@@ -2348,9 +2369,9 @@ footer{padding:22px 0 8px;text-align:center}
       const b = el('div', 'ib');
       const bd = el('button', 'sm', i.status === 'umgesetzt' ? 'Wieder offen' : '✅ Umgesetzt'); bd.type = 'button';
       bd.addEventListener('click', () => setIdea(i, i.status === 'umgesetzt' ? 'gelesen' : 'umgesetzt'));
-      const bx = el('button', 'sm', 'Löschen'); bx.type = 'button';
+      const bx = el('button', 'sm', '✖ Ablehnen & löschen'); bx.type = 'button';
       bx.addEventListener('click', async () => {
-        if (!bx.classList.contains('sure')) { bx.classList.add('sure'); bx.textContent = 'Wirklich löschen?'; return; }
+        if (!bx.classList.contains('sure')) { bx.classList.add('sure'); bx.textContent = 'Wirklich? Die Person bekommt eine Absage'; return; }
         bx.disabled = true;
         const { error } = await sb.from('ideas').delete().eq('id', i.id);
         if (error) { bx.disabled = false; return msg('ideas-msg', errText(error)); }
@@ -2386,6 +2407,50 @@ footer{padding:22px 0 8px;text-align:center}
     if (!$('idea-dlg').hidden) closeIdea();
     if (!$('ideas-dlg').hidden) closeIdeas();
   });
+  // ===================== Rückmeldung zu Ideen =====================
+  let notices = [], noticeCh = null;
+  const NOTICE = {
+    umgesetzt: { ico: '🎉', title: 'Deine Idee ist umgesetzt!', text: 'Der Developer hat deine Idee umgesetzt. Wir danken dir für deinen Vorschlag! Zögere nicht, uns weitere Ideen zu schicken.' },
+    abgelehnt: { ico: '⚓', title: 'Danke für deine Idee', text: 'Leider passt deine Idee nicht zu unseren Vorstellungen für die App oder kann nicht umgesetzt werden. Danke trotzdem, dass du mitdenkst, schick uns gern weitere Ideen!' }
+  };
+  const showNotice = () => {
+    const n = notices[0];
+    if (!n) { $('notice-dlg').hidden = true; return; }
+    const t = NOTICE[n.kind] || NOTICE.umgesetzt;
+    $('notice-dlg').classList.toggle('no', n.kind === 'abgelehnt');
+    $('notice-ico').textContent = t.ico;
+    $('notice-title').textContent = t.title;
+    $('notice-text').textContent = t.text;
+    $('notice-idea').textContent = '„' + (n.idea_body.length > 220 ? n.idea_body.slice(0, 220) + ' …' : n.idea_body) + '“';
+    $('notice-more').hidden = notices.length < 2;
+    $('notice-more').textContent = 'Noch ' + (notices.length - 1) + ' weitere Nachricht' + (notices.length > 2 ? 'en' : '');
+    const card = $('notice-dlg').querySelector('.ncard');
+    card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+    $('notice-dlg').hidden = false;
+    $('notice-ok').focus();
+  };
+  const loadNotices = async () => {
+    if (!me) return;
+    const { data, error } = await sb.from('idea_notices').select('*').eq('owner', me.id).order('created_at');
+    if (error) return;
+    const open = $('notice-dlg').hidden ? null : notices[0];
+    notices = data || [];
+    if (open && notices[0] && notices[0].id === open.id) { $('notice-more').hidden = notices.length < 2; $('notice-more').textContent = 'Noch ' + (notices.length - 1) + ' weitere Nachricht' + (notices.length > 2 ? 'en' : ''); return; }
+    showNotice();
+  };
+  $('notice-ok').addEventListener('click', async () => {
+    const n = notices.shift();
+    showNotice();
+    if (n) await sb.from('idea_notices').delete().eq('id', n.id);
+  });
+  const startNotices = async () => {
+    await loadNotices();
+    if (!noticeCh) noticeCh = sb.channel('ideen-antwort').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'idea_notices', filter: 'owner=eq.' + me.id }, () => loadNotices()).subscribe();
+  };
+  const stopNotices = () => {
+    if (noticeCh) { sb.removeChannel(noticeCh); noticeCh = null; }
+    notices = []; $('notice-dlg').hidden = true;
+  };
   const startIdeas = async () => {
     $('ideas-open').hidden = !isDev();
     if (!isDev()) return;
@@ -2462,7 +2527,7 @@ footer{padding:22px 0 8px;text-align:center}
     loadHorses();
     await loadCrew();
     startAnns();
-    startFeedback(); startIdeas();
+    startFeedback(); startIdeas(); startNotices();
     if (canLead()) startLead(); else stopLead();
     if (isLead()) {
       const { data: code } = await sb.rpc('get_club_code');
@@ -2481,7 +2546,7 @@ footer{padding:22px 0 8px;text-align:center}
   $('logout').addEventListener('click', async () => {
     await stopLead();
     stopAnns();
-    stopFeedback(); stopIdeas();
+    stopFeedback(); stopIdeas(); stopNotices();
     closeProfile();
     await sb.auth.signOut();
     me = null; crew = []; horses = [];
