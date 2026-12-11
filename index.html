@@ -352,6 +352,74 @@ footer b{color:var(--ink)}
 .adv-flake{position:absolute;z-index:3;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.9);pointer-events:none}
 @media(max-width:560px){.adv-box{padding:12px}.doors{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}.adv-cover{aspect-ratio:3/4;background-position:58% center}#adv-note{width:86%;padding:22px 18px 16px}}
 @media(prefers-reduced-motion:reduce){.door .leaf{transition:none}.door.today .front,#adv-btn.new::after{animation:none}}
+/* ---------- Pinnwand ---------- */
+.cork{background-color:#c4925a;background-image:radial-gradient(rgba(92,52,18,.38) 1px,transparent 1.5px),radial-gradient(rgba(255,232,190,.28) 1px,transparent 1.5px),radial-gradient(ellipse at 30% 20%,rgba(255,220,160,.25),transparent 60%);background-size:7px 7px,11px 11px,100% 100%;background-position:0 0,3px 5px,0 0;border:9px solid #6a3f1f;border-image:linear-gradient(135deg,#8a5a30,#5a3418 45%,#7a4a26) 1;box-shadow:inset 0 0 18px rgba(60,30,8,.55),0 14px 30px rgba(0,0,0,.6)}
+#board{position:fixed;top:2px;left:16px;z-index:6;width:236px;transform-origin:50% 8px;animation:bsway 3.4s ease-in-out infinite;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#board:focus-visible{outline:none}
+#board:focus-visible .b-cork{box-shadow:0 0 0 3px #ffd36b,inset 0 0 18px rgba(60,30,8,.55)}
+@keyframes bsway{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}
+#board .b-str{display:block;width:100%;height:40px}
+#board .b-nail{position:absolute;top:2px;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#b8b8b8 40%,#4a4a4a);box-shadow:0 2px 3px rgba(0,0,0,.6)}
+#board .b-cork{margin-top:-2px;padding:9px 10px 8px}
+#board .b-title{display:flex;align-items:center;justify-content:center;gap:6px;margin:-2px 0 8px;padding:3px 8px;background:#2a1408;color:#ffd9a0;font:400 19px/1.1 "Pirata One",serif;letter-spacing:.5px;border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+#board .b-badge{min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font:700 12px/20px Manrope,sans-serif;text-align:center}
+#board .b-notes{display:grid;gap:9px;max-height:300px;overflow:hidden}
+#board .b-more{margin-top:7px;text-align:center;font:700 12px Manrope,sans-serif;color:#3a1d08}
+.bn{position:relative;padding:12px 11px 9px;background:#fffbea;color:#2a1a10;font:14px/1.4 Manrope,sans-serif;box-shadow:0 3px 6px rgba(0,0,0,.35);transform:rotate(-1.2deg)}
+.bn:nth-child(2n){transform:rotate(1.4deg);background:#f4fbff}
+.bn.code{background:#fff3b0}
+.bn::before{content:"";position:absolute;top:-5px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a9a,#c8102e 55%,#6e0718);box-shadow:0 2px 2px rgba(0,0,0,.45)}
+.bn-h{font:800 12px Manrope,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#a00d25;margin-bottom:3px}
+.bn-t{white-space:pre-wrap;overflow-wrap:anywhere}
+.bn-t.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.bn-code{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 3px}
+.bn-code code{padding:2px 7px;border:1.5px dashed #a00d25;border-radius:5px;background:#fff;font:800 16px/1.3 ui-monospace,Consolas,monospace;letter-spacing:1px;color:#2a1a10;user-select:all}
+.bn-copy{min-height:28px;padding:0 9px;border:0;border-radius:6px;background:#a00d25;color:#fff;font:700 12px Manrope,sans-serif;cursor:pointer}
+.bn-m{margin-top:5px;font-size:12px;color:#6b5040}
+#board-dlg{position:fixed;inset:0;z-index:21;display:grid;place-items:center;padding:16px;background:rgba(5,2,3,.78);backdrop-filter:blur(4px)}
+#board-dlg[hidden]{display:none}
+#board-dlg .bd-cork{width:min(520px,100%);max-height:84vh;overflow:auto;padding:16px 16px 20px;animation:bdIn .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes bdIn{from{opacity:0;transform:translateY(-30px) rotate(-3deg)}}
+#board-dlg .bd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+#board-dlg h3{margin:0;padding:4px 12px;background:#2a1408;color:#ffd9a0;font:400 26px/1.1 "Pirata One",serif;border-radius:5px}
+#board-dlg .sm{background:#2a1408;color:#ffd9a0;border-color:#2a1408}
+#board-dlg .bd-notes{display:grid;gap:16px;padding:4px}
+#board-dlg .bn{font-size:15px;padding:16px 14px 12px}
+@media (max-width:1319px){
+  #board{position:absolute;width:128px;left:8px}
+  #board .b-str{height:30px}
+  #board .b-title{font-size:16px;margin-bottom:4px}
+  #board .b-notes{display:none}
+  #board .b-more{margin-top:2px}
+}
+@media (max-width:600px){
+  #board{width:112px;top:0;left:6px}
+  #board .b-str{height:14px}
+  #board .b-nail{top:0;width:10px;height:10px;margin-left:-5px}
+  #board .b-cork{padding:5px 6px;border-width:6px}
+  #board .b-title{margin:0;font-size:15px}
+  #board .b-more{display:none}
+}
+@media (prefers-reduced-motion:reduce){#board{animation-duration:6s}}
+/* ---------- Ankündigungen im Leitungs-Tab ---------- */
+#ann-form{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04)}
+#ann-form h3{margin:0 0 8px}
+#ann-text{width:100%;min-height:96px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.06);color:var(--ink);font:16px/1.4 Manrope,sans-serif;resize:vertical}
+#ann-text:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.3)}
+.ann-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin-bottom:10px}
+.ann-row label{display:grid;gap:4px}
+.ann-row label[hidden]{display:none}
+.ann-row select{width:100%;height:46px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#1a0f11;color:var(--ink);font:15px Manrope,sans-serif}
+.ann-cnt{float:right;font-size:12px;color:var(--mute)}
+#ann-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+#ann-list li{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);border-left:3px solid #ffd36b}
+#ann-list li.old{opacity:.55;border-left-color:var(--line)}
+#ann-list .at{white-space:pre-wrap;overflow-wrap:anywhere}
+#ann-list .am{margin-top:4px;font-size:13px;color:var(--mute)}
+#ann-list .ed{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+#ann-list .empty{border:0;background:none;color:var(--mute);padding:4px 0}
+#lead-ann h3.sub{margin:18px 0 0}
+@media (max-width:520px){.ann-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -369,6 +437,21 @@ footer b{color:var(--ink)}
 <canvas id="fx" aria-hidden="true"></canvas>
 <button id="fx-btn" type="button" aria-pressed="true"></button>
 <button id="adv-btn" type="button" hidden aria-label="Adventskalender öffnen" title="Adventskalender">🎁</button>
+<div id="board" hidden role="button" tabindex="0" aria-label="Pinnwand öffnen">
+  <svg class="b-str" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M50 8 L9 40 M50 8 L91 40" stroke="#e2cfa8" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke"/></svg>
+  <span class="b-nail" aria-hidden="true"></span>
+  <div class="b-cork cork">
+    <div class="b-title">Pinnwand <span class="b-badge" id="board-count"></span></div>
+    <div class="b-notes" id="board-notes"></div>
+    <div class="b-more" id="board-more"></div>
+  </div>
+</div>
+<div id="board-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="board-h">
+  <div class="bd-cork cork">
+    <div class="bd-head"><h3 id="board-h">📌 Pinnwand</h3><button class="sm" id="board-x" type="button">Schließen</button></div>
+    <div class="bd-notes" id="board-all"></div>
+  </div>
+</div>
 <div id="adv" role="dialog" aria-modal="true" aria-labelledby="adv-title" hidden>
   <div class="adv-box">
     <div class="adv-head">
@@ -530,6 +613,7 @@ footer b{color:var(--ink)}
         <div class="subtabs">
           <button class="sm on" id="lt-chat" type="button">💬 Chat</button>
           <button class="sm" id="lt-sheets" type="button">📋 Tabellen</button>
+          <button class="sm" id="lt-ann" type="button">📢 Ankündigung</button>
         </div>
 
         <div id="lead-chat">
@@ -540,6 +624,35 @@ footer b{color:var(--ink)}
           </form>
           <p class="msg" id="chat-msg" role="alert"></p>
           <p class="note">Nur Leitung, Besitzerin und Developer sehen diesen Chat. Enter sendet, Umschalt + Enter macht eine neue Zeile.</p>
+        </div>
+
+        <div id="lead-ann" hidden>
+          <form id="ann-form" novalidate>
+            <h3 id="ann-title">Neue Ankündigung</h3>
+            <label for="ann-text">Text <span class="ann-cnt" id="ann-cnt">0 / 500</span></label>
+            <textarea id="ann-text" maxlength="500" placeholder="Was soll auf die Pinnwand? z. B. Clubtreffen am Samstag um 18 Uhr in Fort Pinta!"></textarea>
+            <div class="ann-row">
+              <label>Automatisch löschen
+                <select id="ann-exp">
+                  <option value="">Nie, nur von Hand</option>
+                  <option value="6">nach 6 Stunden</option>
+                  <option value="24">nach 1 Tag</option>
+                  <option value="72" selected>nach 3 Tagen</option>
+                  <option value="168">nach 1 Woche</option>
+                  <option value="custom">zu einem bestimmten Zeitpunkt …</option>
+                </select>
+              </label>
+              <label id="ann-at-l" hidden>Löschen am<input id="ann-at" type="datetime-local"></label>
+            </div>
+            <p class="msg" id="ann-msg" role="alert"></p>
+            <div class="hact">
+              <button class="sm" id="ann-cancel" type="button" hidden>Abbrechen</button>
+              <button class="go" id="ann-send" type="submit">📌 Anpinnen</button>
+            </div>
+          </form>
+          <h3 class="sub">Auf der Pinnwand</h3>
+          <ul id="ann-list"></ul>
+          <p class="note">Ankündigungen sieht jedes Crew-Mitglied oben links auf der Pinnwand. Abgelaufene sind nur hier für die Leitung noch sichtbar.</p>
         </div>
 
         <div id="lead-sheets" hidden>
@@ -1100,12 +1213,16 @@ footer b{color:var(--ink)}
     leadView = v;
     $('lead-chat').hidden = v !== 'chat';
     $('lead-sheets').hidden = v !== 'sheets';
+    $('lead-ann').hidden = v !== 'ann';
+    $('lt-ann').classList.toggle('on', v === 'ann');
+    if (v === 'ann') renderAnnList();
     $('lt-chat').classList.toggle('on', v === 'chat');
     $('lt-sheets').classList.toggle('on', v === 'sheets');
     if (v === 'chat') { $('nav-lead-dot').hidden = true; scrollChat(); }
   };
   $('lt-chat').addEventListener('click', () => showLead('chat'));
   $('lt-sheets').addEventListener('click', () => showLead('sheets'));
+  $('lt-ann').addEventListener('click', () => showLead('ann'));
 
   // ----- Chat -----
   const scrollChat = () => { const l = $('chat-list'); l.scrollTop = l.scrollHeight; };
@@ -1394,6 +1511,181 @@ footer b{color:var(--ink)}
     $('sheet-state').textContent = 'Aktualisiert von ' + nameOf(row.updated_by);
   };
 
+  // ===================== Pinnwand: Ankündigungen und SSO-Codes =====================
+  let anns = [], codes = [], annCh = null, annEdit = null, annTick = 0;
+  const now = () => Date.now();
+  const codeEnd = c => (c.expires ? new Date(c.expires).getTime() : new Date(c.added).getTime() + 3 * 864e5);
+  const activeAnn = a => !a.expires_at || new Date(a.expires_at).getTime() > now();
+  const whenTxt = t => new Date(t).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  const boardItems = () => [
+    ...codes.filter(c => c && c.code && codeEnd(c) > now()).map(c => ({ kind: 'code', c })),
+    ...anns.filter(activeAnn).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).map(a => ({ kind: 'ann', a }))
+  ];
+  const noteEl = (it, full) => {
+    const n = el('div', 'bn' + (it.kind === 'code' ? ' code' : ''));
+    if (it.kind === 'code') {
+      n.append(el('div', 'bn-h', '🎁 Neuer Code!'));
+      const row = el('div', 'bn-code');
+      row.append(el('code', '', it.c.code));
+      const cp = el('button', 'bn-copy', 'Kopieren'); cp.type = 'button';
+      cp.addEventListener('click', async e => {
+        e.stopPropagation();
+        try { await navigator.clipboard.writeText(it.c.code); cp.textContent = 'Kopiert ✓'; }
+        catch { cp.textContent = 'Bitte markieren'; }
+        setTimeout(() => { cp.textContent = 'Kopieren'; }, 2000);
+      });
+      row.append(cp);
+      n.append(row);
+      if (it.c.reward) n.append(el('div', 'bn-t', it.c.reward));
+      if (full) n.append(el('div', 'bn-m', 'Gültig bis ungefähr ' + whenTxt(codeEnd(it.c)) + '. Einlösen in Star Stable unter „Code einlösen“.'));
+    } else {
+      n.append(el('div', 'bn-h', '📢 Ankündigung'));
+      n.append(el('div', 'bn-t' + (full ? '' : ' clamp'), it.a.body));
+      if (full) n.append(el('div', 'bn-m', 'von ' + nameOf(it.a.author) + (it.a.expires_at ? ' · hängt bis ' + whenTxt(it.a.expires_at) : '')));
+    }
+    return n;
+  };
+  const renderBoard = () => {
+    const items = boardItems();
+    $('board').hidden = !items.length;
+    $('board-count').textContent = items.length;
+    $('board-notes').replaceChildren(...items.slice(0, 2).map(it => noteEl(it, false)));
+    $('board-more').textContent = items.length > 2 ? '+ ' + (items.length - 2) + ' weitere · antippen' : 'Antippen zum Lesen';
+    if (!$('board-dlg').hidden) {
+      if (items.length) $('board-all').replaceChildren(...items.map(it => noteEl(it, true)));
+      else closeBoard();
+    }
+  };
+  const openBoard = () => {
+    $('board-all').replaceChildren(...boardItems().map(it => noteEl(it, true)));
+    $('board-dlg').hidden = false;
+    $('board-x').focus();
+  };
+  const closeBoard = () => { $('board-dlg').hidden = true; };
+  $('board').addEventListener('click', openBoard);
+  $('board').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBoard(); } });
+  $('board-x').addEventListener('click', () => { closeBoard(); $('board').focus(); });
+  $('board-dlg').addEventListener('click', e => { if (e.target === $('board-dlg')) closeBoard(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('board-dlg').hidden) closeBoard(); });
+
+  // SSO-Codes kommen aus codes.json im Repository (ohne Anmeldung sichtbar)
+  const loadCodes = async () => {
+    try {
+      const r = await fetch('codes.json?t=' + Math.floor(now() / 60000), { cache: 'no-store' });
+      if (r.ok) { const j = await r.json(); codes = Array.isArray(j.codes) ? j.codes : []; }
+    } catch { /* offline: Codes bleiben wie sie sind */ }
+    renderBoard();
+  };
+  loadCodes();
+  setInterval(loadCodes, 15 * 60000);
+  setInterval(() => { renderBoard(); if (canLead() && leadView === 'ann') renderAnnList(); }, 30000);
+
+  // ----- Ankündigungen (Supabase) -----
+  const setAnns = list => { anns = list; renderBoard(); if (canLead()) renderAnnList(); };
+  const loadAnns = async () => {
+    const { data, error } = await sb.from('announcements').select('id, body, author, created_at, updated_at, expires_at').order('created_at', { ascending: false });
+    if (!error) setAnns(data || []);
+  };
+  const startAnns = async () => {
+    await loadAnns();
+    if (!annCh) {
+      annCh = sb.channel('pinnwand')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'announcements' }, () => loadAnns())
+        .subscribe();
+    }
+    clearInterval(annTick);
+    annTick = setInterval(loadAnns, 60000);
+  };
+  const stopAnns = () => {
+    clearInterval(annTick);
+    if (annCh) { sb.removeChannel(annCh); annCh = null; }
+    anns = []; closeBoard(); renderBoard();
+  };
+
+  const localInput = t => { const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+  const annExpUI = () => {
+    const custom = $('ann-exp').value === 'custom';
+    $('ann-at-l').hidden = !custom;
+    if (custom && !$('ann-at').value) $('ann-at').value = localInput(now() + 3 * 864e5);
+  };
+  $('ann-exp').addEventListener('change', annExpUI);
+  $('ann-text').addEventListener('input', () => { $('ann-cnt').textContent = $('ann-text').value.length + ' / 500'; });
+  const resetAnnForm = () => {
+    annEdit = null;
+    $('ann-title').textContent = 'Neue Ankündigung';
+    $('ann-send').textContent = '📌 Anpinnen';
+    $('ann-cancel').hidden = true;
+    $('ann-text').value = ''; $('ann-cnt').textContent = '0 / 500';
+    $('ann-exp').value = '72'; $('ann-at').value = '';
+    annExpUI();
+  };
+  $('ann-cancel').addEventListener('click', () => { resetAnnForm(); msg('ann-msg', ''); });
+  const editAnn = a => {
+    annEdit = a.id;
+    $('ann-title').textContent = 'Ankündigung bearbeiten';
+    $('ann-send').textContent = 'Speichern';
+    $('ann-cancel').hidden = false;
+    $('ann-text').value = a.body; $('ann-cnt').textContent = a.body.length + ' / 500';
+    if (a.expires_at) { $('ann-exp').value = 'custom'; $('ann-at').value = localInput(a.expires_at); }
+    else { $('ann-exp').value = ''; $('ann-at').value = ''; }
+    annExpUI();
+    msg('ann-msg', '');
+    $('ann-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('ann-text').focus({ preventScroll: true });
+  };
+  $('ann-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = $('ann-text').value.trim();
+    if (!body) return msg('ann-msg', 'Bitte einen Text schreiben.');
+    const v = $('ann-exp').value;
+    let expires_at = null;
+    if (v === 'custom') {
+      if (!$('ann-at').value) return msg('ann-msg', 'Bitte Datum und Uhrzeit wählen.');
+      const t = new Date($('ann-at').value).getTime();
+      if (!(t > now())) return msg('ann-msg', 'Der Zeitpunkt muss in der Zukunft liegen.');
+      expires_at = new Date(t).toISOString();
+    } else if (v) expires_at = new Date(now() + Number(v) * 3600000).toISOString();
+    const f = e.currentTarget;
+    busy(f, true); msg('ann-msg', 'Speichere …', true);
+    const { error } = annEdit
+      ? await sb.from('announcements').update({ body, expires_at, updated_at: new Date().toISOString() }).eq('id', annEdit)
+      : await sb.from('announcements').insert({ body, expires_at });
+    busy(f, false);
+    if (error) return msg('ann-msg', errText(error));
+    msg('ann-msg', annEdit ? 'Gespeichert.' : 'Hängt jetzt an der Pinnwand! 📌', true);
+    resetAnnForm();
+    await loadAnns();
+  });
+  const renderAnnList = () => {
+    const ul = $('ann-list');
+    if (!anns.length) { ul.replaceChildren(el('li', 'empty', 'Gerade hängt nichts an der Pinnwand.')); return; }
+    ul.replaceChildren(...anns.map(a => {
+      const on = activeAnn(a);
+      const li = el('li', on ? '' : 'old');
+      li.append(el('div', 'at', a.body));
+      li.append(el('div', 'am', 'von ' + nameOf(a.author) + ' · ' + (on ? (a.expires_at ? 'wird gelöscht ' + whenTxt(a.expires_at) : 'bleibt, bis jemand sie löscht') : 'abgelaufen ' + whenTxt(a.expires_at))));
+      const ed = el('div', 'ed');
+      const b1 = el('button', 'sm', 'Bearbeiten'); b1.type = 'button';
+      const b2 = el('button', 'sm', 'Löschen'); b2.type = 'button';
+      b1.addEventListener('click', () => editAnn(a));
+      b2.addEventListener('click', async () => {
+        if (!b2.classList.contains('sure')) {
+          b2.classList.add('sure'); b2.textContent = 'Wirklich löschen?';
+          setTimeout(() => { b2.classList.remove('sure'); b2.textContent = 'Löschen'; }, 3000);
+          return;
+        }
+        b2.disabled = true;
+        const { error } = await sb.from('announcements').delete().eq('id', a.id);
+        if (error) { b2.disabled = false; return msg('ann-msg', errText(error)); }
+        if (annEdit === a.id) resetAnnForm();
+        await loadAnns();
+      });
+      ed.append(b1, b2);
+      li.append(ed);
+      return li;
+    }));
+  };
+
   const startLead = async () => {
     $('nav-lead').hidden = false;
     msg('chat-msg', ''); msg('sheet-msg', '');
@@ -1432,6 +1724,7 @@ footer b{color:var(--ink)}
     showView('horses');
     loadHorses();
     await loadCrew();
+    startAnns();
     if (canLead()) startLead(); else stopLead();
     if (isLead()) {
       const { data: code } = await sb.rpc('get_club_code');
@@ -1449,6 +1742,7 @@ footer b{color:var(--ink)}
 
   $('logout').addEventListener('click', async () => {
     await stopLead();
+    stopAnns();
     closeProfile();
     await sb.auth.signOut();
     me = null; crew = []; horses = [];
