@@ -719,6 +719,27 @@ footer{padding:22px 0 8px;text-align:center}
 .ti-spezial.tid-t-phoenix{background-image:linear-gradient(90deg,#ff4e00,#ffd36b,#ff2a6d,#ff4e00)}
 .ti-spezial.tid-t-lebend{background-image:linear-gradient(90deg,#ffd36b,#ffffff,#ff4ecd,#6fe3ff,#ffd36b);filter:drop-shadow(0 0 4px rgba(255,211,107,.6))}
 @media (prefers-reduced-motion:reduce){.fr-r-lava,.fr-r-blitz,.fr-r-krone{animation:none !important}}
+/* ---------- Mehr Event-Rahmen ---------- */
+.fr-r-schnee{--ring:repeating-conic-gradient(#ffffff 0 10deg,#bfe6ff 10deg 20deg,#ffffff 20deg 30deg)}
+.fr.fr-r-hexe::before,.fr.fr-r-sonne::before{inset:-40%;border-radius:0;animation:frSpin 3s linear infinite}
+.fr-r-hexe{--ring:conic-gradient(#7dff4a,#5b1a8a,#1a1a1a,#7dff4a,#5b1a8a,#7dff4a);box-shadow:0 0 12px rgba(125,255,74,.55)}
+.fr-r-eierschale{--ring:radial-gradient(circle at 30% 30%,#c8a27a 1.5px,transparent 2.5px) 0 0/7px 7px,linear-gradient(135deg,#fff8ec,#f1dcc0)}
+.fr-r-rosenranke{--ring:repeating-conic-gradient(#d4102e 0 18deg,#2f7a4a 18deg 30deg)}
+.fr-r-sonne{--ring:conic-gradient(#fff3a8,#ffb300,#ff7a00,#ffe600,#fff3a8,#ff7a00,#fff3a8);box-shadow:0 0 14px rgba(255,179,0,.7)}
+.fr.fr-r-sonne::before{animation-duration:6s}
+/* ---------- Mehr Event-Banner ---------- */
+:is(#crew,.fakecrew) li.brd-b-schnee{border:2px solid #bfe6ff;background:radial-gradient(circle,#fff 1.5px,transparent 2.5px) 0 0/22px 18px,radial-gradient(circle,rgba(255,255,255,.7) 1px,transparent 2px) 9px 6px/28px 22px,linear-gradient(180deg,rgba(47,127,214,.18),rgba(255,255,255,.06));animation:bnSnow 4s linear infinite}
+:is(#crew,.fakecrew) li.brd-b-schnee::after{content:"⛄"}
+:is(#crew,.fakecrew) li.brd-b-kuerbis{border:2px solid #ff7a00;background:repeating-linear-gradient(135deg,rgba(255,122,0,.14) 0 12px,rgba(0,0,0,.25) 12px 24px)}
+:is(#crew,.fakecrew) li.brd-b-kuerbis::after{content:"🎃"}
+:is(#crew,.fakecrew) li.brd-b-kueken{border:2px solid #ffe066;background:linear-gradient(180deg,rgba(255,224,102,.14),rgba(184,233,134,.12))}
+:is(#crew,.fakecrew) li.brd-b-kueken::after{content:"🐣"}
+:is(#crew,.fakecrew) li.brd-b-herzen{border:2px solid #ff4f8b;background:radial-gradient(circle,rgba(255,79,139,.55) 2.5px,transparent 3.5px) 0 0/26px 30px,radial-gradient(circle,rgba(255,179,200,.45) 2px,transparent 3px) 13px 12px/34px 26px,rgba(255,79,139,.08);animation:bnBubbles 3.5s linear infinite,bnLove 1.4s ease-in-out infinite}
+:is(#crew,.fakecrew) li.brd-b-herzen::after{content:"💕"}
+:is(#crew,.fakecrew) li.brd-b-palmen{border:2px solid #e8c37a;background:linear-gradient(180deg,rgba(0,180,216,.14),rgba(232,195,122,.2))}
+:is(#crew,.fakecrew) li.brd-b-palmen::after{content:"🌴"}
+@keyframes bnSnow{to{background-position:0 18px,9px 28px,0 0}}
+@keyframes bnLove{0%,100%{box-shadow:0 0 6px rgba(255,79,139,.35)}50%{box-shadow:0 0 18px rgba(255,79,139,.75)}}
 @keyframes frSpin{to{transform:rotate(360deg)}}
 @keyframes frBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.08)}30%{transform:scale(1)}45%{transform:scale(1.06)}}
 
@@ -2615,7 +2636,7 @@ footer{padding:22px 0 8px;text-align:center}
     valentin: { name: 'Valentinstag', icon: '💘', when: '1. bis 15. Februar' },
     sommer: { name: 'Sommer', icon: '🌴', when: '21. Juni bis 31. August' }
   };
-  const TITLE_ICON = { 't-schrecken': '⚓', 't-geist': '💀', 't-legende': '👑', 't-weihnacht': '🎄', 't-halloween': '🎃', 't-ostern': '🐣', 't-valentin': '💘', 't-sommer': '🌴', 't-drache': '🐉', 't-sturm': '⚡', 't-seele': '🌙', 't-kraken': '🐙', 't-unbesiegbar': '🏆', 't-phoenix': '🔥', 't-lebend': '💫' };
+  const TITLE_ICON = { 't-schrecken': '⚓', 't-geist': '💀', 't-legende': '👑', 't-weihnacht': '🎄', 't-halloween': '🎃', 't-ostern': '🐣', 't-valentin': '💘', 't-sommer': '🌴', 't-drache': '🐉', 't-sturm': '⚡', 't-seele': '🌙', 't-kraken': '🐙', 't-unbesiegbar': '🏆', 't-phoenix': '🔥', 't-lebend': '💫', 't-rentier': '🦌', 't-geisterstunde': '👻', 't-osterhase': '🐰', 't-amor': '💕', 't-surf': '🏄' };
   const KIND_NAME = { titel: 'Titel', rahmen: 'Profilbild-Rahmen', banner: 'Banner-Rand' };
   let shopItems = [], owned = new Set(), equipMap = {}, coins = null, activeEvents = [], todayGame = {};
   let funTab = 'spiele', shopKind = 'titel';
