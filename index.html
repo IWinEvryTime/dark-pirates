@@ -719,6 +719,13 @@ footer{padding:22px 0 8px;text-align:center}
 .ti-spezial.tid-t-phoenix{background-image:linear-gradient(90deg,#ff4e00,#ffd36b,#ff2a6d,#ff4e00)}
 .ti-spezial.tid-t-lebend{background-image:linear-gradient(90deg,#ffd36b,#ffffff,#ff4ecd,#6fe3ff,#ffd36b);filter:drop-shadow(0 0 4px rgba(255,211,107,.6))}
 @media (prefers-reduced-motion:reduce){.fr-r-lava,.fr-r-blitz,.fr-r-krone{animation:none !important}}
+/* ---------- Nur für die Leitung: rot schimmernder Rahmen ---------- */
+.fr-r-leitung{padding:4px;--ring:conic-gradient(from 0deg,#5a0010,#c8102e 18%,#ff4d63 30%,#ffe3e8 36%,#ff4d63 42%,#c8102e 55%,#5a0010 70%,#a00c24 85%,#5a0010);animation:frBlood 2s ease-in-out infinite}
+.fr.fr-r-leitung::before{inset:-40%;border-radius:0;animation:frSpin 2.6s linear infinite}
+@keyframes frBlood{0%,100%{box-shadow:0 0 6px rgba(200,16,46,.55),0 0 0 1px rgba(255,77,99,.35)}50%{box-shadow:0 0 18px rgba(255,40,70,.95),0 0 32px rgba(200,16,46,.45),0 0 0 1px rgba(255,180,190,.6)}}
+.sitem.t-leitung{border-color:rgba(200,16,46,.75);background:linear-gradient(160deg,rgba(200,16,46,.16),rgba(255,255,255,.02))}
+.badge.ld{background:rgba(200,16,46,.3);color:#ff9aa8}
+@media (prefers-reduced-motion:reduce){.fr-r-leitung,.fr.fr-r-leitung::before{animation:none !important}}
 /* ---------- Mehr Event-Rahmen ---------- */
 .fr-r-schnee{--ring:repeating-conic-gradient(#ffffff 0 10deg,#bfe6ff 10deg 20deg,#ffffff 20deg 30deg)}
 .fr.fr-r-hexe::before,.fr.fr-r-sonne::before{inset:-40%;border-radius:0;animation:frSpin 3s linear infinite}
@@ -2671,6 +2678,7 @@ footer{padding:22px 0 8px;text-align:center}
     const t = el('span', 'ti ti-' + it.tier + ' tid-' + it.id + (it.event ? ' ti-' + it.event : ''), (TITLE_ICON[id] ? TITLE_ICON[id] + ' ' : '') + it.name);
     return t;
   };
+  const LEAD_ROLES = ['dev', 'kapitaen', 'offizier'];
   const framed = (av, id) => {
     if (!id) return av;
     const w = el('span', 'fr fr-' + id);
@@ -2682,7 +2690,9 @@ footer{padding:22px 0 8px;text-align:center}
     const bi = eq.banner && itemById(eq.banner);
     if (eq.banner && !(bi && bi.tier === 'dev' && m.role !== 'dev')) li.classList.add('brd', 'brd-' + eq.banner);
     const t = eq.titel && titleEl(eq.titel);
-    return { av: framed(av, eq.rahmen), title: t };
+    const ri = eq.rahmen && itemById(eq.rahmen);
+    const frOk = !(ri && ri.tier === 'leitung' && !LEAD_ROLES.includes(m.role));
+    return { av: frOk ? framed(av, eq.rahmen) : av, title: t };
   };
   const loadEquipped = async () => {
     const { data, error } = await sb.from('equipped').select('*');
@@ -3223,6 +3233,7 @@ footer{padding:22px 0 8px;text-align:center}
         const nm = el('div', 'sn'); nm.append(el('b', '', it.name));
         if (it.tier === 'spezial') nm.append(el('span', 'badge sp', '★ Spezial'));
         if (it.tier === 'dev') nm.append(el('span', 'badge dv', '👑 Nur Developer'));
+        if (it.tier === 'leitung') nm.append(el('span', 'badge ld', '⚔️ Nur Leitung'));
         if (it.event) nm.append(el('span', 'badge ev', EVENTS[it.event].icon + ' ' + EVENTS[it.event].name));
         card.append(nm);
         const b = el('button', 'sm'); b.type = 'button';
@@ -3241,6 +3252,7 @@ footer{padding:22px 0 8px;text-align:center}
     $('shop-list').replaceChildren(
       ...(shopFree() ? [el('p', 'note free', '🎁 Als ' + ROLES[me.role] + ' bekommst du alles im Shop kostenlos. Einfach anlegen!')] : []),
       ...(me.role === 'dev' ? sec('👑 Nur für Developer', 'Gehört dir automatisch, solange du Developer bist. Kann man nicht kaufen.', list.filter(i => i.tier === 'dev')) : []),
+      ...(shopFree() ? sec('⚔️ Nur für die Leitung', 'Nur für Leitung, Besitzerin und Developer. Kann man nicht kaufen.', list.filter(i => i.tier === 'leitung')) : []),
       ...sec('Gerade im Event', evNow.length ? 'Nur jetzt erhältlich. Was du kaufst, bleibt aber für immer deins.' : '', evNow),
       ...sec('Standard', 'Immer erhältlich.', list.filter(i => i.tier === 'standard')),
       ...sec('★ Spezial', 'Immer erhältlich, aber besonders edel und teurer.', list.filter(i => i.tier === 'spezial')),
