@@ -3611,6 +3611,53 @@ footer{padding:22px 0 8px;text-align:center}
     $('nav-lead').hidden = true; $('nav-lead-dot').hidden = true;
   };
 
+  // ---------- Live-Aktualisierung: neue Mitglieder, Pferde, Shop, Dublonen ohne Neuladen ----------
+  let liveCh = null, liveTimers = {}, lastSync = 0;
+  const later = (k, fn, ms = 500) => { clearTimeout(liveTimers[k]); liveTimers[k] = setTimeout(() => { if (me) fn(); }, ms); };
+  const syncCrew = async () => {
+    const role = me.role;
+    await loadCrew();
+    if (me.role !== role) {
+      if (canLead()) startLead(); else stopLead();
+      if (shopItems.length) renderFun();
+    }
+  };
+  const syncFun = async () => {
+    const [items, own] = await Promise.all([
+      sb.from('shop_items').select('*').order('sort'),
+      sb.from('owned_items').select('item_id').eq('user_id', me.id)
+    ]);
+    if (!me) return;
+    if (items.data) shopItems = items.data.slice().sort((a, b) => a.sort - b.sort);
+    if (own.data) owned = new Set(own.data.map(r => r.item_id));
+    await loadWallet();
+    if (!gameStop) renderFun();
+    renderCrew();
+  };
+  const syncAll = () => {
+    if (!me || Date.now() - lastSync < 5000) return;
+    lastSync = Date.now();
+    later('crew', syncCrew, 0); later('horses', loadHorses, 0); later('fun', syncFun, 0);
+  };
+  const startLive = () => {
+    if (liveCh) return;
+    liveCh = sb.channel('live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => later('crew', syncCrew))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'horses' }, () => later('horses', loadHorses))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'shop_items' }, () => later('fun', syncFun))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'owned_items', filter: 'user_id=eq.' + me.id }, () => later('fun', syncFun))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'wallets', filter: 'user_id=eq.' + me.id }, () => later('wallet', loadWallet))
+      .subscribe();
+  };
+  const stopLive = () => {
+    if (liveCh) { sb.removeChannel(liveCh); liveCh = null; }
+    Object.values(liveTimers).forEach(clearTimeout); liveTimers = {};
+  };
+  // Wenn man zur App zurückkommt (Handy entsperrt, Tab gewechselt), alles einmal frisch holen
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncAll(); });
+  addEventListener('online', syncAll);
+  setInterval(() => { if (document.visibilityState === 'visible') { lastSync = 0; syncAll(); } }, 120000);
+
   const enter = async userId => {
     const { data, error } = await sb.from('profiles').select('id, first, last, role, joined, avatar, shadow').eq('id', userId).single();
     if (error || !data) { await sb.auth.signOut(); throw new Error('Kein Profil'); }
@@ -3626,7 +3673,7 @@ footer{padding:22px 0 8px;text-align:center}
     loadHorses();
     await loadCrew();
     startAnns();
-    startFeedback(); startIdeas(); startNotices(); startFun();
+    startFeedback(); startIdeas(); startNotices(); startFun(); startLive();
     if (canLead()) startLead(); else stopLead();
     if (isLead()) {
       const { data: code } = await sb.rpc('get_club_code');
@@ -3645,7 +3692,7 @@ footer{padding:22px 0 8px;text-align:center}
   $('logout').addEventListener('click', async () => {
     await stopLead();
     stopAnns();
-    stopFeedback(); stopIdeas(); stopNotices(); stopFun();
+    stopFeedback(); stopIdeas(); stopNotices(); stopFun(); stopLive();
     closeProfile();
     await sb.auth.signOut();
     me = null; crew = []; horses = [];
