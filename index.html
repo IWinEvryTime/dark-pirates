@@ -421,6 +421,50 @@ footer b{color:var(--ink)}
 #ann-list .empty{border:0;background:none;color:var(--mute);padding:4px 0}
 #lead-ann h3.sub{margin:18px 0 0}
 @media (max-width:520px){.ann-row{grid-template-columns:1fr}}
+/* ---------- Feedback & Tickets ---------- */
+#fb-btn{position:fixed;right:14px;bottom:14px;z-index:5;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border:1px solid rgba(200,16,46,.55);border-radius:999px;background:rgba(10,6,7,.82);backdrop-filter:blur(6px);color:var(--ink);font:700 14px Manrope,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:.85;transition:opacity .2s,transform .2s}
+#fb-btn:hover,#fb-btn:focus-visible{opacity:1;transform:translateY(-2px)}
+#fb-btn .dot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 2px #0a0607}
+@media (max-width:600px){#fb-btn .fb-lbl{display:none}#fb-btn{width:44px;height:44px;padding:0;justify-content:center;font-size:19px}}
+#fb{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:12px;background:rgba(5,2,3,.78);backdrop-filter:blur(4px)}
+#fb[hidden],#fb-btn[hidden],#fb [hidden]{display:none !important}
+#fb .fb-card{width:min(560px,100%);max-height:92vh;display:flex;flex-direction:column;padding:16px;border:1px solid var(--line);border-radius:16px;background:#140b0d;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#fb .fb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#fb .fb-head h3{margin:0;font:400 26px/1.1 "Pirata One",serif;color:#ff6b80}
+#fb .subtabs{margin-bottom:10px}
+#fb .fb-kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+#fb .fb-kind{display:grid;gap:2px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:700 15px Manrope,sans-serif;text-align:left;cursor:pointer;position:relative}
+#fb .fb-kind small{font:500 12px Manrope,sans-serif;color:var(--mute)}
+#fb .fb-kind.on{border-color:var(--red);background:rgba(200,16,46,.18)}
+#fb .fb-kind .dot{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ff3b5c}
+#fb .fb-thead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#fb .fb-ttitle{font-weight:700;flex:1 1 auto}
+#fb .fb-st{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(255,178,62,.16);color:#ffcf85}
+#fb .fb-st.done{background:rgba(80,200,120,.16);color:#9be8b4}
+#fb-msgs{list-style:none;margin:0;padding:8px;flex:1 1 auto;min-height:180px;max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;border-radius:12px;background:rgba(0,0,0,.25)}
+#fb-msgs .fbm{max-width:86%;padding:8px 11px;border-radius:12px 12px 12px 4px;background:rgba(255,255,255,.07)}
+#fb-msgs .fbm.me{align-self:flex-end;border-radius:12px 12px 4px 12px;background:rgba(200,16,46,.28)}
+#fb-msgs .fbm.staff:not(.me){background:rgba(255,211,107,.12);border-left:3px solid #ffd36b}
+#fb-msgs .who{font-size:12px;color:var(--mute);margin-bottom:2px}
+#fb-msgs .who b{color:var(--ink)}
+#fb-msgs .tx{white-space:pre-wrap;overflow-wrap:anywhere}
+#fb-msgs .day{align-self:center;font-size:12px;color:var(--mute)}
+#fb-msgs .empty{margin:auto;max-width:360px;text-align:center;color:var(--mute);font-size:14px}
+#fb-form{display:flex;gap:8px;margin-top:8px;align-items:flex-end}
+#fb-text{flex:1;min-height:46px;max-height:140px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.06);color:var(--ink);font:16px/1.35 Manrope,sans-serif;resize:none}
+#fb-text:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.3)}
+#fb-form .go{margin-top:0;min-width:96px}
+#fb-filter{display:flex;gap:8px;margin-bottom:8px}
+#fb-filter select{flex:1;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:#1a0f11;color:var(--ink);font:14px Manrope,sans-serif}
+#fb-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:60vh;overflow:auto}
+#fb-list button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);color:var(--ink);font:14px Manrope,sans-serif;text-align:left;cursor:pointer}
+#fb-list button:hover{background:rgba(255,255,255,.08)}
+#fb-list .ic{font-size:20px;grid-row:span 2}
+#fb-list .nm{font-weight:700}
+#fb-list .sub{grid-column:2;font-size:12px;color:var(--mute)}
+#fb-list .rt{grid-row:span 2;display:grid;justify-items:end;gap:4px}
+#fb-list .new{width:10px;height:10px;border-radius:50%;background:#ff3b5c}
+#fb-list .empty{color:var(--mute);padding:8px 2px}
 </style>
 </head>
 <body>
@@ -451,6 +495,42 @@ footer b{color:var(--ink)}
   <div class="bd-cork cork">
     <div class="bd-head"><h3 id="board-h">📌 Pinnwand</h3><button class="sm" id="board-x" type="button">Schließen</button></div>
     <div class="bd-notes" id="board-all"></div>
+  </div>
+</div>
+<button id="fb-btn" type="button" hidden aria-label="Feedback und Fragen" title="Feedback und Fragen">💬<span class="fb-lbl">Feedback</span><span class="dot" id="fb-dot" hidden></span></button>
+<div id="fb" hidden role="dialog" aria-modal="true" aria-labelledby="fb-h">
+  <div class="fb-card">
+    <div class="fb-head"><h3 id="fb-h">Feedback &amp; Fragen</h3><button class="sm" id="fb-x" type="button">Schließen</button></div>
+    <div class="subtabs" id="fb-modes" hidden>
+      <button class="sm on" id="fb-m-mine" type="button">Meine Fragen</button>
+      <button class="sm" id="fb-m-inbox" type="button">📥 Tickets <span id="fb-inbox-n"></span></button>
+    </div>
+    <div class="fb-kinds" id="fb-kinds">
+      <button class="fb-kind on" type="button" data-kind="spiel">🐴 Spiel &amp; Club<small>Fragen zum Spiel oder an uns</small></button>
+      <button class="fb-kind" type="button" data-kind="technik">🔧 Technik<small>Probleme mit der App</small></button>
+    </div>
+    <div id="fb-inbox" hidden>
+      <div id="fb-filter">
+        <select id="fb-f-kind" aria-label="Bereich"><option value="">Alle Bereiche</option><option value="spiel">🐴 Spiel &amp; Club</option><option value="technik">🔧 Technik</option></select>
+        <select id="fb-f-st" aria-label="Status"><option value="offen">Nur offene</option><option value="">Alle</option><option value="erledigt">Nur erledigte</option></select>
+      </div>
+      <ul id="fb-list"></ul>
+    </div>
+    <div id="fb-thread">
+      <div class="fb-thead">
+        <button class="sm" id="fb-back" type="button" hidden>← Zurück</button>
+        <span class="fb-ttitle" id="fb-ttitle"></span>
+        <span class="fb-st" id="fb-st" hidden></span>
+        <button class="sm" id="fb-done" type="button" hidden>✓ Erledigt</button>
+      </div>
+      <ul id="fb-msgs" aria-live="polite"></ul>
+      <form id="fb-form" novalidate>
+        <textarea id="fb-text" rows="1" maxlength="2000" placeholder="Deine Nachricht …" aria-label="Nachricht"></textarea>
+        <button class="go" type="submit">Senden</button>
+      </form>
+      <p class="msg" id="fb-msg" role="alert"></p>
+      <p class="note" id="fb-note"></p>
+    </div>
   </div>
 </div>
 <div id="adv" role="dialog" aria-modal="true" aria-labelledby="adv-title" hidden>
@@ -1686,6 +1766,209 @@ footer b{color:var(--ink)}
     }));
   };
 
+  // ===================== Feedback & Tickets =====================
+  const FB_STAFF = { spiel: ['dev', 'kapitaen', 'offizier', 'reitlehrerin'], technik: ['dev'] };
+  const FB_KIND = { spiel: '🐴 Spiel & Club', technik: '🔧 Technik' };
+  let tickets = [], fbMsgs = [], fbMode = 'mine', fbKind = 'spiel', fbTicket = null, fbCh = null, fbPoll = 0, fbLoadingId = null;
+  const staffFor = k => !!me && FB_STAFF[k].includes(me.role);
+  const anyStaff = () => staffFor('spiel') || staffFor('technik');
+  const isStaffUser = (id, k) => FB_STAFF[k].includes(roleOf(id));
+  const ownUnread = t => t.owner === me.id && t.last_author && t.last_author !== me.id && new Date(t.updated_at) > new Date(t.owner_seen_at);
+  const staffUnread = t => t.owner !== me.id && staffFor(t.kind) && t.last_author === t.owner && new Date(t.updated_at) > new Date(t.staff_seen_at);
+  const myTicket = k => tickets.find(t => t.owner === me.id && t.kind === k) || null;
+  const inbox = () => tickets.filter(t => t.owner !== me.id && staffFor(t.kind));
+
+  const fbDots = () => {
+    const inb = inbox();
+    $('fb-dot').hidden = !tickets.some(t => ownUnread(t) || staffUnread(t));
+    document.querySelectorAll('#fb .fb-kind').forEach(b => {
+      const t = myTicket(b.dataset.kind);
+      let d = b.querySelector('.dot');
+      if (t && ownUnread(t)) { if (!d) b.append(el('span', 'dot')); } else if (d) d.remove();
+    });
+    const open = inb.filter(t => t.status === 'offen').length, neu = inb.filter(staffUnread).length;
+    $('fb-inbox-n').textContent = open ? '(' + open + (neu ? ', ' + neu + ' neu' : '') + ')' : '';
+  };
+
+  const loadTickets = async () => {
+    if (!me) return;
+    const { data, error } = await sb.from('tickets').select('id, owner, kind, status, created_at, updated_at, last_author, owner_seen_at, staff_seen_at').order('updated_at', { ascending: false });
+    if (error) return;
+    tickets = data || [];
+    if (fbTicket) fbTicket = tickets.find(t => t.id === fbTicket.id) || fbTicket;
+    fbDots();
+    if (!$('fb').hidden) renderFb(false);
+  };
+  const loadFbMsgs = async () => {
+    const t = curTicket();
+    if (!t) { fbMsgs = []; renderFbMsgs(); return; }
+    fbLoadingId = t.id;
+    const { data, error } = await sb.from('ticket_messages').select('id, ticket_id, author, body, created_at').eq('ticket_id', t.id).order('created_at', { ascending: true }).limit(500);
+    if (error || fbLoadingId !== t.id) return;
+    fbMsgs = data || [];
+    renderFbMsgs();
+    markSeen(t);
+  };
+  const markSeen = async t => {
+    if (!t || !(ownUnread(t) || staffUnread(t))) return;
+    const iso = new Date().toISOString();
+    if (t.owner === me.id) t.owner_seen_at = iso; else t.staff_seen_at = iso;
+    fbDots();
+    await sb.rpc('ticket_seen', { t: t.id });
+  };
+  const curTicket = () => (fbMode === 'mine' ? myTicket(fbKind) : fbTicket);
+
+  const renderFbMsgs = () => {
+    const ul = $('fb-msgs'), t = curTicket();
+    const atBottom = ul.scrollHeight - ul.scrollTop - ul.clientHeight < 80;
+    ul.replaceChildren();
+    if (!fbMsgs.length) {
+      ul.append(el('li', 'empty', fbMode === 'mine'
+        ? (fbKind === 'technik'
+          ? 'Klappt etwas in der App nicht? Beschreib kurz, was passiert ist. Nur du und die Developer sehen diesen Chat.'
+          : 'Hast du eine Frage zum Spiel oder an uns? Schreib sie hier rein. Nur du und Reitlehrerinnen, Leitung, Besitzerin und Developer sehen diesen Chat.')
+        : 'Noch keine Nachrichten.'));
+      return;
+    }
+    let last = '';
+    fbMsgs.forEach(m => {
+      const d = dayLabel(m.created_at);
+      if (d !== last) { ul.append(el('li', 'day', d)); last = d; }
+      const staff = t && m.author !== t.owner;
+      const li = el('li', 'fbm' + (m.author === me.id ? ' me' : '') + (staff ? ' staff' : ''));
+      const who = el('div', 'who');
+      who.append(el('b', '', m.author === me.id ? 'Du' : nameOf(m.author)));
+      const r = roleOf(m.author);
+      who.append(document.createTextNode((staff && r ? ' · ' + (ROLES[r] || r) : '') + ' · ' + hhmm(m.created_at)));
+      li.append(who, el('div', 'tx', m.body));
+      ul.append(li);
+    });
+    if (atBottom || ul.dataset.tid !== String(t && t.id)) ul.scrollTop = ul.scrollHeight;
+    ul.dataset.tid = String(t && t.id);
+  };
+
+  const renderFbList = () => {
+    const fk = $('fb-f-kind').value, fs = $('fb-f-st').value;
+    const list = inbox().filter(t => (!fk || t.kind === fk) && (!fs || t.status === fs));
+    const ul = $('fb-list');
+    if (!list.length) { ul.replaceChildren(el('li', 'empty', fs === 'offen' ? 'Keine offenen Tickets. 🎉' : 'Keine Tickets gefunden.')); return; }
+    ul.replaceChildren(...list.map(t => {
+      const li = el('li'), b = el('button'); b.type = 'button';
+      b.append(el('span', 'ic', t.kind === 'technik' ? '🔧' : '🐴'), el('span', 'nm', nameOf(t.owner)));
+      const rt = el('span', 'rt');
+      rt.append(el('span', 'fb-st' + (t.status === 'erledigt' ? ' done' : ''), t.status === 'erledigt' ? 'Erledigt' : 'Offen'));
+      if (staffUnread(t)) rt.append(el('span', 'new'));
+      b.append(rt, el('span', 'sub', FB_KIND[t.kind] + ' · zuletzt ' + dayLabel(t.updated_at) + ' ' + hhmm(t.updated_at)));
+      b.addEventListener('click', () => { fbTicket = t; fbMsgs = []; renderFb(true); });
+      li.append(b);
+      return li;
+    }));
+  };
+
+  const renderFb = reload => {
+    const staff = anyStaff();
+    $('fb-modes').hidden = !staff;
+    if (!staff) fbMode = 'mine';
+    $('fb-m-mine').classList.toggle('on', fbMode === 'mine');
+    $('fb-m-inbox').classList.toggle('on', fbMode === 'inbox');
+    $('fb-kinds').hidden = fbMode !== 'mine';
+    document.querySelectorAll('#fb .fb-kind').forEach(b => b.classList.toggle('on', b.dataset.kind === fbKind));
+    $('fb-f-kind').hidden = !(staffFor('spiel') && staffFor('technik'));
+    const inList = fbMode === 'inbox' && !fbTicket;
+    $('fb-inbox').hidden = !inList;
+    $('fb-thread').hidden = inList;
+    if (inList) { renderFbList(); fbDots(); return; }
+    const t = curTicket();
+    $('fb-back').hidden = fbMode !== 'inbox';
+    $('fb-ttitle').textContent = fbMode === 'inbox' ? nameOf(t.owner) + ' · ' + FB_KIND[t.kind] : (fbKind === 'technik' ? 'Technische Frage an die Developer' : 'Frage zum Spiel oder an uns');
+    $('fb-st').hidden = !t;
+    if (t) { $('fb-st').textContent = t.status === 'erledigt' ? 'Erledigt' : 'Offen'; $('fb-st').classList.toggle('done', t.status === 'erledigt'); }
+    $('fb-done').hidden = !(t && fbMode === 'inbox' && staffFor(t.kind));
+    if (t) $('fb-done').textContent = t.status === 'erledigt' ? '↺ Wieder öffnen' : '✓ Erledigt';
+    $('fb-text').placeholder = fbMode === 'inbox' ? 'Antwort an ' + nameOf(t.owner) + ' …' : 'Deine Nachricht …';
+    $('fb-note').textContent = fbMode === 'inbox'
+      ? (t.kind === 'technik' ? 'Nur Developer sehen dieses Ticket.' : 'Sichtbar für das Mitglied, Reitlehrerinnen, Leitung, Besitzerin und Developer.')
+      : 'Enter sendet, Umschalt + Enter macht eine neue Zeile.' + (t && t.status === 'erledigt' ? ' Wenn du wieder schreibst, wird deine Frage wieder geöffnet.' : '');
+    fbDots();
+    if (reload) loadFbMsgs(); else renderFbMsgs();
+  };
+
+  const openFb = () => {
+    $('fb').hidden = false;
+    msg('fb-msg', '');
+    if (fbMode === 'mine' && anyStaff() && inbox().some(staffUnread) && !myTicket(fbKind)) { fbMode = 'inbox'; fbTicket = null; }
+    renderFb(true);
+    if (!$('fb-thread').hidden) $('fb-text').focus({ preventScroll: true });
+  };
+  const closeFb = () => { $('fb').hidden = true; };
+  $('fb-btn').addEventListener('click', openFb);
+  $('fb-x').addEventListener('click', () => { closeFb(); $('fb-btn').focus(); });
+  $('fb').addEventListener('click', e => { if (e.target === $('fb')) closeFb(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('fb').hidden) closeFb(); });
+  $('fb-m-mine').addEventListener('click', () => { fbMode = 'mine'; fbMsgs = []; renderFb(true); });
+  $('fb-m-inbox').addEventListener('click', () => { fbMode = 'inbox'; fbTicket = null; renderFb(false); });
+  $('fb-back').addEventListener('click', () => { fbTicket = null; renderFb(false); loadTickets(); });
+  document.querySelectorAll('#fb .fb-kind').forEach(b => b.addEventListener('click', () => { fbKind = b.dataset.kind; fbMsgs = []; msg('fb-msg', ''); renderFb(true); }));
+  ['fb-f-kind', 'fb-f-st'].forEach(id => $(id).addEventListener('change', renderFbList));
+  $('fb-done').addEventListener('click', async () => {
+    const t = curTicket(); if (!t) return;
+    const s = t.status === 'erledigt' ? 'offen' : 'erledigt';
+    $('fb-done').disabled = true;
+    const { error } = await sb.rpc('ticket_set_status', { t: t.id, s });
+    $('fb-done').disabled = false;
+    if (error) return msg('fb-msg', errText(error));
+    t.status = s; renderFb(false); loadTickets();
+  });
+  $('fb-text').addEventListener('input', () => { const a = $('fb-text'); a.style.height = 'auto'; a.style.height = Math.min(a.scrollHeight, 140) + 'px'; });
+  $('fb-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('fb-form').requestSubmit(); } });
+  $('fb-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = $('fb-text').value.trim();
+    if (!body) return;
+    const f = e.currentTarget;
+    busy(f, true); msg('fb-msg', '');
+    try {
+      let t = curTicket();
+      if (!t && fbMode === 'mine') {
+        const { data, error } = await sb.from('tickets').insert({ kind: fbKind }).select('id, owner, kind, status, created_at, updated_at, last_author, owner_seen_at, staff_seen_at').single();
+        if (error) { await loadTickets(); t = myTicket(fbKind); if (!t) return msg('fb-msg', errText(error)); }
+        else { t = data; tickets = [data, ...tickets]; }
+      }
+      if (!t) return;
+      const { error } = await sb.from('ticket_messages').insert({ ticket_id: t.id, body });
+      if (error) return msg('fb-msg', errText(error));
+      $('fb-text').value = ''; $('fb-text').style.height = '';
+      await loadTickets();
+      await loadFbMsgs();
+      renderFb(false);
+    } finally { busy(f, false); $('fb-text').focus({ preventScroll: true }); }
+  });
+
+  const startFeedback = async () => {
+    $('fb-btn').hidden = false;
+    fbMode = 'mine'; fbKind = 'spiel'; fbTicket = null;
+    await loadTickets();
+    if (!fbCh) {
+      fbCh = sb.channel('feedback')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets' }, () => loadTickets())
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ticket_messages' }, p => {
+          const t = curTicket();
+          if (!$('fb').hidden && t && p.new.ticket_id === t.id && !fbMsgs.some(m => m.id === p.new.id)) { fbMsgs = [...fbMsgs, p.new]; renderFbMsgs(); markSeen(t); }
+          loadTickets();
+        })
+        .subscribe();
+    }
+    clearInterval(fbPoll);
+    fbPoll = setInterval(() => { loadTickets(); if (!$('fb').hidden && !$('fb-thread').hidden) loadFbMsgs(); }, 30000);
+  };
+  const stopFeedback = () => {
+    clearInterval(fbPoll);
+    if (fbCh) { sb.removeChannel(fbCh); fbCh = null; }
+    tickets = []; fbMsgs = []; fbTicket = null;
+    closeFb();
+    $('fb-btn').hidden = true; $('fb-dot').hidden = true;
+  };
+
   const startLead = async () => {
     $('nav-lead').hidden = false;
     msg('chat-msg', ''); msg('sheet-msg', '');
@@ -1725,6 +2008,7 @@ footer b{color:var(--ink)}
     loadHorses();
     await loadCrew();
     startAnns();
+    startFeedback();
     if (canLead()) startLead(); else stopLead();
     if (isLead()) {
       const { data: code } = await sb.rpc('get_club_code');
@@ -1743,6 +2027,7 @@ footer b{color:var(--ink)}
   $('logout').addEventListener('click', async () => {
     await stopLead();
     stopAnns();
+    stopFeedback();
     closeProfile();
     await sb.auth.signOut();
     me = null; crew = []; horses = [];
