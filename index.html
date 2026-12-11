@@ -726,6 +726,20 @@ footer{padding:22px 0 8px;text-align:center}
 .sitem.t-leitung{border-color:rgba(200,16,46,.75);background:linear-gradient(160deg,rgba(200,16,46,.16),rgba(255,255,255,.02))}
 .badge.ld{background:rgba(200,16,46,.3);color:#ff9aa8}
 @media (prefers-reduced-motion:reduce){.fr-r-leitung,.fr.fr-r-leitung::before{animation:none !important}}
+/* ---------- Adventskalender-Set „Weihnachtswunder“ (nur geschenkt) ---------- */
+.ti-advent{background:linear-gradient(90deg,#ff3b5c,#fff,#ffd36b,#3bd16f,#ff3b5c);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tiShine 3.2s linear infinite;filter:drop-shadow(0 0 4px rgba(255,211,107,.55))}
+.fr-r-wunder{padding:4px;--ring:conic-gradient(#c8102e,#fff 8%,#c8102e 16%,#ffd36b 30%,#1f8a45 45%,#fff 52%,#1f8a45 60%,#ffd36b 75%,#c8102e 90%,#fff 95%,#c8102e);animation:frWunder 2.4s ease-in-out infinite}
+.fr.fr-r-wunder::before{inset:-40%;border-radius:0;animation:frSpin 4s linear infinite}
+@keyframes frWunder{0%,100%{box-shadow:0 0 8px rgba(255,211,107,.55),0 0 0 1px rgba(255,255,255,.35)}50%{box-shadow:0 0 20px rgba(255,211,107,.95),0 0 30px rgba(200,16,46,.45),0 0 0 1px rgba(255,255,255,.7)}}
+:is(#crew,.fakecrew) li.brd-b-wunder{border:2px solid transparent;background:radial-gradient(circle at 23% 31%,#fff 1.5px,transparent 2.5px) 0 0/67px 44px,radial-gradient(circle at 71% 64%,rgba(255,255,255,.7) 1.1px,transparent 2.1px) 0 0/89px 52px,radial-gradient(circle at 47% 18%,rgba(255,211,107,.95) 1.3px,transparent 2.3px) 0 0/113px 66px,linear-gradient(135deg,#4a0612,#140608 55%,#0b2a16) padding-box,linear-gradient(90deg,#c8102e,#ffd36b,#fff,#1f8a45,#ffd36b,#c8102e) 0 0/300% 100% border-box;animation:bnWunder 5s linear infinite;box-shadow:0 0 14px rgba(255,211,107,.35)}
+:is(#crew,.fakecrew) li.brd-b-wunder::after{content:"🎄"}
+@keyframes bnWunder{to{background-position:-67px 88px,89px 104px,-113px 66px,0 0,300% 0}}
+.sitem.t-advent{border-color:rgba(255,211,107,.7);background:linear-gradient(160deg,rgba(200,16,46,.16),rgba(31,138,69,.1))}
+.badge.av{background:rgba(255,211,107,.22);color:#ffe7a8}
+@media (prefers-reduced-motion:reduce){.ti-advent,.fr-r-wunder,.fr.fr-r-wunder::before,:is(#crew,.fakecrew) li.brd-b-wunder{animation:none !important}}
+/* Fundstück unter dem Zettel im Adventskalender */
+#adv-note .gift-found{margin:-6px 0 16px;padding:10px 12px;border-radius:8px;border:1px dashed rgba(165,13,38,.45);background:rgba(255,211,107,.25);font:700 15px/1.45 Manrope,sans-serif;color:#7a0a1c}
+#adv-note .gift-found[hidden]{display:none}
 /* ---------- Mehr Event-Rahmen ---------- */
 .fr-r-schnee{--ring:repeating-conic-gradient(#ffffff 0 10deg,#bfe6ff 10deg 20deg,#ffffff 20deg 30deg)}
 .fr.fr-r-hexe::before,.fr.fr-r-sonne::before{inset:-40%;border-radius:0;animation:frSpin 3s linear infinite}
@@ -915,6 +929,7 @@ footer{padding:22px 0 8px;text-align:center}
     <div id="adv-note" role="dialog" aria-labelledby="adv-note-day" hidden>
       <span class="nd" id="adv-note-day"></span>
       <p id="adv-note-text"></p>
+      <p class="gift-found" id="adv-gift" aria-live="polite" hidden></p>
       <button id="adv-note-back" type="button">Zurück zum Kalender</button>
     </div>
   </div>
@@ -2665,7 +2680,7 @@ footer{padding:22px 0 8px;text-align:center}
     valentin: { name: 'Valentinstag', icon: '💘', when: '1. bis 15. Februar' },
     sommer: { name: 'Sommer', icon: '🌴', when: '21. Juni bis 31. August' }
   };
-  const TITLE_ICON = { 't-schrecken': '⚓', 't-geist': '💀', 't-legende': '👑', 't-weihnacht': '🎄', 't-halloween': '🎃', 't-ostern': '🐣', 't-valentin': '💘', 't-sommer': '🌴', 't-drache': '🐉', 't-sturm': '⚡', 't-seele': '🌙', 't-kraken': '🐙', 't-unbesiegbar': '🏆', 't-phoenix': '🔥', 't-lebend': '💫', 't-rentier': '🦌', 't-geisterstunde': '👻', 't-osterhase': '🐰', 't-amor': '💕', 't-surf': '🏄' };
+  const TITLE_ICON = { 't-schrecken': '⚓', 't-geist': '💀', 't-legende': '👑', 't-weihnacht': '🎄', 't-halloween': '🎃', 't-ostern': '🐣', 't-valentin': '💘', 't-sommer': '🌴', 't-drache': '🐉', 't-sturm': '⚡', 't-seele': '🌙', 't-kraken': '🐙', 't-unbesiegbar': '🏆', 't-phoenix': '🔥', 't-lebend': '💫', 't-wunder': '🎅', 't-rentier': '🦌', 't-geisterstunde': '👻', 't-osterhase': '🐰', 't-amor': '💕', 't-surf': '🏄' };
   const KIND_NAME = { titel: 'Titel', rahmen: 'Profilbild-Rahmen', banner: 'Banner-Rand' };
   let shopItems = [], owned = new Set(), equipMap = {}, coins = null, activeEvents = [], todayGame = {};
   let funTab = 'spiele', shopKind = 'titel';
@@ -3226,7 +3241,7 @@ footer{padding:22px 0 8px;text-align:center}
       if (note) s.append(el('p', 'note', note));
       const grid = el('div', 'sgrid');
       items.forEach(it => {
-        const has = owned.has(it.id) || (shopFree() && (it.tier !== 'dev' || me.role === 'dev')), on = mine[it.kind] === it.id;
+        const has = owned.has(it.id) || (shopFree() && it.tier !== 'advent' && (it.tier !== 'dev' || me.role === 'dev')), on = mine[it.kind] === it.id;
         const avail = !it.event || activeEvents.includes(it.event);
         const card = el('div', 'sitem t-' + it.tier + (on ? ' on' : '') + (!avail && !has ? ' locked' : ''));
         card.append(itemPreview(it));
@@ -3234,6 +3249,7 @@ footer{padding:22px 0 8px;text-align:center}
         if (it.tier === 'spezial') nm.append(el('span', 'badge sp', '★ Spezial'));
         if (it.tier === 'dev') nm.append(el('span', 'badge dv', '👑 Nur Developer'));
         if (it.tier === 'leitung') nm.append(el('span', 'badge ld', '⚔️ Nur Leitung'));
+        if (it.tier === 'advent') nm.append(el('span', 'badge av', '🎄 Adventsgeschenk'));
         if (it.event) nm.append(el('span', 'badge ev', EVENTS[it.event].icon + ' ' + EVENTS[it.event].name));
         card.append(nm);
         const b = el('button', 'sm'); b.type = 'button';
@@ -3252,6 +3268,7 @@ footer{padding:22px 0 8px;text-align:center}
     $('shop-list').replaceChildren(
       ...(shopFree() ? [el('p', 'note free', '🎁 Als ' + ROLES[me.role] + ' bekommst du alles im Shop kostenlos. Einfach anlegen!')] : []),
       ...(me.role === 'dev' ? sec('👑 Nur für Developer', 'Gehört dir automatisch, solange du Developer bist. Kann man nicht kaufen.', list.filter(i => i.tier === 'dev')) : []),
+      ...sec('🎄 Adventsgeschenke', 'Aus dem Adventskalender geschenkt. Kann man nicht kaufen.', list.filter(i => i.tier === 'advent' && owned.has(i.id))),
       ...(shopFree() ? sec('⚔️ Nur für die Leitung', 'Nur für Leitung, Besitzerin und Developer. Kann man nicht kaufen.', list.filter(i => i.tier === 'leitung')) : []),
       ...sec('Gerade im Event', evNow.length ? 'Nur jetzt erhältlich. Was du kaufst, bleibt aber für immer deins.' : '', evNow),
       ...sec('Standard', 'Immer erhältlich.', list.filter(i => i.tier === 'standard')),
@@ -3310,6 +3327,18 @@ footer{padding:22px 0 8px;text-align:center}
     await Promise.all([loadWallet(), loadToday()]);
     renderFun(); renderCrew();
     if (!funCh) funCh = sb.channel('ausstattung').on('postgres_changes', { event: '*', schema: 'public', table: 'equipped' }, async () => { await loadEquipped(); renderCrew(); }).subscribe();
+  };
+  // Adventskalender: Türchen beim Server einlösen (Dublonen-Fund, Geschenke)
+  window.dpAdvent = async day => {
+    if (!me) return null;
+    const { data, error } = await sb.rpc('advent_open', { d: day });
+    if (error || !data) return { error: true };
+    if (data.new) {
+      if (typeof data.balance === 'number') { coins = data.balance; showCoins(); }
+      (data.gifts || []).forEach(g => owned.add(g));
+      if ((data.gifts || []).length && shopItems.length) renderFun();
+    }
+    return data;
   };
   const stopFun = () => {
     if (funCh) { sb.removeChannel(funCh); funCh = null; }
@@ -4048,6 +4077,27 @@ footer{padding:22px 0 8px;text-align:center}
     }
   }
 
+  // Was hinter dem Türchen lag (Dublonen, Geschenke), kommt vom Server
+  const gift = document.getElementById('adv-gift');
+  const GIFT_TEXT = {
+    't-wunder': 'den exklusiven Titel „🎅 Weihnachtswunder“',
+    'r-wunder': 'den exklusiven Profilbild-Rahmen „Weihnachtswunder“',
+    'b-wunder': 'den exklusiven Banner „Weihnachtswunder“'
+  };
+  function showGift(res, day) {
+    const lines = [];
+    if (!res) {
+      lines.push('⚓ Melde dich in der App an, dann kannst du hinter den Türchen Dublonen' + (day === 6 || day === 24 ? ' und ein Geschenk' : '') + ' finden!');
+    } else if (res.new) {
+      if (res.coins > 0) lines.push('💰 Du hast ' + res.coins + ' Dublonen gefunden!');
+      const g = (res.gifts || []).map(id => GIFT_TEXT[id]).filter(Boolean);
+      if (g.length) lines.push('🎁 Geschenk für dich: ' + g.join(' und ') + '! Du kannst ' + (g.length > 1 ? 'sie' : 'ihn') + ' jetzt im Shop anlegen.');
+      if (!lines.length) lines.push('Diesmal waren keine Dublonen versteckt. Vielleicht beim nächsten Türchen! 🍀');
+    }
+    gift.textContent = lines.join(' ');
+    gift.hidden = !lines.length;
+  }
+
   // Zettel weht aus dem Türchen in den Vordergrund
   function showNote(door, day) {
     noteDay.textContent = day === 24 ? 'Heiligabend 🎄' : day + '. Dezember';
@@ -4088,6 +4138,7 @@ footer{padding:22px 0 8px;text-align:center}
       return say('Türchen ' + day, 'Noch ' + (n === 1 ? 'einen Tag' : n + ' Tage') + ' Geduld, Pirat! 🔒');
     }
     busy = true;
+    const claim = window.dpAdvent ? window.dpAdvent(day).catch(() => ({ error: true })) : Promise.resolve(null);
     if (b.classList.contains('ajar')) {
       b.classList.remove('ajar', 'peek');
       b.classList.add('open');
@@ -4105,6 +4156,7 @@ footer{padding:22px 0 8px;text-align:center}
       await wait(480);
       setTimeout(() => b.classList.remove('flash'), 900);
     }
+    showGift(await claim, day);
     showNote(b, day);
     await wait(900);
     busy = false;
