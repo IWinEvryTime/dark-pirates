@@ -135,6 +135,7 @@ h3{margin:22px 0 10px;font:700 15px Manrope,sans-serif;color:var(--mute)}
 .sm.sure{border-color:var(--red);color:#fff;background:var(--red2)}
 .pw-row{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .pw-row[hidden]{display:none}
+#v-lead #captain{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
 #codebox{margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #codebox input{flex:1 1 180px;height:44px}
 .soon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -544,8 +545,8 @@ footer b{color:var(--ink)}
       <p class="mine">Deine Rolle: <b id="me-role">Mitglied</b></p>
 
       <div class="tabs views">
-        <button class="tab on" id="nav-horses" type="button">Pferdeliste</button>
-        <button class="tab" id="nav-crew" type="button">Crew</button>
+        <button class="tab on" id="nav-crew" type="button">Crew</button>
+        <button class="tab" id="nav-horses" type="button">Pferdeliste</button>
         <button class="tab" id="nav-lead" type="button" hidden>Leitung<span class="dot" id="nav-lead-dot" hidden></span></button>
       </div>
 
@@ -594,15 +595,6 @@ footer b{color:var(--ink)}
       </div>
 
       <div id="v-crew" hidden>
-      <div id="captain" hidden>
-        <h3>Club-Code für neue Mitglieder</h3>
-        <div id="codebox">
-          <input id="code-in" autocomplete="off" maxlength="60" aria-label="Club-Code">
-          <button class="sm" id="code-save" type="button">Code ändern</button>
-        </div>
-        <p class="msg" id="code-msg" role="alert"></p>
-      </div>
-
       <h3 id="crew-h">Unsere Crew</h3>
       <p class="note" id="adm-note" hidden></p>
       <p class="msg" id="adm-msg" role="alert"></p>
@@ -684,10 +676,18 @@ footer b{color:var(--ink)}
           </div>
           <p class="msg" id="sheet-msg" role="alert"></p>
         </div>
+        <div id="captain" hidden>
+          <h3>Club-Code für neue Mitglieder</h3>
+          <div id="codebox">
+            <input id="code-in" autocomplete="off" maxlength="60" aria-label="Club-Code">
+            <button class="sm" id="code-save" type="button">Code ändern</button>
+          </div>
+          <p class="msg" id="code-msg" role="alert"></p>
+        </div>
       </div>
 
       <h3>Bald in der App</h3>
-      <div class="soon"><div>Termine</div><div>Rangliste</div><div>Karte</div></div>
+      <div class="soon"><div>Clubpferde &amp; Cluboutfit-Pinn</div><div>Feedback-Funktion</div><div>Karte</div></div>
       <div class="foot"><button class="ghost" id="logout" type="button">Abmelden</button></div>
     </section>
   </div>
@@ -1721,7 +1721,7 @@ footer b{color:var(--ink)}
     $('auth').hidden = true;
     $('home').hidden = false;
     msg('adm-msg', '');
-    showView('horses');
+    showView('crew');
     loadHorses();
     await loadCrew();
     startAnns();
