@@ -506,6 +506,30 @@ footer{padding:22px 0 8px;text-align:center}
 #club-zoom[hidden]{display:none}
 #club-zoom img{max-width:min(96vw,1000px);max-height:92vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
 @media (max-width:640px){.club-horses,.club-set{grid-template-columns:1fr}}
+/* ---------- Karte ---------- */
+.mapbtn{min-height:32px;padding:4px 10px;font-size:13px}
+#horses .where .mapbtn{margin-left:8px;vertical-align:middle}
+#horses .gmap{padding:0 14px 10px}
+#map-dlg{position:fixed;inset:0;z-index:23;display:grid;place-items:center;padding:12px;background:rgba(5,2,3,.85)}
+#map-dlg[hidden]{display:none}
+#map-dlg .mbox{width:min(760px,100%);max-height:96vh;overflow:auto;padding:14px;border-radius:16px;background:#160a0d;border:1px solid rgba(200,16,46,.5);box-shadow:0 24px 70px rgba(0,0,0,.7)}
+#map-dlg .mtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#map-dlg h3{margin:0;font:400 26px/1.1 "Pirata One",serif}
+.map-wrap{position:relative;aspect-ratio:692/675;overflow:hidden;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#cfe1ea}
+.map-wrap img{position:absolute;width:102.168%;left:-.7225%;top:-10.37%;height:auto;max-width:none;display:block}
+.pin{position:absolute;width:26px;height:26px;margin:-26px 0 0 -13px;display:grid;place-items:center;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#c8102e;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.6);color:#fff;font:800 12px Manrope,sans-serif;animation:pinDrop .45s cubic-bezier(.22,1,.36,1) both}
+.pin::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(200,16,46,.8);animation:pinPulse 1.8s ease-out infinite}
+.pin{line-height:1}
+.pin>i{transform:rotate(45deg);font-style:normal}
+@keyframes pinDrop{from{opacity:0;translate:0 -18px}to{opacity:1;translate:0 0}}
+@keyframes pinPulse{from{opacity:.9;scale:.6}to{opacity:0;scale:1.5}}
+#map-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+#map-list li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 8px;align-items:center;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.05)}
+#map-list li small{grid-column:2;color:var(--mute);font-size:13px}
+#map-list .pn{grid-row:span 2;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#c8102e;color:#fff;font-weight:800;font-size:12px}
+#map-list li.off .pn{background:rgba(255,255,255,.15)}
+#map-dlg .msrc{margin:10px 0 0;font-size:12px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.pin,.pin::after{animation:none}}
 </style>
 </head>
 <body>
@@ -837,7 +861,14 @@ footer{padding:22px 0 8px;text-align:center}
     </section>
   </div>
 
-  <div id="club-zoom" hidden role="dialog" aria-label="Bild groß"><img id="club-zoom-img" alt=""></div>
+  <div id="map-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="map-title">
+  <div class="mbox">
+    <div class="mtop"><h3 id="map-title">Karte</h3><button class="sm" id="map-x" type="button">Schließen</button></div>
+    <div class="map-wrap"><img src="karte.webp" alt="Karte von Jorvik" width="707" height="771"><div id="map-pins"></div></div>
+    <ul id="map-list"></ul>
+    <p class="msrc">Hier kannst du das Pferd kaufen. Karte: Screenshot aus Star Stable Online.</p>
+  </div>
+</div><div id="club-zoom" hidden role="dialog" aria-label="Bild groß"><img id="club-zoom-img" alt=""></div>
 <footer><span class="made"><span class="mk" aria-hidden="true">⚔️</span><span class="mt">Made by Zukuri</span><span class="mk" aria-hidden="true">⚓</span></span></footer>
 </main>
 
@@ -1081,6 +1112,7 @@ footer{padding:22px 0 8px;text-align:center}
       main.append(tags);
       const where = el('div', 'where');
       where.append(el('b', '', 'Ort: '), document.createTextNode(h.ort || 'unbekannt'));
+      if (h.ort) where.append(mapBtn(h.name + (h.fell ? ' · ' + h.fell : ''), splitOrte(h.ort)));
       main.append(where);
       if (h.hinweis) main.append(el('div', 'hint', h.hinweis));
       li.append(main, priceBox(h));
@@ -1144,13 +1176,103 @@ footer{padding:22px 0 8px;text-align:center}
         head.setAttribute('aria-expanded', o ? 'true' : 'false');
         if (o) openGroups.add(name); else openGroups.delete(name);
       });
-      li.append(head, vl);
+      const gm = el('div', 'gmap');
+      gm.append(mapBtn(name, orte));
+      li.append(head, gm, vl);
       return li;
     };
     const groups = new Map();
     list.forEach(h => { const g = groups.get(h.name); if (g) g.push(h); else groups.set(h.name, [h]); });
     ul.replaceChildren(...[...groups.values()].map(g => (g.length === 1 ? single(g[0]) : group(g))));
   };
+
+  // ===================== Karte =====================
+  // Positionen in Pixeln auf dem Karten-Screenshot (707 × 771); ~ = ungefähr
+  const MAP_BOX = { x: 5, y: 70, w: 692, h: 675 };
+  const MAP_POS = {
+    'Camp Western': [515, 470, 'bei der Starshine Ranch'],
+    'Crescent Moon Village': [98, 612, 'in Epona, hinter den Spiegelsümpfen', 1],
+    'Druid Paddock': [470, 212, 'oben in den Bergen von Valedale', 1],
+    "Dundull's Stable": [662, 690, 'am Rand von Dundull (Mistfall)'],
+    'Eastglade': [200, 284, 'im Goldenhills Valley', 1],
+    'Firgrove Village': [578, 372, 'in Firgrove'],
+    'Fort Pinta': [408, 518, ''],
+    'Fort Pinta Beach': [420, 545, 'am Strand von Fort Pinta'],
+    'Goldenleaf Stables': [62, 200, ''],
+    'Goldspur Farm': [205, 545, 'in den Harvest Counties', 1],
+    "Goldspur's Mill": [205, 545, 'bei der Goldspur Farm (Harvest Counties)', 1],
+    "Hermit's Cottage": [400, 722, 'im Süden der South Hoof Peninsula', 1],
+    'Hollow Woods': [405, 298, 'zwischen Silverglade und Valedale'],
+    'Icengate': [512, 168, 'im Westen vom Tal der versteckten Dinosaurier', 1],
+    'Jorvik Stables': [40, 466, ''],
+    'Marchenghast Castle': [150, 170, 'in Marchenghast', 1],
+    "Marley's Farm": [292, 352, 'nordwestlich von Silverglade Village', 1],
+    "Marley's Vintage Barn": [270, 344, 'gleich westlich von Marley’s Farm', 1],
+    'Medieval Camp': [150, 367, ''],
+    'Moorland Stables': [335, 478, 'in Moorland'],
+    'New Hillcrest': [222, 662, ''],
+    "Nilmer's Highland": [272, 470, 'westlich der Moorland Stables', 1],
+    'Paddock Island': [50, 516, ''],
+    'Redwood Point': [650, 477, ''],
+    'Silverglade Equestrian Center': [262, 360, ''],
+    'Silverglade Manor': [300, 412, 'im Weinberg von Silverglade', 1],
+    'South Hoof Farm': [390, 690, 'auf der South Hoof Peninsula', 1],
+    'Starshine Ranch': [515, 470, ''],
+    "Steve's Farm": [345, 407, ''],
+    'The Forgotten Fields': [115, 393, ''],
+    'The Veiled Hamlet': [180, 135, ''],
+    'Valedale Village': [475, 237, 'in Valedale']
+  };
+  const MAP_NOPOS = {
+    "Galloper's Keep": 'Event-Ort, nur zu Halloween offen',
+    'Winter Village': 'Event-Ort, nur zu Weihnachten offen',
+    'Gary Goldtooth': 'Händler mit Wagen, zieht durch Jorvik',
+    'Invite a Friend': 'Belohnung fürs Freunde-Einladen',
+    'Spielstart': 'bekommst du zum Spielstart'
+  };
+  const splitOrte = s => [...new Set(String(s || '').split(',').map(norm).filter(Boolean))];
+  const mapBtn = (title, orte, cls) => {
+    const b = el('button', 'sm mapbtn' + (cls ? ' ' + cls : ''), '📍 Karte'); b.type = 'button';
+    b.setAttribute('aria-label', 'Kaufort von ' + title + ' auf der Karte zeigen');
+    b.addEventListener('click', e => { e.stopPropagation(); openMap(title, orte); });
+    return b;
+  };
+  const openMap = (title, orte) => {
+    $('map-title').textContent = title;
+    const pins = $('map-pins'), list = $('map-list');
+    pins.replaceChildren(); list.replaceChildren();
+    const seen = new Map();
+    orte.forEach((o, i) => {
+      const p = MAP_POS[o];
+      const li = el('li');
+      if (p) {
+        const k = p[0] + ',' + p[1];
+        let pin = seen.get(k);
+        if (!pin) {
+          pin = el('span', 'pin'); pin.append(el('i', '', String(seen.size + 1)));
+          pin.style.left = ((p[0] - MAP_BOX.x) / MAP_BOX.w * 100) + '%';
+          pin.style.top = ((p[1] - MAP_BOX.y) / MAP_BOX.h * 100) + '%';
+          pin.style.animationDelay = (seen.size * 0.12) + 's';
+          seen.set(k, pin); pins.append(pin);
+        }
+        pin.title = (pin.title ? pin.title + ' / ' : '') + o;
+        li.append(el('span', 'pn', pin.textContent), el('b', '', o));
+        const hint = [p[2], p[3] ? 'Position ungefähr' : ''].filter(Boolean).join(' · ');
+        if (hint) li.append(el('small', '', hint));
+      } else {
+        li.className = 'off';
+        li.append(el('span', 'pn', '–'), el('b', '', o), el('small', '', MAP_NOPOS[o] || 'noch nicht auf der Karte eingetragen'));
+      }
+      list.append(li);
+    });
+    if (!orte.length) list.append(el('li', 'off', 'Kein Ort eingetragen.'));
+    $('map-dlg').hidden = false;
+    $('map-x').focus();
+  };
+  const closeMap = () => { $('map-dlg').hidden = true; };
+  $('map-x').addEventListener('click', closeMap);
+  $('map-dlg').addEventListener('click', e => { if (e.target === $('map-dlg')) closeMap(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('map-dlg').hidden) closeMap(); });
 
   // ===================== Club-Standard =====================
   const CLUB_HORSES = [
@@ -1222,7 +1344,7 @@ footer{padding:22px 0 8px;text-align:center}
       b1.addEventListener('click', () => { if (clubOpen.has(c.name)) clubOpen.delete(c.name); else clubOpen.add(c.name); renderClub(); });
       const b2 = el('button', 'sm', 'In der Pferdeliste'); b2.type = 'button';
       b2.addEventListener('click', () => { $('h-q').value = c.db[0]; ['h-ort', 'h-typ', 'h-av'].forEach(i => { $(i).value = ''; }); showView('horses'); renderHorses(); $('v-horses').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-      btns.append(b1, b2);
+      btns.append(b1, b2, mapBtn(c.name, orte));
       card.append(btns);
       if (clubOpen.has(c.name)) {
         const ul = el('ul');
