@@ -570,7 +570,10 @@ footer{padding:22px 0 8px;text-align:center}
 #notice-dlg blockquote{margin:0 0 16px;padding:8px 12px;border-left:3px solid var(--line);border-radius:6px;background:rgba(255,255,255,.05);color:var(--mute);font-size:14px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
 #notice-dlg .nmore{font-size:12px;color:var(--mute);margin:10px 0 0}
 @keyframes noticeIn{from{opacity:0;transform:translate3d(0,24px,0) scale(.97)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#notice-dlg .ncard{animation:none}}</style>
+@media (prefers-reduced-motion:reduce){#notice-dlg .ncard{animation:none}}.linkish{all:unset;cursor:pointer;color:#ff8a9c;text-decoration:underline;text-underline-offset:2px}
+.linkish:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#l-who[hidden]{display:none}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -705,6 +708,7 @@ footer{padding:22px 0 8px;text-align:center}
         <input id="l-pw" type="password" autocomplete="current-password">
         <p class="msg" id="l-msg" role="alert"></p>
         <button class="go" type="submit">Einloggen</button>
+        <p class="note" id="l-who" hidden>Nicht <b id="l-who-n"></b>? <button class="linkish" id="l-forget" type="button">Mit anderem Namen anmelden</button></p>
         <p class="note">Passwort vergessen? Sag der Besitzerin oder der Leitung Bescheid, die können es dir zurücksetzen.</p>
       </form>
 
@@ -2517,6 +2521,7 @@ footer{padding:22px 0 8px;text-align:center}
     const { data, error } = await sb.from('profiles').select('id, first, last, role, joined, avatar, shadow').eq('id', userId).single();
     if (error || !data) { await sb.auth.signOut(); throw new Error('Kein Profil'); }
     me = data;
+    try { localStorage.setItem('dp-login', JSON.stringify({ first: me.first, last: me.last })); } catch (_) {}
     $('me-name').textContent = me.first + ' ' + me.last;
     $('me-role').textContent = ROLES[me.role] || me.role;
     ['l-pw', 'r-pw', 'r-pw2', 'r-code'].forEach(i => { $(i).value = ''; });
@@ -2554,8 +2559,26 @@ footer{padding:22px 0 8px;text-align:center}
     $('home').hidden = true;
     $('auth').hidden = false;
     show('f-login');
+    fillLogin();
     $('l-pw').focus();
   });
+
+  // Gamertag und Nachname im Browser merken, damit nur noch das Passwort fehlt
+  const fillLogin = () => {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('dp-login') || 'null'); } catch (_) {}
+    const ok = !!(saved && saved.first && saved.last);
+    if (ok) { $('l-first').value = saved.first; $('l-last').value = saved.last; $('l-who-n').textContent = saved.first + ' ' + saved.last; }
+    $('l-who').hidden = !ok;
+    return ok;
+  };
+  $('l-forget').addEventListener('click', () => {
+    try { localStorage.removeItem('dp-login'); } catch (_) {}
+    $('l-first').value = ''; $('l-last').value = ''; $('l-pw').value = '';
+    $('l-who').hidden = true; msg('l-msg', '');
+    $('l-first').focus();
+  });
+  fillLogin();
 
   $('f-login').addEventListener('submit', async e => {
     e.preventDefault();
