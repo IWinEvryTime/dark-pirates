@@ -1399,7 +1399,7 @@ footer{padding:22px 0 8px;text-align:center}
     if (t.includes('CODE_ZU_KURZ')) return 'Der Code braucht mindestens 4 Zeichen.';
     if (t.includes('Invalid login')) return 'Gamertag, Nachname oder Passwort stimmt nicht.';
     if (t.includes('already registered')) return 'Diesen Namen gibt es schon in der Crew.';
-    if (/Diesen Rang|Anfrage|Nicht angemeldet|Titel|Nicht genug|gehört dir/.test(t)) return t;
+    if (/Diesen Rang|Anfrage|Nicht angemeldet|Titel|Nicht genug|gehört dir|Memory/.test(t)) return t;
     if (t.includes('Failed to fetch')) return 'Keine Verbindung. Bist du online?';
     if (t.includes('confirmation email') || t.includes('not confirmed')) return 'Supabase will eine Bestätigungs-Mail schicken. In Supabase „Confirm email“ ausschalten.';
     if (t.includes('signups are disabled') || t.includes('logins are disabled')) return 'Registrieren ist in Supabase gerade ausgeschaltet („Enable Email provider“ einschalten).';
@@ -3276,7 +3276,7 @@ footer{padding:22px 0 8px;text-align:center}
     { id: 'kanone', name: 'Kanonen-Salve', icon: '💣', desc: 'Versenke in 30 Sekunden so viele feindliche Schiffe wie möglich. Je schwerer, desto schneller und gefährlicher die Schiffe.', board: true, unit: 'Treffer', max: 'bis zu 35', levels: ['bis zu 35', 'bis zu 40', 'bis zu 45'], run: gameKanone },
     { id: 'rennen', name: 'Galopp-Sprint', icon: '🐎', desc: 'Spring über Fässer und Zäune. Je weiter du kommst, desto mehr Dublonen.', board: true, unit: 'm', max: 'bis zu 40', run: gameRennen },
     { id: 'regen', name: 'Dublonen-Regen', icon: '💰', desc: 'Fang Dublonen und Edelsteine mit der Schatztruhe, aber keine Bomben! Je schwerer, desto schneller fällt alles und desto mehr Bomben.', board: true, unit: 'Punkte', max: 'bis zu 40', levels: ['bis zu 40', 'bis zu 45', 'bis zu 50'], run: gameRegen },
-    { id: 'schatz', name: 'Schatzkarten-Memory', icon: '🗺️', desc: 'Finde alle 12 Paare. Je weniger Züge, desto größer die Beute.', board: false, unit: 'Züge', max: 'bis zu 34', run: gameSchatz },
+    { id: 'schatz', name: 'Schatzkarten-Memory', icon: '🗺️', desc: 'Finde alle 12 Paare. Nur einmal am Tag spielbar, dafür gibt es sofort 120 Dublonen.', board: false, unit: 'Züge', max: '120', daily: true, run: gameSchatz },
     { id: 'quiz', name: 'Jorvik-Quiz', icon: '❓', desc: '8 Fragen zu Pferden, Orten und unserem Club. 3 Dublonen pro richtiger Antwort.', board: false, unit: 'richtig', max: 'bis zu 24', run: gameQuiz }
   ];
 
@@ -3300,7 +3300,8 @@ footer{padding:22px 0 8px;text-align:center}
     end.hidden = false; $('game-stage').classList.add('dim');
     $('ge-score').textContent = (g.id === 'schatz' ? score + ' Züge' : nf(score) + ' ' + g.unit);
     $('ge-reward').textContent = 'Wird gezählt …'; $('ge-note').textContent = '';
-    $('ge-again').focus();
+    $('ge-again').hidden = !!g.daily;
+    (g.daily ? $('ge-back') : $('ge-again')).focus();
     let res = await sb.rpc('game_finish', { g: g.id, s: score });
     if (res.error && /schnell/i.test(res.error.message || '')) { await new Promise(r => setTimeout(r, 4500)); res = await sb.rpc('game_finish', { g: g.id, s: score }); }
     if (res.error) { $('ge-reward').textContent = 'Konnte nicht gespeichert werden'; $('ge-note').textContent = errText(res.error); return; }
@@ -3308,7 +3309,9 @@ footer{padding:22px 0 8px;text-align:center}
     coins = r.coins; showCoins();
     todayGame[g.base || g.id] = r.today;
     $('ge-reward').textContent = '+' + r.reward + ' ' + COIN + ' Dublonen';
-    $('ge-note').textContent = r.today >= r.cap
+    $('ge-note').textContent = g.daily
+      ? 'Super gemacht! Morgen kannst du wieder Memory spielen.'
+      : r.today >= r.cap
       ? 'Für heute hast du in diesem Spiel alle ' + r.cap + ' Dublonen geholt. Morgen gibt es neue! Spielen und Rekorde gehen trotzdem.'
       : 'Heute in diesem Spiel: ' + r.today + ' von ' + r.cap + ' Dublonen.';
     if (g.board) renderGameBoard(g, true);
@@ -3386,8 +3389,10 @@ footer{padding:22px 0 8px;text-align:center}
       const today = todayGame[g.id] || 0;
       const bar = el('div', 'gbar'); const fill = el('span'); fill.style.width = Math.min(100, today / DAY_CAP * 100) + '%'; bar.append(fill);
       const btns = el('div', 'gbtns');
-      const play = el('button', 'go sm', '▶ Spielen'); play.type = 'button';
-      play.addEventListener('click', () => playGame(variant(g, gameLv(g))));
+      const doneToday = g.daily && today >= DAY_CAP;
+      const play = el('button', 'go sm', doneToday ? '✓ Heute geschafft · morgen wieder' : '▶ Spielen'); play.type = 'button';
+      if (doneToday) play.disabled = true;
+      else play.addEventListener('click', () => playGame(variant(g, gameLv(g))));
       btns.append(play);
       if (g.board) { const b = el('button', 'sm', '🏆 Rangliste'); b.type = 'button'; b.addEventListener('click', () => openGameBoard(variant(g, gameLv(g)))); btns.append(b); }
       card.append(head, el('p', '', g.desc));
@@ -3396,7 +3401,7 @@ footer{padding:22px 0 8px;text-align:center}
         LEVELS.forEach((L, i) => { const b = el('button', 'sm' + (i === lv ? ' on' : ''), L.i + ' ' + L.n); b.type = 'button'; b.setAttribute('aria-pressed', String(i === lv)); b.addEventListener('click', () => { setLv(g, i); renderGames(); }); sw.append(b); });
         card.append(sw);
       }
-      card.append(el('div', 'gm', COIN + ' ' + v.max + ' pro Runde · heute ' + today + '/' + DAY_CAP), bar, btns);
+      card.append(el('div', 'gm', g.daily ? COIN + ' 120 einmal am Tag · heute ' + Math.min(today, DAY_CAP) + '/' + DAY_CAP : COIN + ' ' + v.max + ' pro Runde · heute ' + today + '/' + DAY_CAP), bar, btns);
       return card;
     }));
   };
