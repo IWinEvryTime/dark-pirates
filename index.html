@@ -751,6 +751,7 @@ footer{padding:22px 0 8px;text-align:center}
 @keyframes bnFlick{0%{transform:scaleY(.86)}40%{transform:scaleY(1.04) skewX(-2deg)}100%{transform:scaleY(.95) skewX(2deg)}}
 @keyframes bnFlameRun{to{background-position:26px 100%,-25px 100%,58px 100%}}
 @keyframes bnEmbers{from{background-position:0 0,17px 19px}to{background-position:6px -41px,11px -28px}}
+#shop-list .note.free{border:1px solid rgba(240,190,60,.5);background:rgba(240,190,60,.1);color:#f3d27a;border-radius:10px;padding:8px 12px;font-weight:600}
 .sitem.t-dev{border-color:rgba(255,120,0,.65);background:linear-gradient(160deg,rgba(255,90,0,.12),rgba(255,255,255,.02))}
 .badge.dv{background:rgba(255,90,0,.25);color:#ffb36b}
 @keyframes frSpin{to{transform:rotate(360deg)}}
@@ -3202,6 +3203,7 @@ footer{padding:22px 0 8px;text-align:center}
     p.append(previewCard(eq));
     return p;
   };
+  const shopFree = () => !!me && ['dev', 'kapitaen', 'offizier'].includes(me.role);
   const renderShop = () => {
     document.querySelectorAll('#shop-kinds .sm').forEach(b => b.classList.toggle('on', b.dataset.k === shopKind));
     const mine = equipMap[me.id] || {};
@@ -3214,7 +3216,7 @@ footer{padding:22px 0 8px;text-align:center}
       if (note) s.append(el('p', 'note', note));
       const grid = el('div', 'sgrid');
       items.forEach(it => {
-        const has = owned.has(it.id) || me.role === 'dev', on = mine[it.kind] === it.id;
+        const has = owned.has(it.id) || (shopFree() && (it.tier !== 'dev' || me.role === 'dev')), on = mine[it.kind] === it.id;
         const avail = !it.event || activeEvents.includes(it.event);
         const card = el('div', 'sitem t-' + it.tier + (on ? ' on' : '') + (!avail && !has ? ' locked' : ''));
         card.append(itemPreview(it));
@@ -3237,6 +3239,7 @@ footer{padding:22px 0 8px;text-align:center}
     const evNow = list.filter(i => i.event && activeEvents.includes(i.event));
     const evLater = list.filter(i => i.event && !activeEvents.includes(i.event));
     $('shop-list').replaceChildren(
+      ...(shopFree() ? [el('p', 'note free', '🎁 Als ' + ROLES[me.role] + ' bekommst du alles im Shop kostenlos. Einfach anlegen!')] : []),
       ...(me.role === 'dev' ? sec('👑 Nur für Developer', 'Gehört dir automatisch, solange du Developer bist. Kann man nicht kaufen.', list.filter(i => i.tier === 'dev')) : []),
       ...sec('Gerade im Event', evNow.length ? 'Nur jetzt erhältlich. Was du kaufst, bleibt aber für immer deins.' : '', evNow),
       ...sec('Standard', 'Immer erhältlich.', list.filter(i => i.tier === 'standard')),
