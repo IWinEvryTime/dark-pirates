@@ -2817,9 +2817,9 @@ footer{padding:22px 0 8px;text-align:center}
     ctx.restore();
   };
   const KANONE_LV = [
-    { speed: 1, size: [18, 8] },
-    { speed: 1.35, size: [20, 7] },
-    { speed: 1.75, size: [24, 6] }
+    { speed: 1, size: [18, 8], wave: 0, spawn: 1 },
+    { speed: 1.75, size: [20, 7], wave: 0, spawn: 0.9 },
+    { speed: 2.45, size: [24, 6], wave: 26, spawn: 0.8 }
   ];
   const gameKanone = (stage, hud, done, lv = 0) => {
     const { c, ctx, pos } = makeCanvas(stage);
@@ -2851,10 +2851,12 @@ footer{padding:22px 0 8px;text-align:center}
         clock += dt; t -= dt; spawn -= dt;
         if (spawn <= 0) {
           const lvl = (30 - t) / 30, dir = Math.random() < 0.5 ? 1 : -1, r = L.size[0] + Math.random() * L.size[1];
-          ships.push({ x: dir > 0 ? -30 : W + 30, y: 170 + Math.random() * 270, r, v: dir * (70 + lvl * 120 + Math.random() * 60) * L.speed });
-          spawn = 0.75 - lvl * 0.35 + Math.random() * 0.3;
+          const y0 = 180 + Math.random() * 250;
+          ships.push({ x: dir > 0 ? -30 : W + 30, y: y0, y0, ph: Math.random() * 6.3, r, v: dir * (70 + lvl * 120 + Math.random() * 60) * L.speed });
+          spawn = (0.75 - lvl * 0.35 + Math.random() * 0.3) * L.spawn;
         }
-        ships.forEach(s => { s.x += s.v * dt; });
+        // Schwer: die Schiffe schaukeln zusätzlich auf und ab
+        ships.forEach(s => { s.x += s.v * dt; if (L.wave) s.y = s.y0 + Math.sin(clock * 4.2 + s.ph) * L.wave; });
         ships = ships.filter(s => !s.dead && s.x > -60 && s.x < W + 60);
         fx.forEach(f => { f.t -= dt; }); fx = fx.filter(f => f.t > 0);
         draw();
