@@ -2680,7 +2680,7 @@ body.dz-open{overflow:hidden}
   const DZ_PART = 45 * 1024 * 1024;        // ein Teil im Speicher (Grenze dort: 50 MB)
   const DZ_TYPES = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mkv: 'video/x-matroska', ogv: 'video/ogg', ogg: 'video/ogg' };
   const DZ_ORN = '⋆‿☠‿⋆'.repeat(6);
-  const dzLead = () => !!me && LEAD.includes(me.role);
+  const dzLead = () => !!me && (LEAD.includes(me.role) || me.role === 'reitlehrerin');
   const dzUrl = p => sb.storage.from('dressur').getPublicUrl(p).data.publicUrl;
   const dzParts = vp => String(vp || '').split('|').filter(Boolean);
   const dzSort = () => dzFigs.sort((a, b) => ((a.pos || 0) - (b.pos || 0)) || (a.id - b.id));
