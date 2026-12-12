@@ -922,7 +922,15 @@ body.dz-open{overflow:hidden}
 @keyframes dzLogo{0%{opacity:0;transform:scale(.92);filter:blur(8px)}30%{opacity:1;transform:scale(1);filter:blur(0)}80%{opacity:1}100%{opacity:1;transform:scale(1.03)}}
 #dz-page{opacity:0;min-height:100%;background:radial-gradient(ellipse 80% 50% at 70% 0%,rgba(90,10,22,.35),transparent 70%),radial-gradient(ellipse 60% 40% at 100% 100%,rgba(90,10,22,.25),transparent 70%),#070506;transition:opacity .9s ease .2s}
 #dz.show #dz-page{opacity:1}
-.dz-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:14px;padding:12px max(16px,4vw);background:rgba(7,5,6,.92);border-bottom:1px solid rgba(200,16,46,.25);backdrop-filter:blur(6px)}
+.dz-quote{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);width:min(88vw,980px);margin:0;text-align:center;pointer-events:none;user-select:none;z-index:0;font:600 clamp(20px,3.6vw,44px)/1.35 Cinzel,Georgia,serif;letter-spacing:.03em;color:rgba(233,225,220,.075)}
+.dz-quote p{margin:0}
+.dz-quote cite{display:block;margin-top:.5em;font-style:normal;font-size:.8em;color:rgba(200,16,46,.2);letter-spacing:.15em}
+#dz-page>:not(.dz-quote):not(.dz-bar){position:relative;z-index:1}
+#dz.at-start .dz-quote{display:none}
+.dz-motto{grid-column:1/-1;max-width:860px;margin:clamp(6px,2vw,20px) auto 0;padding:26px clamp(18px,4vw,44px) 0;border-top:1px solid rgba(200,16,46,.3);text-align:center;font:600 clamp(16px,2.1vw,22px)/1.6 Cinzel,Georgia,serif;letter-spacing:.02em;color:#d9cfc9}
+.dz-motto p{margin:0}
+.dz-motto cite{display:block;margin-top:10px;font:700 12px Manrope,sans-serif;font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+.dz-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:14px;padding:12px max(16px,4vw);background:rgba(7,5,6,.92);border-bottom:1px solid rgba(200,16,46,.25);backdrop-filter:blur(6px)}
 .dz-brand{display:flex;align-items:center;gap:8px;font:700 15px Cinzel,Georgia,serif;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
 .dz-brand .dz-skull{color:var(--red);font-size:18px}
 #dz-nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 4px;margin-left:auto}
@@ -1517,6 +1525,7 @@ body.dz-open{overflow:hidden}
     <div class="dz-logo"><span class="dz-skull">☠</span><b>Dark Pirates</b><i>Dressage</i></div>
   </div>
   <div id="dz-page">
+    <blockquote class="dz-quote" aria-hidden="true"><p>Egal, was du tust, tue es mit ganzem Herzen. Denn wer mit Leidenschaft handelt, kann nicht wirklich scheitern, sondern lediglich Rückschläge erleben, aus denen er wachsen kann.</p><cite>– Zukuri</cite></blockquote>
     <header class="dz-bar">
       <span class="dz-brand"><span class="dz-skull">☠</span>Dark Pirates</span>
       <nav id="dz-nav" aria-label="Abschnitte"></nav>
@@ -1534,6 +1543,7 @@ body.dz-open{overflow:hidden}
         </div>
         <p class="dz-credit">Made by <b>Zukuri</b> <span aria-hidden="true">·</span> Inspired by <b>Didi</b></p>
       </div>
+      <blockquote class="dz-motto"><p>„Egal, was du tust, tue es mit ganzem Herzen. Denn wer mit Leidenschaft handelt, kann nicht wirklich scheitern, sondern lediglich Rückschläge erleben, aus denen er wachsen kann.“</p><cite>– Zukuri</cite></blockquote>
     </section>
     <p class="dz-state" id="dz-state" role="status">Lade Figuren …</p>
     <div id="dz-list"></div>
@@ -2798,7 +2808,7 @@ body.dz-open{overflow:hidden}
     const list = $('dz-list'), secs = dzSections();
     if (dzSec !== 'Start' && !secs.includes(dzSec)) dzSec = secs[0];
     const start = dzSec === 'Start';
-    $('dz-start').hidden = !start; list.hidden = start;
+    $('dz-start').hidden = !start; list.hidden = start; $('dz').classList.toggle('at-start', start);
     const navBtn = (label, s) => {
       const b = el('button', s === dzSec ? 'on' : null, label); b.type = 'button';
       b.setAttribute('aria-pressed', s === dzSec);
