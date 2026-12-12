@@ -922,7 +922,7 @@ body.dz-open{overflow:hidden}
 .dz-hero p:last-child{margin:0;color:#bdb2ad;max-width:46ch}
 .dz-state{max-width:1100px;margin:24px auto;padding:0 max(16px,4vw);color:#bdb2ad}
 #dz-list{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
-.dz-sec{position:relative;text-align:center;margin:56px 0 34px;padding-top:26px}
+.dz-sec{position:relative;scroll-margin-top:90px;text-align:center;margin:56px 0 34px;padding-top:26px}
 .dz-sec::before{content:"";position:absolute;top:0;left:50%;width:200px;height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(200,16,46,.7),transparent)}
 .dz-sec::after{content:"";position:absolute;top:-3px;left:50%;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);background:var(--red)}
 .dz-sec h3{margin:0;display:inline-flex;align-items:center;gap:.4em;font:700 clamp(30px,5.5vw,48px)/1.1 Cinzel,Georgia,serif;font-variant:small-caps;letter-spacing:.03em;color:#f3ece4}
@@ -941,6 +941,10 @@ body.dz-open{overflow:hidden}
 .dz-drop small,.dz-empty small{color:#a2958f;font-size:12px}
 .dz-ic{font-size:30px;line-height:1}
 .dz-empty{border-color:rgba(255,255,255,.12)}
+.dz-play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:radial-gradient(circle,rgba(200,16,46,.18),rgba(0,0,0,.85));color:#f3ece4;font:inherit;cursor:pointer}
+.dz-play .dz-ic{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--red);font-size:22px;padding-left:4px}
+.dz-play small{color:#cfc4bf;font-size:12px}
+.dz-play:disabled{cursor:progress}
 .dz-busy{border-style:solid;background:rgba(0,0,0,.7)}
 .dz-busy .spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--red);animation:dzSpin .8s linear infinite}
 @keyframes dzSpin{to{transform:rotate(360deg)}}
@@ -968,8 +972,9 @@ body.dz-open{overflow:hidden}
 @media (max-width:720px){
   .dz-fig{grid-template-columns:1fr;gap:18px;padding:24px 0}
   .dz-brand{font-size:13px}
-  #dz-nav{display:none}
+  .dz-bar{flex-wrap:wrap;gap:8px 10px}
   .dz-x{margin-left:auto}
+  #dz-nav{order:3;width:100%;margin-left:0;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){
   #dz.intro .dz-logo{animation:none;opacity:1}
@@ -2521,21 +2526,55 @@ body.dz-open{overflow:hidden}
   };
 
   // ===================== Dressur-Figuren =====================
-  let dzFigs = [], dzCh = null, dzTimer = null, dzOpen = false;
+  let dzFigs = [], dzCh = null, dzTimer = null, dzOpen = false, dzSec = 'Beginner';
   const dzEdit = new Set(), dzDraft = {}, dzBusy = {}, dzMsgs = {}, dzSure = {}, dzNodes = new Map();
-  const DZ_MAX = 50 * 1024 * 1024;
+  const DZ_SECS = ['Beginner', 'Intermediate'];
+  const DZ_ICON = { Beginner: '☠', Intermediate: '⚔' };
+  const DZ_MAX = 100 * 1024 * 1024;        // ganzes Video
+  const DZ_PART = 45 * 1024 * 1024;        // ein Teil im Speicher (Grenze dort: 50 MB)
   const DZ_TYPES = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mkv: 'video/x-matroska', ogv: 'video/ogg', ogg: 'video/ogg' };
   const DZ_ORN = '⋆‿☠‿⋆'.repeat(6);
   const dzLead = () => !!me && LEAD.includes(me.role);
   const dzUrl = p => sb.storage.from('dressur').getPublicUrl(p).data.publicUrl;
+  const dzParts = vp => String(vp || '').split('|').filter(Boolean);
   const dzSort = () => dzFigs.sort((a, b) => ((a.pos || 0) - (b.pos || 0)) || (a.id - b.id));
   const dzSay = (id, t) => { if (t) dzMsgs[id] = t; else delete dzMsgs[id]; dzPaint(); };
+  const dzSections = () => [...new Set([...DZ_SECS, ...dzFigs.map(f => f.section)])];
+
+  // Große Videos liegen in mehreren Teilen und werden beim Abspielen zusammengesetzt
+  const dzBigPlayer = (fr, f) => {
+    const parts = dzParts(f.video_path), ext = (parts[0].match(/\.([a-z0-9]+)$/i) || [])[1] || 'mp4';
+    const b = el('button', 'dz-play'); b.type = 'button';
+    b.append(el('span', 'dz-ic', '▶'), el('b', null, 'Video abspielen'), el('small', null, 'Großes Video, lädt kurz'));
+    b.addEventListener('click', async () => {
+      b.disabled = true; b.querySelector('small').textContent = 'Lädt … 0 %';
+      try {
+        const blobs = [];
+        for (let i = 0; i < parts.length; i++) {
+          const r = await fetch(dzUrl(parts[i]));
+          if (!r.ok) throw new Error('fehlt');
+          blobs.push(await r.blob());
+          b.querySelector('small').textContent = `Lädt … ${Math.round((i + 1) / parts.length * 100)} %`;
+        }
+        const v = document.createElement('video');
+        v.controls = true; v.playsInline = true; v.autoplay = true;
+        v.src = URL.createObjectURL(new Blob(blobs, { type: DZ_TYPES[ext.toLowerCase()] || 'video/mp4' }));
+        v.setAttribute('aria-label', 'Video: ' + (f.name || 'Figur'));
+        b.replaceWith(v);
+      } catch (e) {
+        b.disabled = false; b.querySelector('small').textContent = 'Laden hat nicht geklappt. Nochmal antippen.';
+      }
+    });
+    fr.appendChild(b);
+  };
 
   const dzFrame = f => {
     const lead = dzLead(), fr = el('div', 'dz-frame');
     if (dzBusy[f.id]) {
-      const b = el('div', 'dz-busy'); b.append(el('span', 'spin'), el('b', null, 'Video wird hochgeladen …'), el('small', null, 'Bitte warte kurz und schließe die Seite nicht.'));
+      const b = el('div', 'dz-busy'); b.append(el('span', 'spin'), el('b', null, 'Video wird hochgeladen …'), el('small', null, dzBusy[f.id] === true ? 'Bitte warte kurz und schließe die Seite nicht.' : dzBusy[f.id]));
       fr.appendChild(b);
+    } else if (dzParts(f.video_path).length > 1) {
+      dzBigPlayer(fr, f);
     } else if (f.video_path) {
       const v = document.createElement('video');
       v.controls = true; v.preload = 'metadata'; v.playsInline = true; v.src = dzUrl(f.video_path);
@@ -2545,7 +2584,7 @@ body.dz-open{overflow:hidden}
       const lab = el('label', 'dz-drop'), inp = document.createElement('input');
       inp.type = 'file'; inp.accept = 'video/*'; inp.hidden = true;
       inp.addEventListener('change', () => { dzUpload(f.id, inp.files[0]); inp.value = ''; });
-      lab.append(inp, el('span', 'dz-ic', '🎬'), el('b', null, 'Video hochladen'), el('small', null, 'Video einfach hier hineinziehen oder antippen (höchstens 50 MB)'));
+      lab.append(inp, el('span', 'dz-ic', '🎬'), el('b', null, 'Video hochladen'), el('small', null, 'Video einfach hier hineinziehen oder antippen (höchstens 100 MB)'));
       fr.appendChild(lab);
     } else {
       const e = el('div', 'dz-empty'); e.append(el('span', 'dz-ic', '🎬'), el('b', null, 'Video folgt bald'));
@@ -2579,13 +2618,14 @@ body.dz-open{overflow:hidden}
       t.append(save, cancel);
       box.append(ed, t);
     } else {
-      box.appendChild(el('h4', null, '☠ ' + (f.name || 'Neue Figur')));
-      box.appendChild(el('p', 'dz-body' + (f.body ? '' : ' leer'), f.body || 'Noch keine Erklärung.'));
+      if (f.name) box.appendChild(el('h4', null, '☠ ' + f.name));
+      if (f.body) box.appendChild(el('p', 'dz-body', f.body));
+      if (!f.name && !f.body) box.appendChild(el('p', 'dz-body leer', lead ? 'Noch kein Text.' : ''));
     }
     box.appendChild(el('p', 'dz-orn', DZ_ORN));
     if (lead && !dzEdit.has(f.id)) {
       const t = el('div', 'dz-tools');
-      const ed = el('button', null, '✏️ Text bearbeiten'); ed.type = 'button';
+      const ed = el('button', null, f.name || f.body ? '✏️ Text bearbeiten' : '✏️ Text hinzufügen'); ed.type = 'button';
       ed.addEventListener('click', () => { dzEdit.add(f.id); dzSay(f.id, ''); });
       t.appendChild(ed);
       if (f.video_path && !dzBusy[f.id]) {
@@ -2609,21 +2649,19 @@ body.dz-open{overflow:hidden}
 
   // Nur geänderte Figuren neu bauen, damit laufende Videos weiterlaufen
   const dzPaint = () => {
-    const list = $('dz-list'), want = [], secs = [];
-    let sec = null;
-    dzSort().forEach(f => {
-      if (f.section !== sec) {
-        sec = f.section; secs.push(sec);
-        const key = 'sec:' + sec;
-        let n = dzNodes.get(key);
-        if (!n) {
-          n = { sig: '', node: el('div', 'dz-sec') };
-          const h = el('h3'); h.append(el('span', 's1', '☠'), document.createTextNode(sec), el('span', 's2', '☠'));
-          n.node.id = 'dz-sec-' + secs.length; n.node.appendChild(h); dzNodes.set(key, n);
-        }
-        want.push(n.node);
-      }
-      const sig = JSON.stringify([f.name, f.body, f.video_path, dzEdit.has(f.id), !!dzBusy[f.id], dzMsgs[f.id] || '', dzSure[f.id] || '', dzLead()]);
+    const list = $('dz-list'), secs = dzSections();
+    if (!secs.includes(dzSec)) dzSec = secs[0];
+    const key = 'sec:' + dzSec;
+    let head = dzNodes.get(key);
+    if (!head) {
+      const ic = DZ_ICON[dzSec] || '☠';
+      head = { node: el('div', 'dz-sec') };
+      const h = el('h3'); h.append(el('span', 's1', ic), document.createTextNode(dzSec), el('span', 's2', ic));
+      head.node.appendChild(h); dzNodes.set(key, head);
+    }
+    const want = [head.node], mine = dzSort().filter(f => f.section === dzSec);
+    mine.forEach(f => {
+      const sig = JSON.stringify([f.name, f.body, f.video_path, dzEdit.has(f.id), dzBusy[f.id] || false, dzMsgs[f.id] || '', dzSure[f.id] || '', dzLead()]);
       let n = dzNodes.get(f.id);
       if (!n || n.sig !== sig) {
         const keepVideo = n && !n.busy && n.vp === f.video_path && !dzBusy[f.id] && f.video_path ? n.node.querySelector('.dz-frame') : null;
@@ -2635,16 +2673,23 @@ body.dz-open{overflow:hidden}
       want.push(n.node, n.line);
     });
     const keep = new Set(want);
-    [...list.children].forEach(c => { if (!keep.has(c)) c.remove(); });
+    [...list.children].forEach(c => { if (!keep.has(c)) { c.querySelectorAll('video').forEach(v => v.pause()); c.remove(); } });
     want.forEach((c, i) => { if (list.children[i] !== c) list.insertBefore(c, list.children[i] || null); });
-    $('dz-nav').replaceChildren(...secs.map((s, i) => {
-      const b = el('button', null, s); b.type = 'button';
-      b.addEventListener('click', () => $('dz-sec-' + (i + 1)) && $('dz-sec-' + (i + 1)).scrollIntoView({ behavior: 'smooth' }));
+    $('dz-nav').replaceChildren(...secs.map(s => {
+      const b = el('button', s === dzSec ? 'on' : null, `${DZ_ICON[s] || '☠'} ${s} ${DZ_ICON[s] || '☠'}`); b.type = 'button';
+      b.setAttribute('aria-pressed', s === dzSec);
+      b.addEventListener('click', () => dzShow(s));
       return b;
     }));
     $('dz-addwrap').hidden = !dzLead();
-    $('dz-state').hidden = dzFigs.length > 0;
-    if (!dzFigs.length) $('dz-state').textContent = dzLead() ? 'Noch keine Figuren. Leg unten die erste an.' : 'Noch keine Figuren.';
+    $('dz-state').hidden = mine.length > 0;
+    if (!mine.length) $('dz-state').textContent = dzLead() ? 'Hier gibt es noch keine Figuren. Leg unten die erste an.' : 'Hier gibt es noch keine Figuren.';
+  };
+  const dzShow = s => {
+    if (s === dzSec) return;
+    dzSec = s; dzPaint();
+    const h = $('dz-list').firstElementChild;
+    if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const dzLoad = async () => {
@@ -2661,27 +2706,37 @@ body.dz-open{overflow:hidden}
     const ext = ((file.name.match(/\.([a-z0-9]+)$/i) || [])[1] || '').toLowerCase();
     const type = /^video\//.test(file.type) ? file.type : DZ_TYPES[ext];
     if (!type) return dzSay(id, 'Das ist kein Video. Bitte nimm eine Videodatei, zum Beispiel .mp4.');
-    if (file.size > DZ_MAX) return dzSay(id, `Das Video ist zu groß (${Math.ceil(file.size / 1048576)} MB). Höchstens 50 MB gehen. Schneide es etwas kürzer oder speichere es kleiner.`);
+    if (file.size > DZ_MAX) return dzSay(id, `Das Video ist zu groß (${Math.ceil(file.size / 1048576)} MB). Höchstens 100 MB gehen. Schneide es etwas kürzer oder speichere es kleiner.`);
+    const n = Math.max(1, Math.ceil(file.size / DZ_PART)), stamp = Date.now(), e2 = ext || 'mp4', done = [];
     dzBusy[id] = true; delete dzMsgs[id]; dzPaint();
-    const path = `figur-${id}-${Date.now()}.${ext || 'mp4'}`;
-    const up = await sb.storage.from('dressur').upload(path, file, { contentType: type, upsert: false });
-    if (up.error) { delete dzBusy[id]; return dzSay(id, 'Hochladen hat nicht geklappt: ' + errText(up.error)); }
-    const { error } = await sb.from('dressur_figures').update({ video_path: path }).eq('id', id);
-    if (error) { await sb.storage.from('dressur').remove([path]); delete dzBusy[id]; return dzSay(id, 'Speichern hat nicht geklappt: ' + errText(error)); }
-    const old = f.video_path;
-    f.video_path = path; delete dzBusy[id];
-    if (old && old !== path) sb.storage.from('dressur').remove([old]);
+    for (let i = 0; i < n; i++) {
+      const path = n === 1 ? `figur-${id}-${stamp}.${e2}` : `figur-${id}-${stamp}-teil${i + 1}.${e2}`;
+      if (n > 1) { dzBusy[id] = `Teil ${i + 1} von ${n} … bitte die Seite nicht schließen.`; dzPaint(); }
+      const up = await sb.storage.from('dressur').upload(path, file.slice(i * DZ_PART, (i + 1) * DZ_PART, type), { contentType: type, upsert: false });
+      if (up.error) {
+        if (done.length) await sb.storage.from('dressur').remove(done);
+        delete dzBusy[id];
+        return dzSay(id, 'Hochladen hat nicht geklappt: ' + errText(up.error));
+      }
+      done.push(path);
+    }
+    const vp = done.join('|');
+    const { error } = await sb.from('dressur_figures').update({ video_path: vp }).eq('id', id);
+    if (error) { await sb.storage.from('dressur').remove(done); delete dzBusy[id]; return dzSay(id, 'Speichern hat nicht geklappt: ' + errText(error)); }
+    const old = dzParts(f.video_path);
+    f.video_path = vp; delete dzBusy[id];
+    if (old.length) sb.storage.from('dressur').remove(old);
     dzSay(id, '');
   };
 
   const dzRemoveVideo = async id => {
     const f = dzFigs.find(x => x.id === id); delete dzSure[id];
     if (!f || !f.video_path) return dzPaint();
-    const old = f.video_path;
+    const old = dzParts(f.video_path);
     const { error } = await sb.from('dressur_figures').update({ video_path: null }).eq('id', id);
     if (error) return dzSay(id, errText(error));
     f.video_path = null;
-    sb.storage.from('dressur').remove([old]);
+    sb.storage.from('dressur').remove(old);
     dzPaint();
   };
 
@@ -2702,7 +2757,7 @@ body.dz-open{overflow:hidden}
     if (!f) return;
     const { error } = await sb.from('dressur_figures').delete().eq('id', id);
     if (error) return dzSay(id, errText(error));
-    if (f.video_path) sb.storage.from('dressur').remove([f.video_path]);
+    if (f.video_path) sb.storage.from('dressur').remove(dzParts(f.video_path));
     dzFigs = dzFigs.filter(x => x.id !== id);
     dzEdit.delete(id); dzNodes.delete(id);
     dzPaint();
@@ -2710,8 +2765,8 @@ body.dz-open{overflow:hidden}
 
   $('dz-add').addEventListener('click', async () => {
     const b = $('dz-add'); b.disabled = true; msg('dz-msg', '');
-    const last = dzFigs[dzFigs.length - 1];
-    const { data, error } = await sb.from('dressur_figures').insert({ section: last ? last.section : 'Beginner' })
+    const last = dzFigs.filter(f => f.section === dzSec).pop();
+    const { data, error } = await sb.from('dressur_figures').insert({ section: dzSec })
       .select('id, pos, section, name, body, video_path').single();
     b.disabled = false;
     if (error) return msg('dz-msg', 'Das hat nicht geklappt: ' + errText(error));
@@ -2761,7 +2816,7 @@ body.dz-open{overflow:hidden}
   $('dz').addEventListener('drop', e => e.preventDefault());
   const stopDz = () => {
     closeDz();
-    dzFigs = []; dzEdit.clear(); dzNodes.clear(); $('dz-list').replaceChildren();
+    dzFigs = []; dzSec = 'Beginner'; dzEdit.clear(); dzNodes.clear(); $('dz-list').replaceChildren();
     [dzDraft, dzBusy, dzMsgs, dzSure].forEach(o => Object.keys(o).forEach(k => delete o[k]));
   };
 
