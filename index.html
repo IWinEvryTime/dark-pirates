@@ -914,12 +914,25 @@ body.dz-open{overflow:hidden}
 #dz-nav button:hover,#dz-nav button.on{color:var(--red);border-bottom-color:var(--red)}
 .dz-x{flex:none;border:1px solid rgba(255,255,255,.18);background:none;color:#f3ece4;border-radius:6px;padding:8px 12px;font:700 12px Manrope,sans-serif;letter-spacing:.06em;cursor:pointer}
 .dz-x:hover{border-color:var(--red);background:rgba(200,16,46,.15)}
-.dz-hero{max-width:1100px;margin:0 auto;padding:clamp(36px,7vw,72px) max(16px,4vw) 8px}
+.dz-hero{max-width:1100px;margin:0 auto;padding:clamp(36px,7vw,80px) max(16px,4vw) clamp(30px,6vw,70px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,72px);align-items:center}
+#dz-start[hidden]{display:none}
+.dz-pic{position:relative;aspect-ratio:1;max-width:440px;width:100%;justify-self:center}
+.dz-pic::before{content:"";position:absolute;inset:-9%;border-radius:50%;border:1px solid rgba(200,16,46,.45);box-shadow:0 0 60px rgba(200,16,46,.25),inset 0 0 50px rgba(200,16,46,.15);pointer-events:none}
+.dz-pic::after{content:"";position:absolute;inset:-12px;pointer-events:none;background:linear-gradient(var(--red),var(--red)) left top/26px 2px no-repeat,linear-gradient(var(--red),var(--red)) left top/2px 26px no-repeat,linear-gradient(var(--red),var(--red)) right bottom/26px 2px no-repeat,linear-gradient(var(--red),var(--red)) right bottom/2px 26px no-repeat}
+.dz-pic img{position:relative;display:block;width:100%;height:100%;object-fit:cover;border:1px solid rgba(255,255,255,.08);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.dz-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.dz-btn,.dz-btn2{min-height:44px;padding:0 22px;border-radius:4px;font:700 12px Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.dz-btn{border:1px solid var(--red);background:var(--red);color:#fff;box-shadow:0 8px 24px rgba(200,16,46,.35)}
+.dz-btn:hover{background:#e01535}
+.dz-btn2{border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4);color:#f3ece4}
+.dz-btn2:hover{border-color:var(--red)}
+.dz-credit{margin:26px 0 0;color:#9d918c;font-size:13px;letter-spacing:.08em}
+.dz-credit b{color:#f3ece4;font-weight:700}
 .dz-eye{display:flex;align-items:center;gap:10px;margin:0;color:var(--red);font:700 11px Manrope,sans-serif;letter-spacing:.3em;text-transform:uppercase}
 .dz-eye::before{content:"";width:28px;height:1px;background:var(--red)}
 .dz-hero h2{margin:8px 0 10px;font:700 clamp(32px,6vw,58px)/1.05 Cinzel,Georgia,serif;letter-spacing:.04em;text-transform:uppercase;color:#f3ece4}
 .dz-hero h2 b{color:var(--red)}
-.dz-hero p:last-child{margin:0;color:#bdb2ad;max-width:46ch}
+.dz-welcome>p:not([class]){margin:0;color:#bdb2ad;max-width:46ch}
 .dz-state{max-width:1100px;margin:24px auto;padding:0 max(16px,4vw);color:#bdb2ad}
 #dz-list{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
 .dz-sec{position:relative;scroll-margin-top:90px;text-align:center;margin:56px 0 34px;padding-top:26px}
@@ -971,10 +984,13 @@ body.dz-open{overflow:hidden}
 .dz-tab{border-color:rgba(200,16,46,.55)!important}
 @media (max-width:720px){
   .dz-fig{grid-template-columns:1fr;gap:18px;padding:24px 0}
+  .dz-hero{grid-template-columns:1fr}
+  .dz-pic{max-width:300px}
   .dz-brand{font-size:13px}
   .dz-bar{flex-wrap:wrap;gap:8px 10px}
   .dz-x{margin-left:auto}
   #dz-nav{order:3;width:100%;margin-left:0;justify-content:center}
+  #dz-nav button{padding:8px 6px;letter-spacing:.05em;font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){
   #dz.intro .dz-logo{animation:none;opacity:1}
@@ -1476,10 +1492,18 @@ body.dz-open{overflow:hidden}
       <nav id="dz-nav" aria-label="Abschnitte"></nav>
       <button class="dz-x" id="dz-close" type="button">✕ Zurück zur App</button>
     </header>
-    <section class="dz-hero">
-      <p class="dz-eye">Willkommen</p>
-      <h2>Dark Pirates <b>Dressage</b></h2>
-      <p>Hier findest du alle Figuren unserer Dressur, jeweils mit Video und Erklärung.</p>
+    <section class="dz-hero" id="dz-start">
+      <div class="dz-pic"><img src="clubpferd.jpg" alt="Das Clubpferd der Dark Pirates in Schwarz und Rot"></div>
+      <div class="dz-welcome">
+        <p class="dz-eye">Willkommen</p>
+        <h2>Dark<br>Pirates <b>Dressage</b></h2>
+        <p>Willkommen auf der Dressur-Seite der Dark Pirates. Hier findest du alles zu unserer Dressur: jede Figur mit Video und Erklärung.</p>
+        <div class="dz-cta">
+          <button class="dz-btn" id="dz-more" type="button">Mehr erfahren</button>
+          <button class="dz-btn2" id="dz-inter" type="button">Intermediate</button>
+        </div>
+        <p class="dz-credit">Made by <b>Zukuri</b> <span aria-hidden="true">·</span> Inspired by <b>Didi</b></p>
+      </div>
     </section>
     <p class="dz-state" id="dz-state" role="status">Lade Figuren …</p>
     <div id="dz-list"></div>
@@ -1487,7 +1511,7 @@ body.dz-open{overflow:hidden}
       <button class="dz-add" id="dz-add" type="button">＋ Neue Figur hinzufügen</button>
       <p class="msg" id="dz-msg" role="alert"></p>
     </div>
-    <p class="dz-foot">© Dark Pirates</p>
+    <p class="dz-foot">© Dark Pirates <span aria-hidden="true">·</span> Made by Zukuri <span aria-hidden="true">·</span> Inspired by Didi</p>
   </div>
 </div>
 <footer><span class="made"><span class="mk" aria-hidden="true">⚔️</span><span class="mt">Made by Zukuri</span><span class="mk" aria-hidden="true">⚓</span></span></footer>
@@ -2650,7 +2674,17 @@ body.dz-open{overflow:hidden}
   // Nur geänderte Figuren neu bauen, damit laufende Videos weiterlaufen
   const dzPaint = () => {
     const list = $('dz-list'), secs = dzSections();
-    if (!secs.includes(dzSec)) dzSec = secs[0];
+    if (dzSec !== 'Start' && !secs.includes(dzSec)) dzSec = secs[0];
+    const start = dzSec === 'Start';
+    $('dz-start').hidden = !start; list.hidden = start;
+    const navBtn = (label, s) => {
+      const b = el('button', s === dzSec ? 'on' : null, label); b.type = 'button';
+      b.setAttribute('aria-pressed', s === dzSec);
+      b.addEventListener('click', () => dzShow(s));
+      return b;
+    };
+    $('dz-nav').replaceChildren(navBtn('Startseite', 'Start'), ...secs.map(s => navBtn(`${DZ_ICON[s] || '☠'} ${s} ${DZ_ICON[s] || '☠'}`, s)));
+    if (start) { $('dz-addwrap').hidden = true; $('dz-state').hidden = true; return; }
     const key = 'sec:' + dzSec;
     let head = dzNodes.get(key);
     if (!head) {
@@ -2675,12 +2709,6 @@ body.dz-open{overflow:hidden}
     const keep = new Set(want);
     [...list.children].forEach(c => { if (!keep.has(c)) { c.querySelectorAll('video').forEach(v => v.pause()); c.remove(); } });
     want.forEach((c, i) => { if (list.children[i] !== c) list.insertBefore(c, list.children[i] || null); });
-    $('dz-nav').replaceChildren(...secs.map(s => {
-      const b = el('button', s === dzSec ? 'on' : null, `${DZ_ICON[s] || '☠'} ${s} ${DZ_ICON[s] || '☠'}`); b.type = 'button';
-      b.setAttribute('aria-pressed', s === dzSec);
-      b.addEventListener('click', () => dzShow(s));
-      return b;
-    }));
     $('dz-addwrap').hidden = !dzLead();
     $('dz-state').hidden = mine.length > 0;
     if (!mine.length) $('dz-state').textContent = dzLead() ? 'Hier gibt es noch keine Figuren. Leg unten die erste an.' : 'Hier gibt es noch keine Figuren.';
@@ -2688,9 +2716,10 @@ body.dz-open{overflow:hidden}
   const dzShow = s => {
     if (s === dzSec) return;
     dzSec = s; dzPaint();
-    const h = $('dz-list').firstElementChild;
-    if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('dz').scrollTo({ top: 0, behavior: 'smooth' });
   };
+  $('dz-more').addEventListener('click', () => dzShow('Beginner'));
+  $('dz-inter').addEventListener('click', () => dzShow('Intermediate'));
 
   const dzLoad = async () => {
     if (!me) return;
@@ -2782,6 +2811,7 @@ body.dz-open{overflow:hidden}
   const openDz = () => {
     const d = $('dz');
     dzOpen = true; d.hidden = false; document.body.classList.add('dz-open');
+    dzSec = 'Start'; dzPaint();
     d.classList.remove('show', 'intro'); void d.offsetWidth; d.classList.add('intro');
     d.scrollTop = 0; d.focus({ preventScroll: true });
     clearTimeout(dzTimer);
