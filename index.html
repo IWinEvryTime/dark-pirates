@@ -925,7 +925,7 @@ body.dz-open{overflow:hidden}
 .dz-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:14px;padding:12px max(16px,4vw);background:rgba(7,5,6,.92);border-bottom:1px solid rgba(200,16,46,.25);backdrop-filter:blur(6px)}
 .dz-brand{display:flex;align-items:center;gap:8px;font:700 15px Cinzel,Georgia,serif;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
 .dz-brand .dz-skull{color:var(--red);font-size:18px}
-#dz-nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+#dz-nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 4px;margin-left:auto}
 #dz-nav button{border:0;background:none;color:#cfc4bf;font:700 12px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:8px 10px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
 #dz-nav button:hover,#dz-nav button.on{color:var(--red);border-bottom-color:var(--red)}
 .dz-x{flex:none;border:1px solid rgba(255,255,255,.18);background:none;color:#f3ece4;border-radius:6px;padding:8px 12px;font:700 12px Manrope,sans-serif;letter-spacing:.06em;cursor:pointer}
@@ -1006,7 +1006,7 @@ body.dz-open{overflow:hidden}
   .dz-bar{flex-wrap:wrap;gap:8px 10px}
   .dz-x{margin-left:auto}
   #dz-nav{order:3;width:100%;margin-left:0;justify-content:center}
-  #dz-nav button{padding:8px 6px;letter-spacing:.05em;font-size:11px}
+  #dz-nav button{padding:7px 6px;letter-spacing:.04em;font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){
   #dz.intro .dz-logo{animation:none;opacity:1}
@@ -2674,8 +2674,8 @@ body.dz-open{overflow:hidden}
   // ===================== Dressur-Figuren =====================
   let dzFigs = [], dzCh = null, dzTimer = null, dzOpen = false, dzSec = 'Beginner';
   const dzEdit = new Set(), dzDraft = {}, dzBusy = {}, dzMsgs = {}, dzSure = {}, dzNodes = new Map();
-  const DZ_SECS = ['Beginner', 'Intermediate'];
-  const DZ_ICON = { Beginner: '☠', Intermediate: '⚔' };
+  const DZ_SECS = ['Beginner', 'Intermediate', 'Meister', 'Elite'];
+  const DZ_ICON = { Beginner: '☠', Intermediate: '⚔', Meister: '♛', Elite: '✦' };
   const DZ_MAX = 100 * 1024 * 1024;        // ganzes Video
   const DZ_PART = 45 * 1024 * 1024;        // ein Teil im Speicher (Grenze dort: 50 MB)
   const DZ_TYPES = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mkv: 'video/x-matroska', ogv: 'video/ogg', ogg: 'video/ogg' };
