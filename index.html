@@ -892,6 +892,22 @@ footer{padding:22px 0 8px;text-align:center}
 .quiz .qb.wrong{background:rgba(200,16,46,.35);border-color:var(--red)}
 @media (max-width:560px){.views{display:flex;flex-wrap:wrap}.views .tab{flex:1 1 auto;padding:0 12px;font-size:14px}.views .tab[hidden]{display:none}}
 @media (prefers-reduced-motion:reduce){.ti-spezial,.fr::before,.fr-r-valentin,:is(#crew,.fakecrew) li.brd{animation:none !important}}
+/* ===== Profilbild zuschneiden ===== */
+#crop{position:fixed;inset:0;z-index:250;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.78)}
+#crop[hidden]{display:none}
+.crop-box{width:min(380px,100%);max-height:100%;overflow:auto;padding:20px;border-radius:16px;background:#140d0f;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:center}
+.crop-box h3{margin:0 0 6px;font:400 26px/1.1 "Pirata One",serif}
+.crop-box .note{margin:0 0 14px}
+.crop-view{position:relative;width:min(300px,100%);aspect-ratio:1;margin:0 auto;overflow:hidden;border-radius:10px;background:#000;cursor:grab;touch-action:none;user-select:none}
+.crop-view:active{cursor:grabbing}
+.crop-view:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.crop-view img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none}
+.crop-view::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.55);outline:2px solid rgba(200,16,46,.8);outline-offset:-2px;pointer-events:none}
+.crop-zoom{display:flex;align-items:center;gap:10px;margin:14px auto 0;width:min(300px,100%);color:var(--mute);font-weight:700}
+.crop-zoom input{flex:1;accent-color:var(--red)}
+.crop-act{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.crop-act .go{margin-top:0;min-height:40px;padding:0 22px}
+
 /* ===== Dressur-Figuren ===== */
 body.dz-open{overflow:hidden}
 #dz{position:fixed;inset:0;z-index:300;background:#000;color:#e9e1dc;overflow:auto;overscroll-behavior:contain;font:15px/1.65 Manrope,system-ui,sans-serif}
@@ -1077,6 +1093,20 @@ body.dz-open{overflow:hidden}
       <p id="adv-note-text"></p>
       <p class="gift-found" id="adv-gift" aria-live="polite" hidden></p>
       <button id="adv-note-back" type="button">Zurück zum Kalender</button>
+    </div>
+  </div>
+</div>
+
+<div id="crop" role="dialog" aria-modal="true" aria-labelledby="crop-h" hidden>
+  <div class="crop-box">
+    <h3 id="crop-h">Bildausschnitt wählen</h3>
+    <p class="note">Verschieb das Bild mit Finger oder Maus. Mit dem Regler (oder zwei Fingern) zoomst du. Was im Kreis ist, wird dein Profilbild.</p>
+    <div class="crop-view" id="crop-view" tabindex="0" aria-label="Bildausschnitt. Mit den Pfeiltasten verschieben, mit Plus und Minus zoomen."><img id="crop-img" alt="" draggable="false"></div>
+    <label class="crop-zoom"><span aria-hidden="true">−</span><input id="crop-z" type="range" min="1" max="6" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">＋</span></label>
+    <div class="crop-act">
+      <button class="sm" id="crop-no" type="button">Abbrechen</button>
+      <button class="sm" id="crop-reset" type="button">Zurücksetzen</button>
+      <button class="go" id="crop-ok" type="button">Speichern</button>
     </div>
   </div>
 </div>
@@ -2281,26 +2311,112 @@ body.dz-open{overflow:hidden}
   $('prof').addEventListener('click', e => { if (e.target === $('prof')) closeProfile(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('prof').hidden) closeProfile(); });
 
-  // Bild auf 320 x 320 zuschneiden und verkleinern, damit es schnell lädt
-  const squareImage = file => new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const S = 320, c = document.createElement('canvas');
-      c.width = c.height = S;
-      const side = Math.min(img.naturalWidth, img.naturalHeight);
-      const sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
-      const g = c.getContext('2d');
-      g.imageSmoothingQuality = 'high';
-      g.drawImage(img, sx, sy, side, side, 0, 0, S, S);
-      URL.revokeObjectURL(url);
-      c.toBlob(b => {
-        if (b && b.type === 'image/webp') return resolve(b);
-        c.toBlob(j => j ? resolve(j) : reject(new Error('Bild')), 'image/jpeg', .88);
-      }, 'image/webp', .86);
-    };
+  // Gewählten Ausschnitt auf 320 x 320 bringen, damit es schnell lädt
+  const cropBlob = (img, sx, sy, side) => new Promise((resolve, reject) => {
+    const S = 320, c = document.createElement('canvas');
+    c.width = c.height = S;
+    const g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+    c.toBlob(b => {
+      if (b && b.type === 'image/webp') return resolve(b);
+      c.toBlob(j => j ? resolve(j) : reject(new Error('Bild')), 'image/jpeg', .88);
+    }, 'image/webp', .86);
+  });
+  const loadImage = file => new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => resolve({ img, url });
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Bild')); };
     img.src = url;
+  });
+
+  // ----- Zuschneide-Fenster -----
+  const crop = { img: null, url: '', w: 0, h: 0, V: 0, z: 1, x: 0, y: 0, ptrs: new Map(), pinch: 0, done: null };
+  const cropScale = () => crop.V / Math.min(crop.w, crop.h) * crop.z;
+  const cropClamp = () => {
+    const s = cropScale();
+    crop.x = Math.min(0, Math.max(crop.V - crop.w * s, crop.x));
+    crop.y = Math.min(0, Math.max(crop.V - crop.h * s, crop.y));
+  };
+  const cropDraw = () => {
+    cropClamp();
+    const s = cropScale(), im = $('crop-img');
+    im.style.width = crop.w + 'px'; im.style.height = crop.h + 'px';
+    im.style.transform = `translate(${crop.x}px, ${crop.y}px) scale(${s})`;
+    $('crop-z').value = crop.z;
+  };
+  // Zoomen, ohne dass der Punkt unter Finger/Maus (oder die Mitte) wegrutscht
+  const cropZoom = (z, px = crop.V / 2, py = crop.V / 2) => {
+    const s0 = cropScale();
+    crop.z = Math.min(6, Math.max(1, z));
+    const s1 = cropScale();
+    crop.x = px - (px - crop.x) * s1 / s0;
+    crop.y = py - (py - crop.y) * s1 / s0;
+    cropDraw();
+  };
+  const cropReset = () => {
+    crop.z = 1;
+    const s = cropScale();
+    crop.x = (crop.V - crop.w * s) / 2; crop.y = (crop.V - crop.h * s) / 2;
+    cropDraw();
+  };
+  const cropClose = ok => {
+    $('crop').hidden = true;
+    const r = crop.done; crop.done = null;
+    if (r) r(ok ? { sx: -crop.x / cropScale(), sy: -crop.y / cropScale(), side: crop.V / cropScale() } : null);
+    $('prof-up').focus();
+  };
+  const cropOpen = (img, url) => new Promise(resolve => {
+    Object.assign(crop, { img, url, w: img.naturalWidth, h: img.naturalHeight, done: resolve });
+    crop.ptrs.clear();
+    $('crop-img').src = url;
+    $('crop').hidden = false;
+    crop.V = $('crop-view').clientWidth;
+    cropReset();
+    $('crop-view').focus();
+  });
+  document.body.appendChild($('crop'));
+  const view = $('crop-view');
+  const local = e => { const r = view.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  view.addEventListener('pointerdown', e => {
+    view.setPointerCapture(e.pointerId);
+    crop.ptrs.set(e.pointerId, local(e));
+    if (crop.ptrs.size === 2) { const [a, b] = [...crop.ptrs.values()]; crop.pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  });
+  view.addEventListener('pointermove', e => {
+    const prev = crop.ptrs.get(e.pointerId);
+    if (!prev) return;
+    const p = local(e);
+    crop.ptrs.set(e.pointerId, p);
+    if (crop.ptrs.size === 1) { crop.x += p[0] - prev[0]; crop.y += p[1] - prev[1]; cropDraw(); }
+    else if (crop.ptrs.size === 2) {
+      const [a, b] = [...crop.ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (crop.pinch) cropZoom(crop.z * d / crop.pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      crop.pinch = d;
+    }
+  });
+  const ptrEnd = e => { crop.ptrs.delete(e.pointerId); crop.pinch = 0; };
+  view.addEventListener('pointerup', ptrEnd);
+  view.addEventListener('pointercancel', ptrEnd);
+  view.addEventListener('wheel', e => { e.preventDefault(); const [px, py] = local(e); cropZoom(crop.z * Math.exp(-e.deltaY * 0.0015), px, py); }, { passive: false });
+  $('crop-z').addEventListener('input', () => cropZoom(+$('crop-z').value));
+  $('crop-reset').addEventListener('click', cropReset);
+  $('crop-no').addEventListener('click', () => cropClose(false));
+  $('crop-ok').addEventListener('click', () => cropClose(true));
+  $('crop').addEventListener('click', e => { if (e.target === $('crop')) cropClose(false); });
+  $('crop').addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); return cropClose(false); }
+    if (e.target !== view) return;
+    const step = e.shiftKey ? 30 : 10, mv = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+    if (mv) { e.preventDefault(); crop.x += mv[0]; crop.y += mv[1]; cropDraw(); }
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); cropZoom(crop.z * 1.1); }
+    else if (e.key === '-') { e.preventDefault(); cropZoom(crop.z / 1.1); }
+  });
+  addEventListener('resize', () => {
+    if ($('crop').hidden) return;
+    const V = $('crop-view').clientWidth;
+    if (!V || V === crop.V) return;
+    const k = V / crop.V; crop.V = V; crop.x *= k; crop.y *= k; cropDraw();
   });
   const syncMe = () => {
     const c = crew.find(x => x.id === me.id);
@@ -2316,11 +2432,17 @@ body.dz-open{overflow:hidden}
     if (!file) return;
     if (!file.type.startsWith('image/')) return msg('prof-msg', 'Das ist leider kein Bild.');
     if (file.size > 20 * 1024 * 1024) return msg('prof-msg', 'Das Bild ist zu groß (höchstens 20 MB).');
+    msg('prof-msg', '');
+    let pic;
+    try { pic = await loadImage(file); }
+    catch (e) { return msg('prof-msg', 'Das Bild konnte nicht gelesen werden. Versuch ein anderes (JPG oder PNG).'); }
+    const cut = await cropOpen(pic.img, pic.url);
+    if (!cut) { URL.revokeObjectURL(pic.url); return; }
     $('prof-pic').classList.add('busy');
     $('prof-up').disabled = true;
-    msg('prof-msg', '');
     try {
-      const blob = await squareImage(file);
+      const blob = await cropBlob(pic.img, cut.sx, cut.sy, cut.side);
+      URL.revokeObjectURL(pic.url);
       const path = me.id + '/' + Date.now() + (blob.type === 'image/webp' ? '.webp' : '.jpg');
       const up = await sb.storage.from('avatars').upload(path, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false });
       if (up.error) throw up.error;
