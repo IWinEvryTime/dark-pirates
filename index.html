@@ -642,6 +642,15 @@ footer{padding:22px 0 8px;text-align:center}
 .bgo-cell:hover{background:rgba(255,255,255,.1)}
 .bgo-cell:focus-visible{outline:3px solid #ffd36b}
 .bgo-cell.on{background:linear-gradient(to top right,transparent calc(50% - 3px),rgba(200,16,46,.95) calc(50% - 3px),rgba(200,16,46,.95) calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(to bottom right,transparent calc(50% - 3px),rgba(200,16,46,.95) calc(50% - 3px),rgba(200,16,46,.95) calc(50% + 3px),transparent calc(50% + 3px)),rgba(0,0,0,.35)}
+.bgo-nm{position:absolute;left:2px;right:2px;bottom:2px;padding:1px 4px;border-radius:4px;background:rgba(0,0,0,.78);color:#fff;font:700 clamp(9px,1.5vw,13px)/1.25 Manrope,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;pointer-events:none}
+.bgo-sw{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.bgo-sw input{accent-color:var(--red);width:16px;height:16px;margin:0}
+.bgo-sw:has(input:checked){border-color:var(--red);background:rgba(200,16,46,.25);color:var(--ink)}
+.bgo-name{position:fixed;inset:0;z-index:260;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6)}
+.bgo-name[hidden]{display:none}
+.bgo-name-box{width:min(360px,100%);padding:18px;border-radius:14px;background:#1a0c0f;border:1px solid rgba(200,16,46,.55);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.bgo-name-box h3{margin:0 0 4px;font:400 24px/1.15 "Pirata One",serif}
+.bgo-name-box input{width:100%;margin:8px 0 4px}
 .bgo-grid.edit .bgo-cell{cursor:default;box-shadow:inset 0 0 0 1px rgba(255,211,107,.9);background:rgba(255,211,107,.08)}
 #bgo-stat{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:12px;text-align:center}
 .bgo-win{display:block;width:100%;font:400 34px/1.1 "Pirata One",serif;color:#ffd36b;text-shadow:0 0 18px rgba(255,211,107,.45)}
@@ -1361,6 +1370,19 @@ body.dz-open{overflow:hidden}
             <label class="sm bgo-file">📷 Neues Bingo-Foto<input type="file" id="bgo-file" accept="image/png,image/jpeg,image/webp"></label>
             <button class="sm" type="button" id="bgo-grid">📐 Raster anpassen</button>
             <button class="sm" type="button" id="bgo-del">🗑️ Foto löschen</button>
+            <label class="sm bgo-sw"><input type="checkbox" id="bgo-need"> ✍️ Namen beim Ankreuzen</label>
+          </div>
+          <div id="bgo-name" class="bgo-name" hidden role="dialog" aria-modal="true" aria-labelledby="bgo-name-h">
+            <form class="bgo-name-box" id="bgo-name-form">
+              <h3 id="bgo-name-h">Welcher Name gehört zu diesem Feld?</h3>
+              <p class="note" id="bgo-name-where"></p>
+              <input type="text" id="bgo-name-in" maxlength="30" autocomplete="off" placeholder="Name eintragen" required>
+              <p class="msg" id="bgo-name-msg" role="status"></p>
+              <div class="bgo-acts">
+                <button class="sm" type="button" id="bgo-name-no">Abbrechen</button>
+                <button class="go sm" type="submit">✕ Ankreuzen</button>
+              </div>
+            </form>
           </div>
           <div id="bgo-edit" hidden>
             <p class="note">Leg fest, wie viele Felder das Bingo hat, und schieb das Raster so, dass es genau auf den Feldern im Foto liegt.</p>
@@ -4362,7 +4384,7 @@ body.dz-open{overflow:hidden}
     return data;
   };
   // ===================== Foto-Bingo =====================
-  let bgoCard = null, bgoMarks = new Set(), bgoWho = null, bgoCh = null, bgoDraft = null, bgoSure = false, bgoSaveT = null, bgoBusy = false, bgoReady = false;
+  let bgoCard = null, bgoMarks = new Set(), bgoNames = {}, bgoWho = null, bgoCh = null, bgoDraft = null, bgoSure = false, bgoSaveT = null, bgoBusy = false, bgoReady = false;
   const bgoLead = () => !!me && LEAD.includes(me.role);
   const bgoUrl = p => sb.storage.from('bingo').getPublicUrl(p).data.publicUrl;
   const BGO_PADS = [['pad_top', 'bgo-pt'], ['pad_bottom', 'bgo-pb'], ['pad_left', 'bgo-pl'], ['pad_right', 'bgo-pr']];
@@ -4386,7 +4408,7 @@ body.dz-open{overflow:hidden}
     parts.push(el('span', '', `${n} von ${total} Feldern angekreuzt`));
     if (n) {
       const rs = el('button', 'sm', '↺ Meine Kreuze löschen'); rs.type = 'button';
-      rs.addEventListener('click', () => { bgoMarks = new Set(); bgoPaint(); bgoSave(); });
+      rs.addEventListener('click', () => { bgoMarks = new Set(); bgoNames = {}; bgoPaint(); bgoSave(); });
       parts.push(rs);
     }
     box.replaceChildren(...parts);
@@ -4401,6 +4423,8 @@ body.dz-open{overflow:hidden}
     $('bgo-lead').hidden = !bgoLead() || edit;
     $('bgo-edit').hidden = !edit;
     $('bgo-grid').hidden = $('bgo-del').hidden = !bgoCard;
+    $('bgo-need').closest('label').hidden = !bgoCard;
+    $('bgo-need').checked = !!(bgoCard && bgoCard.need_names);
     $('bgo-del').textContent = bgoSure ? '⚠️ Wirklich löschen?' : '🗑️ Foto löschen';
     if (!bgoReady && !edit) { board.replaceChildren(el('p', 'note', 'Lade Bingo …')); bgoStat(); return; }
     if (!c) {
@@ -4424,16 +4448,21 @@ body.dz-open{overflow:hidden}
         b.setAttribute('aria-label', `Reihe ${Math.floor(i / c.cols) + 1}, Feld ${i % c.cols + 1}`);
         b.addEventListener('click', () => {
           if (bgoDraft) return;
-          bgoMarks.has(i) ? bgoMarks.delete(i) : bgoMarks.add(i);
+          if (bgoMarks.has(i)) { bgoMarks.delete(i); delete bgoNames[i]; }
+          else if (bgoCard && bgoCard.need_names) { bgoAskName(i, b); return; }
+          else bgoMarks.add(i);
           bgoPaint(); bgoSave();
         });
         return b;
       }));
     }
     [...grid.children].forEach((b, i) => {
-      const on = !edit && bgoMarks.has(i);
+      const on = !edit && bgoMarks.has(i), nm = on ? bgoNames[i] || '' : '';
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = edit;
-      b.setAttribute('aria-label', `Reihe ${Math.floor(i / c.cols) + 1}, Feld ${i % c.cols + 1}`);
+      b.setAttribute('aria-label', `Reihe ${Math.floor(i / c.cols) + 1}, Feld ${i % c.cols + 1}` + (nm ? ', ' + nm : ''));
+      let tag = b.querySelector('.bgo-nm');
+      if (nm) { if (!tag) { tag = el('span', 'bgo-nm'); b.append(tag); } tag.textContent = nm; }
+      else if (tag) tag.remove();
     });
     bgoStat();
   };
@@ -4441,7 +4470,9 @@ body.dz-open{overflow:hidden}
     clearTimeout(bgoSaveT);
     const card = bgoCard; if (!card) return;
     bgoSaveT = setTimeout(async () => {
-      const { error } = await sb.from('bingo_marks').upsert({ card_id: card.id, user_id: me.id, cells: [...bgoMarks].sort((a, b) => a - b), updated_at: new Date().toISOString() }, { onConflict: 'card_id,user_id' });
+      const names = {};
+      Object.keys(bgoNames).forEach(k => { if (bgoMarks.has(+k)) names[k] = bgoNames[k]; });
+      const { error } = await sb.from('bingo_marks').upsert({ card_id: card.id, user_id: me.id, cells: [...bgoMarks].sort((a, b) => a - b), names, updated_at: new Date().toISOString() }, { onConflict: 'card_id,user_id' });
       if (error) msg('bgo-msg', 'Dein Kreuz konnte nicht gespeichert werden: ' + errText(error));
     }, 400);
   };
@@ -4451,16 +4482,50 @@ body.dz-open{overflow:hidden}
     const card = (data || []).slice().sort((a, b) => b.id - a.id)[0] || null;
     if (!card || !bgoCard || card.id !== bgoCard.id || bgoWho !== me.id) {
       bgoWho = me.id;
-      bgoMarks = new Set();
+      bgoMarks = new Set(); bgoNames = {};
       if (card) {
-        const m = await sb.from('bingo_marks').select('cells').eq('card_id', card.id).eq('user_id', me.id);
+        const m = await sb.from('bingo_marks').select('cells, names').eq('card_id', card.id).eq('user_id', me.id);
         const row = (m.data || [])[(m.data || []).length - 1];
-        if (row) bgoMarks = new Set(row.cells || []);
+        if (row) { bgoMarks = new Set(row.cells || []); bgoNames = { ...(row.names || {}) }; }
       }
     }
     bgoCard = card; bgoReady = true;
     bgoPaint();
   };
+  // Namen beim Ankreuzen
+  let bgoAsk = null;
+  const bgoAskName = (i, btn) => {
+    const c = bgoCard;
+    bgoAsk = { i, btn, card: c.id };
+    $('bgo-name-where').textContent = `Reihe ${Math.floor(i / c.cols) + 1}, Feld ${i % c.cols + 1}`;
+    $('bgo-name-in').value = ''; msg('bgo-name-msg', '');
+    $('bgo-name').hidden = false; $('bgo-name-in').focus();
+  };
+  const bgoAskClose = () => {
+    const a = bgoAsk; bgoAsk = null; $('bgo-name').hidden = true;
+    if (a && a.btn.isConnected) a.btn.focus();
+  };
+  $('bgo-name-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('bgo-name-in').value.trim().replace(/\s+/g, ' ');
+    if (!name) { msg('bgo-name-msg', 'Bitte trag einen Namen ein.'); $('bgo-name-in').focus(); return; }
+    const a = bgoAsk;
+    if (!a || !bgoCard || bgoCard.id !== a.card) { bgoAskClose(); return; }
+    bgoMarks.add(a.i); bgoNames[a.i] = name.slice(0, 30).trim();
+    bgoAskClose(); bgoPaint(); bgoSave();
+  });
+  $('bgo-name-no').addEventListener('click', bgoAskClose);
+  $('bgo-name').addEventListener('click', e => { if (e.target === $('bgo-name')) bgoAskClose(); });
+  $('bgo-name').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); bgoAskClose(); } });
+  $('bgo-need').addEventListener('change', async e => {
+    if (!bgoCard) return;
+    const on = e.target.checked;
+    const { error } = await sb.from('bingo_cards').update({ need_names: on }).eq('id', bgoCard.id);
+    if (error) { e.target.checked = !on; msg('bgo-msg', 'Das hat nicht geklappt: ' + errText(error)); return; }
+    bgoCard.need_names = on;
+    msg('bgo-msg', on ? 'Ab jetzt muss man beim Ankreuzen einen Namen eintragen.' : 'Ankreuzen geht jetzt wieder ohne Namen.', true);
+    bgoPaint();
+  });
   const openBingo = () => {
     bgoPaint();
     bgoLoad();
@@ -4557,7 +4622,7 @@ body.dz-open{overflow:hidden}
     if (bgoCh) { sb.removeChannel(bgoCh); bgoCh = null; }
     clearTimeout(bgoSaveT);
     if (bgoDraft && bgoDraft.isNew) URL.revokeObjectURL(bgoDraft.url);
-    bgoCard = null; bgoMarks = new Set(); bgoDraft = null; bgoSure = false; bgoReady = false;
+    bgoCard = null; bgoMarks = new Set(); bgoNames = {}; bgoDraft = null; bgoSure = false; bgoReady = false; bgoAsk = null; $('bgo-name').hidden = true;
     $('bgo-board').replaceChildren(); $('bgo-stat').replaceChildren(); msg('bgo-msg', '');
   };
 
