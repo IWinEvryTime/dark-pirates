@@ -624,6 +624,7 @@ footer{padding:22px 0 8px;text-align:center}
 #fun-tabs,#shop-kinds{display:flex;flex-wrap:wrap;gap:6px}
 #fun-tabs .sm.on,#shop-kinds .sm.on{border-color:var(--red);background:rgba(200,16,46,.25);color:var(--ink)}
 /* Foto-Bingo */
+.ct-h{margin:0 0 8px}
 #bgo-lead,.bgo-acts,.bgo-nums{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 #bgo-lead[hidden],#bgo-edit[hidden],#bgo-lead [hidden]{display:none}
 .bgo-file{position:relative;cursor:pointer;display:inline-flex;align-items:center}
@@ -1266,6 +1267,7 @@ body.dz-open{overflow:hidden}
         <button class="tab" id="nav-horses" type="button">Pferdeliste</button>
         <button class="tab" id="nav-club" type="button">⭐ Club</button>
         <button class="tab" id="nav-fun" type="button">🎮 Freizeit</button>
+        <button class="tab" id="nav-ct" type="button">🎯 CT-Freizeit</button>
         <button class="tab" id="nav-pc" type="button">💬 Chat<span class="dot" id="nav-pc-dot" hidden></span></button>
         <button class="tab dz-tab" id="nav-dz" type="button">🐎 Dressur</button>
         <button class="tab" id="nav-lead" type="button" hidden>Leitung<span class="dot" id="nav-lead-dot" hidden></span></button>
@@ -1392,74 +1394,7 @@ body.dz-open{overflow:hidden}
             <button class="sm on" type="button" data-t="spiele">🎮 Minispiele</button>
             <button class="sm" type="button" data-t="shop">🛒 Dublonen-Shop</button>
             <button class="sm" type="button" data-t="reich">💰 Reichste Piraten</button>
-            <button class="sm" type="button" data-t="bingo">🎯 Bingo</button>
           </div>
-        </div>
-        <div id="fun-p-bingo" hidden>
-          <p class="note">Tippe auf ein Feld vom Bingo-Foto, um es durchzukreuzen. Nochmal tippen nimmt das Kreuz wieder weg. Deine Kreuze siehst nur du.</p>
-          <div id="bgo-lead" hidden>
-            <label class="sm bgo-file">📷 Neues Bingo-Foto<input type="file" id="bgo-file" accept="image/png,image/jpeg,image/webp"></label>
-            <button class="sm" type="button" id="bgo-grid">📐 Raster anpassen</button>
-            <button class="sm" type="button" id="bgo-del">🗑️ Foto löschen</button>
-            <label class="sm bgo-sw"><input type="checkbox" id="bgo-need"> ✍️ Namen beim Ankreuzen</label>
-            <button class="sm" type="button" id="bgo-restart">↺ Bingo neu starten</button>
-          </div>
-          <div id="bgo-pop" class="bgo-pop" hidden role="alertdialog" aria-modal="true" aria-labelledby="bgo-pop-h" aria-describedby="bgo-pop-t">
-            <div class="bgo-pop-box">
-              <div class="bgo-pop-ic" aria-hidden="true">🏆</div>
-              <h3 id="bgo-pop-h">Herzlichen Glückwunsch!</h3>
-              <p id="bgo-pop-t"></p>
-              <div id="bgo-pop-board"></div>
-              <button class="go" type="button" id="bgo-pop-ok">Juhu! 🎉</button>
-            </div>
-          </div>
-          <div id="bgo-view" class="bgo-view" hidden role="dialog" aria-modal="true" aria-labelledby="bgo-view-h">
-            <div class="bgo-view-box">
-              <h3 id="bgo-view-h">Bingo</h3>
-              <p class="bgo-view-st" id="bgo-view-st"></p>
-              <div id="bgo-view-board"></div>
-              <p class="msg" id="bgo-view-msg" role="status"></p>
-              <div class="bgo-acts">
-                <button class="go sm" type="button" id="bgo-view-ok">✅ Als richtig bestätigen</button>
-                <button class="sm" type="button" id="bgo-view-fix">✏️ Fehler korrigieren</button>
-                <button class="go sm" type="button" id="bgo-view-save" hidden>💾 Korrektur speichern</button>
-                <button class="sm" type="button" id="bgo-view-cancel" hidden>Abbrechen</button>
-                <button class="sm" type="button" id="bgo-view-x">Schließen</button>
-              </div>
-            </div>
-          </div>
-          <div id="bgo-name" class="bgo-name" hidden role="dialog" aria-modal="true" aria-labelledby="bgo-name-h">
-            <form class="bgo-name-box" id="bgo-name-form">
-              <h3 id="bgo-name-h">Welcher Name gehört zu diesem Feld?</h3>
-              <p class="note" id="bgo-name-where"></p>
-              <input type="text" id="bgo-name-in" maxlength="30" autocomplete="off" placeholder="Name eintragen" required>
-              <p class="msg" id="bgo-name-msg" role="status"></p>
-              <div class="bgo-acts">
-                <button class="sm" type="button" id="bgo-name-no">Abbrechen</button>
-                <button class="go sm" type="submit">✕ Ankreuzen</button>
-              </div>
-            </form>
-          </div>
-          <div id="bgo-edit" hidden>
-            <p class="note">Leg fest, wie viele Felder das Bingo hat, und schieb das Raster so, dass es genau auf den Feldern im Foto liegt.</p>
-            <div class="bgo-nums">
-              <label>Reihen <input type="number" id="bgo-rows" min="1" max="10" value="5"></label>
-              <label>Spalten <input type="number" id="bgo-cols" min="1" max="10" value="5"></label>
-            </div>
-            <div class="bgo-sliders">
-              <label>Abstand oben <input type="range" id="bgo-pt" min="0" max="60" step="0.5" value="0"></label>
-              <label>Abstand unten <input type="range" id="bgo-pb" min="0" max="60" step="0.5" value="0"></label>
-              <label>Abstand links <input type="range" id="bgo-pl" min="0" max="60" step="0.5" value="0"></label>
-              <label>Abstand rechts <input type="range" id="bgo-pr" min="0" max="60" step="0.5" value="0"></label>
-            </div>
-            <div class="bgo-acts">
-              <button class="sm" type="button" id="bgo-no">Abbrechen</button>
-              <button class="go sm" type="button" id="bgo-ok">Speichern</button>
-            </div>
-          </div>
-          <p class="msg" id="bgo-msg" role="status"></p>
-          <div id="bgo-board"></div>
-          <div id="bgo-stat" aria-live="polite"></div>
         </div>
         <div id="fun-p-spiele">
           <p class="note">Spiel Minispiele und verdiene Piraten-Dublonen. Pro Spiel gibt es höchstens 120 Dublonen am Tag. Die Spiel-Ranglisten starten jeden Sonntag um 0 Uhr neu.</p>
@@ -1481,6 +1416,76 @@ body.dz-open{overflow:hidden}
           <p class="msg" id="shop-msg" role="status"></p>
           <div id="shop-list"></div>
         </div>
+      </div>
+
+      <div id="v-ct" hidden>
+        <h3 class="ct-h">🎯 CT-Freizeit · Bingo</h3>
+          <div id="fun-p-bingo">
+            <p class="note">Tippe auf ein Feld vom Bingo-Foto, um es durchzukreuzen. Nochmal tippen nimmt das Kreuz wieder weg. Deine Kreuze siehst nur du.</p>
+            <div id="bgo-lead" hidden>
+              <label class="sm bgo-file">📷 Neues Bingo-Foto<input type="file" id="bgo-file" accept="image/png,image/jpeg,image/webp"></label>
+              <button class="sm" type="button" id="bgo-grid">📐 Raster anpassen</button>
+              <button class="sm" type="button" id="bgo-del">🗑️ Foto löschen</button>
+              <label class="sm bgo-sw"><input type="checkbox" id="bgo-need"> ✍️ Namen beim Ankreuzen</label>
+              <button class="sm" type="button" id="bgo-restart">↺ Bingo neu starten</button>
+            </div>
+            <div id="bgo-pop" class="bgo-pop" hidden role="alertdialog" aria-modal="true" aria-labelledby="bgo-pop-h" aria-describedby="bgo-pop-t">
+              <div class="bgo-pop-box">
+                <div class="bgo-pop-ic" aria-hidden="true">🏆</div>
+                <h3 id="bgo-pop-h">Herzlichen Glückwunsch!</h3>
+                <p id="bgo-pop-t"></p>
+                <div id="bgo-pop-board"></div>
+                <button class="go" type="button" id="bgo-pop-ok">Juhu! 🎉</button>
+              </div>
+            </div>
+            <div id="bgo-view" class="bgo-view" hidden role="dialog" aria-modal="true" aria-labelledby="bgo-view-h">
+              <div class="bgo-view-box">
+                <h3 id="bgo-view-h">Bingo</h3>
+                <p class="bgo-view-st" id="bgo-view-st"></p>
+                <div id="bgo-view-board"></div>
+                <p class="msg" id="bgo-view-msg" role="status"></p>
+                <div class="bgo-acts">
+                  <button class="go sm" type="button" id="bgo-view-ok">✅ Als richtig bestätigen</button>
+                  <button class="sm" type="button" id="bgo-view-fix">✏️ Fehler korrigieren</button>
+                  <button class="go sm" type="button" id="bgo-view-save" hidden>💾 Korrektur speichern</button>
+                  <button class="sm" type="button" id="bgo-view-cancel" hidden>Abbrechen</button>
+                  <button class="sm" type="button" id="bgo-view-x">Schließen</button>
+                </div>
+              </div>
+            </div>
+            <div id="bgo-name" class="bgo-name" hidden role="dialog" aria-modal="true" aria-labelledby="bgo-name-h">
+              <form class="bgo-name-box" id="bgo-name-form">
+                <h3 id="bgo-name-h">Welcher Name gehört zu diesem Feld?</h3>
+                <p class="note" id="bgo-name-where"></p>
+                <input type="text" id="bgo-name-in" maxlength="30" autocomplete="off" placeholder="Name eintragen" required>
+                <p class="msg" id="bgo-name-msg" role="status"></p>
+                <div class="bgo-acts">
+                  <button class="sm" type="button" id="bgo-name-no">Abbrechen</button>
+                  <button class="go sm" type="submit">✕ Ankreuzen</button>
+                </div>
+              </form>
+            </div>
+            <div id="bgo-edit" hidden>
+              <p class="note">Leg fest, wie viele Felder das Bingo hat, und schieb das Raster so, dass es genau auf den Feldern im Foto liegt.</p>
+              <div class="bgo-nums">
+                <label>Reihen <input type="number" id="bgo-rows" min="1" max="10" value="5"></label>
+                <label>Spalten <input type="number" id="bgo-cols" min="1" max="10" value="5"></label>
+              </div>
+              <div class="bgo-sliders">
+                <label>Abstand oben <input type="range" id="bgo-pt" min="0" max="60" step="0.5" value="0"></label>
+                <label>Abstand unten <input type="range" id="bgo-pb" min="0" max="60" step="0.5" value="0"></label>
+                <label>Abstand links <input type="range" id="bgo-pl" min="0" max="60" step="0.5" value="0"></label>
+                <label>Abstand rechts <input type="range" id="bgo-pr" min="0" max="60" step="0.5" value="0"></label>
+              </div>
+              <div class="bgo-acts">
+                <button class="sm" type="button" id="bgo-no">Abbrechen</button>
+                <button class="go sm" type="button" id="bgo-ok">Speichern</button>
+              </div>
+            </div>
+            <p class="msg" id="bgo-msg" role="status"></p>
+            <div id="bgo-board"></div>
+            <div id="bgo-stat" aria-live="polite"></div>
+          </div>
       </div>
 
       <div id="v-lead" hidden>
@@ -1977,6 +1982,9 @@ body.dz-open{overflow:hidden}
     $('v-fun').hidden = v !== 'fun';
     $('nav-fun').classList.toggle('on', v === 'fun');
     if (v === 'fun') renderFun();
+    $('v-ct').hidden = v !== 'ct';
+    $('nav-ct').classList.toggle('on', v === 'ct');
+    if (v === 'ct') openBingo();
     $('nav-club').classList.toggle('on', v === 'club');
     $('nav-horses').classList.toggle('on', v === 'horses');
     $('nav-crew').classList.toggle('on', v === 'crew');
@@ -1993,6 +2001,7 @@ body.dz-open{overflow:hidden}
   $('nav-crew').addEventListener('click', () => showView('crew'));
   $('nav-club').addEventListener('click', () => showView('club'));
   $('nav-fun').addEventListener('click', () => showView('fun'));
+  $('nav-ct').addEventListener('click', () => showView('ct'));
 
   const fillOrte = () => {
     const orte = [...new Set(horses.flatMap(h => String(h.ort || '').split(',').map(norm)).filter(Boolean))]
@@ -4406,9 +4415,8 @@ body.dz-open{overflow:hidden}
     $('fun-p-spiele').hidden = funTab !== 'spiele';
     $('fun-p-shop').hidden = funTab !== 'shop';
     $('fun-p-reich').hidden = funTab !== 'reich';
-    $('fun-p-bingo').hidden = funTab !== 'bingo';
     document.querySelectorAll('#fun-tabs .sm').forEach(b => b.classList.toggle('on', b.dataset.t === funTab));
-    if (funTab === 'spiele') renderGames(); else if (funTab === 'reich') renderRich(); else if (funTab === 'bingo') openBingo(); else renderShop();
+    if (funTab === 'spiele') renderGames(); else if (funTab === 'reich') renderRich(); else renderShop();
   };
   document.querySelectorAll('#fun-tabs .sm').forEach(b => b.addEventListener('click', () => { funTab = b.dataset.t; msg('shop-msg', ''); renderFun(); }));
   document.querySelectorAll('#shop-kinds .sm').forEach(b => b.addEventListener('click', () => { shopKind = b.dataset.k; msg('shop-msg', ''); renderShop(); }));
