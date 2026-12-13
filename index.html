@@ -623,6 +623,29 @@ footer{padding:22px 0 8px;text-align:center}
 .purse small{font:500 13px Manrope,sans-serif;color:var(--mute)}
 #fun-tabs,#shop-kinds{display:flex;flex-wrap:wrap;gap:6px}
 #fun-tabs .sm.on,#shop-kinds .sm.on{border-color:var(--red);background:rgba(200,16,46,.25);color:var(--ink)}
+/* Foto-Bingo */
+#bgo-lead,.bgo-acts,.bgo-nums{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#bgo-lead[hidden],#bgo-edit[hidden],#bgo-lead [hidden]{display:none}
+.bgo-file{position:relative;cursor:pointer;display:inline-flex;align-items:center}
+.bgo-file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.bgo-file:focus-within{outline:2px solid var(--red);outline-offset:2px}
+#bgo-edit{padding:12px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(200,16,46,.4);background:rgba(200,16,46,.08)}
+.bgo-nums label{display:flex;align-items:center;gap:6px;font-weight:700}
+.bgo-nums input{width:64px}
+.bgo-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 16px;margin-bottom:10px}
+.bgo-sliders label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--mute)}
+.bgo-sliders input{width:100%;accent-color:var(--red)}
+.bgo-wrap{position:relative;max-width:760px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid rgba(200,16,46,.45);box-shadow:0 8px 30px rgba(0,0,0,.45);background:#000;line-height:0}
+.bgo-wrap img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.bgo-grid{position:absolute;display:grid}
+.bgo-cell{border:0;margin:0;padding:0;background:transparent;cursor:pointer;position:relative;outline-offset:-3px;transition:background .15s}
+.bgo-cell:hover{background:rgba(255,255,255,.1)}
+.bgo-cell:focus-visible{outline:3px solid #ffd36b}
+.bgo-cell.on{background:linear-gradient(to top right,transparent calc(50% - 3px),rgba(200,16,46,.95) calc(50% - 3px),rgba(200,16,46,.95) calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(to bottom right,transparent calc(50% - 3px),rgba(200,16,46,.95) calc(50% - 3px),rgba(200,16,46,.95) calc(50% + 3px),transparent calc(50% + 3px)),rgba(0,0,0,.35)}
+.bgo-grid.edit .bgo-cell{cursor:default;box-shadow:inset 0 0 0 1px rgba(255,211,107,.9);background:rgba(255,211,107,.08)}
+#bgo-stat{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:12px;text-align:center}
+.bgo-win{display:block;width:100%;font:400 34px/1.1 "Pirata One",serif;color:#ffd36b;text-shadow:0 0 18px rgba(255,211,107,.45)}
+.bgo-empty{padding:30px 16px;text-align:center;border:1px dashed rgba(200,16,46,.45);border-radius:12px;color:var(--mute)}
 #fun-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .gcard{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;background:linear-gradient(160deg,rgba(200,16,46,.14),rgba(255,255,255,.03));border:1px solid rgba(200,16,46,.35)}
 .gcard .gh{display:flex;align-items:center;gap:10px}
@@ -1329,7 +1352,36 @@ body.dz-open{overflow:hidden}
             <button class="sm on" type="button" data-t="spiele">🎮 Minispiele</button>
             <button class="sm" type="button" data-t="shop">🛒 Dublonen-Shop</button>
             <button class="sm" type="button" data-t="reich">💰 Reichste Piraten</button>
+            <button class="sm" type="button" data-t="bingo">🎯 Bingo</button>
           </div>
+        </div>
+        <div id="fun-p-bingo" hidden>
+          <p class="note">Tippe auf ein Feld vom Bingo-Foto, um es durchzukreuzen. Nochmal tippen nimmt das Kreuz wieder weg. Deine Kreuze siehst nur du.</p>
+          <div id="bgo-lead" hidden>
+            <label class="sm bgo-file">📷 Neues Bingo-Foto<input type="file" id="bgo-file" accept="image/png,image/jpeg,image/webp"></label>
+            <button class="sm" type="button" id="bgo-grid">📐 Raster anpassen</button>
+            <button class="sm" type="button" id="bgo-del">🗑️ Foto löschen</button>
+          </div>
+          <div id="bgo-edit" hidden>
+            <p class="note">Leg fest, wie viele Felder das Bingo hat, und schieb das Raster so, dass es genau auf den Feldern im Foto liegt.</p>
+            <div class="bgo-nums">
+              <label>Reihen <input type="number" id="bgo-rows" min="1" max="10" value="5"></label>
+              <label>Spalten <input type="number" id="bgo-cols" min="1" max="10" value="5"></label>
+            </div>
+            <div class="bgo-sliders">
+              <label>Abstand oben <input type="range" id="bgo-pt" min="0" max="60" step="0.5" value="0"></label>
+              <label>Abstand unten <input type="range" id="bgo-pb" min="0" max="60" step="0.5" value="0"></label>
+              <label>Abstand links <input type="range" id="bgo-pl" min="0" max="60" step="0.5" value="0"></label>
+              <label>Abstand rechts <input type="range" id="bgo-pr" min="0" max="60" step="0.5" value="0"></label>
+            </div>
+            <div class="bgo-acts">
+              <button class="sm" type="button" id="bgo-no">Abbrechen</button>
+              <button class="go sm" type="button" id="bgo-ok">Speichern</button>
+            </div>
+          </div>
+          <p class="msg" id="bgo-msg" role="status"></p>
+          <div id="bgo-board"></div>
+          <div id="bgo-stat" aria-live="polite"></div>
         </div>
         <div id="fun-p-spiele">
           <p class="note">Spiel Minispiele und verdiene Piraten-Dublonen. Pro Spiel gibt es höchstens 120 Dublonen am Tag. Die Spiel-Ranglisten starten jeden Sonntag um 0 Uhr neu.</p>
@@ -4276,8 +4328,9 @@ body.dz-open{overflow:hidden}
     $('fun-p-spiele').hidden = funTab !== 'spiele';
     $('fun-p-shop').hidden = funTab !== 'shop';
     $('fun-p-reich').hidden = funTab !== 'reich';
+    $('fun-p-bingo').hidden = funTab !== 'bingo';
     document.querySelectorAll('#fun-tabs .sm').forEach(b => b.classList.toggle('on', b.dataset.t === funTab));
-    if (funTab === 'spiele') renderGames(); else if (funTab === 'reich') renderRich(); else renderShop();
+    if (funTab === 'spiele') renderGames(); else if (funTab === 'reich') renderRich(); else if (funTab === 'bingo') openBingo(); else renderShop();
   };
   document.querySelectorAll('#fun-tabs .sm').forEach(b => b.addEventListener('click', () => { funTab = b.dataset.t; msg('shop-msg', ''); renderFun(); }));
   document.querySelectorAll('#shop-kinds .sm').forEach(b => b.addEventListener('click', () => { shopKind = b.dataset.k; msg('shop-msg', ''); renderShop(); }));
@@ -4308,7 +4361,208 @@ body.dz-open{overflow:hidden}
     }
     return data;
   };
+  // ===================== Foto-Bingo =====================
+  let bgoCard = null, bgoMarks = new Set(), bgoWho = null, bgoCh = null, bgoDraft = null, bgoSure = false, bgoSaveT = null, bgoBusy = false, bgoReady = false;
+  const bgoLead = () => !!me && LEAD.includes(me.role);
+  const bgoUrl = p => sb.storage.from('bingo').getPublicUrl(p).data.publicUrl;
+  const BGO_PADS = [['pad_top', 'bgo-pt'], ['pad_bottom', 'bgo-pb'], ['pad_left', 'bgo-pl'], ['pad_right', 'bgo-pr']];
+  const bgoLines = c => {
+    const R = c.rows, C = c.cols, on = (r, s) => bgoMarks.has(r * C + s);
+    let n = 0;
+    for (let r = 0; r < R; r++) if ([...Array(C).keys()].every(s => on(r, s))) n++;
+    for (let s = 0; s < C; s++) if ([...Array(R).keys()].every(r => on(r, s))) n++;
+    if (R === C && R > 1) {
+      if ([...Array(R).keys()].every(i => on(i, i))) n++;
+      if ([...Array(R).keys()].every(i => on(i, R - 1 - i))) n++;
+    }
+    return n;
+  };
+  const bgoStat = () => {
+    const box = $('bgo-stat'), c = bgoCard;
+    if (!c || bgoDraft) { box.replaceChildren(); return; }
+    const total = c.rows * c.cols, n = [...bgoMarks].filter(i => i < total).length, lines = bgoLines(c);
+    const parts = [];
+    if (lines) parts.push(el('b', 'bgo-win', lines === 1 ? '🎉 BINGO! 🎉' : `🎉 BINGO! ${lines} Reihen 🎉`));
+    parts.push(el('span', '', `${n} von ${total} Feldern angekreuzt`));
+    if (n) {
+      const rs = el('button', 'sm', '↺ Meine Kreuze löschen'); rs.type = 'button';
+      rs.addEventListener('click', () => { bgoMarks = new Set(); bgoPaint(); bgoSave(); });
+      parts.push(rs);
+    }
+    box.replaceChildren(...parts);
+  };
+  const bgoPlace = (grid, c) => {
+    grid.style.top = c.pad_top + '%'; grid.style.bottom = c.pad_bottom + '%';
+    grid.style.left = c.pad_left + '%'; grid.style.right = c.pad_right + '%';
+    grid.style.gridTemplateRows = `repeat(${c.rows},1fr)`; grid.style.gridTemplateColumns = `repeat(${c.cols},1fr)`;
+  };
+  const bgoPaint = () => {
+    const board = $('bgo-board'), edit = !!bgoDraft, c = bgoDraft || bgoCard;
+    $('bgo-lead').hidden = !bgoLead() || edit;
+    $('bgo-edit').hidden = !edit;
+    $('bgo-grid').hidden = $('bgo-del').hidden = !bgoCard;
+    $('bgo-del').textContent = bgoSure ? '⚠️ Wirklich löschen?' : '🗑️ Foto löschen';
+    if (!bgoReady && !edit) { board.replaceChildren(el('p', 'note', 'Lade Bingo …')); bgoStat(); return; }
+    if (!c) {
+      board.replaceChildren(el('p', 'bgo-empty', bgoLead() ? 'Gerade gibt es kein Bingo. Lade oben ein Bingo-Foto hoch.' : 'Gerade gibt es kein Bingo. Schau später nochmal vorbei!'));
+      bgoStat(); return;
+    }
+    const src = edit ? c.url : bgoUrl(c.image_path);
+    let wrap = board.querySelector('.bgo-wrap'), img, grid;
+    if (wrap) { img = wrap.querySelector('img'); grid = wrap.querySelector('.bgo-grid'); }
+    else {
+      wrap = el('div', 'bgo-wrap'); img = el('img'); grid = el('div', 'bgo-grid');
+      img.alt = 'Bingo-Foto'; wrap.append(img, grid); board.replaceChildren(wrap);
+    }
+    if (img.getAttribute('src') !== src) img.src = src;
+    bgoPlace(grid, c);
+    grid.classList.toggle('edit', edit);
+    const total = c.rows * c.cols;
+    if (grid.children.length !== total) {
+      grid.replaceChildren(...Array.from({ length: total }, (_, i) => {
+        const b = el('button', 'bgo-cell'); b.type = 'button'; b.dataset.i = i;
+        b.setAttribute('aria-label', `Reihe ${Math.floor(i / c.cols) + 1}, Feld ${i % c.cols + 1}`);
+        b.addEventListener('click', () => {
+          if (bgoDraft) return;
+          bgoMarks.has(i) ? bgoMarks.delete(i) : bgoMarks.add(i);
+          bgoPaint(); bgoSave();
+        });
+        return b;
+      }));
+    }
+    [...grid.children].forEach((b, i) => {
+      const on = !edit && bgoMarks.has(i);
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = edit;
+      b.setAttribute('aria-label', `Reihe ${Math.floor(i / c.cols) + 1}, Feld ${i % c.cols + 1}`);
+    });
+    bgoStat();
+  };
+  const bgoSave = () => {
+    clearTimeout(bgoSaveT);
+    const card = bgoCard; if (!card) return;
+    bgoSaveT = setTimeout(async () => {
+      const { error } = await sb.from('bingo_marks').upsert({ card_id: card.id, user_id: me.id, cells: [...bgoMarks].sort((a, b) => a - b), updated_at: new Date().toISOString() }, { onConflict: 'card_id,user_id' });
+      if (error) msg('bgo-msg', 'Dein Kreuz konnte nicht gespeichert werden: ' + errText(error));
+    }, 400);
+  };
+  const bgoLoad = async () => {
+    const { data, error } = await sb.from('bingo_cards').select('*').order('id', { ascending: false }).limit(1);
+    if (error) { msg('bgo-msg', errText(error)); bgoReady = true; bgoPaint(); return; }
+    const card = (data || []).slice().sort((a, b) => b.id - a.id)[0] || null;
+    if (!card || !bgoCard || card.id !== bgoCard.id || bgoWho !== me.id) {
+      bgoWho = me.id;
+      bgoMarks = new Set();
+      if (card) {
+        const m = await sb.from('bingo_marks').select('cells').eq('card_id', card.id).eq('user_id', me.id);
+        const row = (m.data || [])[(m.data || []).length - 1];
+        if (row) bgoMarks = new Set(row.cells || []);
+      }
+    }
+    bgoCard = card; bgoReady = true;
+    bgoPaint();
+  };
+  const openBingo = () => {
+    bgoPaint();
+    bgoLoad();
+    if (!bgoCh) bgoCh = sb.channel('bingo').on('postgres_changes', { event: '*', schema: 'public', table: 'bingo_cards' }, () => bgoLoad()).subscribe();
+  };
+  const bgoFill = c => {
+    $('bgo-rows').value = c.rows; $('bgo-cols').value = c.cols;
+    BGO_PADS.forEach(([k, id]) => { $(id).value = c[k]; });
+  };
+  const bgoShrink = img => new Promise(res => {
+    const max = 1800, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    cv.toBlob(b => b && b.type === 'image/webp' ? res(b) : cv.toBlob(res, 'image/jpeg', .9), 'image/webp', .9);
+  });
+  $('bgo-file').addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    msg('bgo-msg', '');
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { msg('bgo-msg', 'Bitte ein Foto als JPG, PNG oder WEBP auswählen.'); return; }
+    if (file.size > 25 * 1048576) { msg('bgo-msg', 'Das Foto ist zu groß (höchstens 25 MB).'); return; }
+    try {
+      const { img, url } = await loadImage(file);
+      const blob = await bgoShrink(img);
+      URL.revokeObjectURL(url);
+      bgoDraft = { isNew: true, blob, url: URL.createObjectURL(blob), rows: 5, cols: 5, pad_top: 0, pad_bottom: 0, pad_left: 0, pad_right: 0 };
+      bgoSure = false; bgoFill(bgoDraft); bgoPaint();
+      $('bgo-rows').focus();
+    } catch { msg('bgo-msg', 'Das Foto konnte nicht geöffnet werden.'); }
+  });
+  $('bgo-grid').addEventListener('click', () => {
+    if (!bgoCard) return;
+    bgoDraft = { ...bgoCard, url: bgoUrl(bgoCard.image_path) };
+    bgoSure = false; msg('bgo-msg', ''); bgoFill(bgoDraft); bgoPaint(); $('bgo-rows').focus();
+  });
+  const bgoInput = () => {
+    if (!bgoDraft) return;
+    const n = (id, lo, hi) => Math.min(hi, Math.max(lo, Math.round(+$(id).value) || lo));
+    bgoDraft.rows = n('bgo-rows', 1, 10); bgoDraft.cols = n('bgo-cols', 1, 10);
+    BGO_PADS.forEach(([k, id]) => { bgoDraft[k] = +$(id).value; });
+    if (bgoDraft.pad_top + bgoDraft.pad_bottom > 90) bgoDraft.pad_bottom = 90 - bgoDraft.pad_top;
+    if (bgoDraft.pad_left + bgoDraft.pad_right > 90) bgoDraft.pad_right = 90 - bgoDraft.pad_left;
+    bgoPaint();
+  };
+  ['bgo-rows', 'bgo-cols', ...BGO_PADS.map(p => p[1])].forEach(id => $(id).addEventListener('input', bgoInput));
+  const bgoEndEdit = () => {
+    if (bgoDraft && bgoDraft.isNew) URL.revokeObjectURL(bgoDraft.url);
+    bgoDraft = null; bgoPaint();
+  };
+  $('bgo-no').addEventListener('click', () => { msg('bgo-msg', ''); bgoEndEdit(); });
+  $('bgo-ok').addEventListener('click', async () => {
+    if (!bgoDraft || bgoBusy) return;
+    bgoInput();
+    const d = bgoDraft, grid = { rows: d.rows, cols: d.cols, pad_top: d.pad_top, pad_bottom: d.pad_bottom, pad_left: d.pad_left, pad_right: d.pad_right };
+    bgoBusy = true; $('bgo-ok').disabled = true; msg('bgo-msg', d.isNew ? 'Foto wird hochgeladen …' : 'Wird gespeichert …', true);
+    try {
+      if (d.isNew) {
+        const path = `bingo-${Date.now()}.${d.blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
+        const up = await sb.storage.from('bingo').upload(path, d.blob, { contentType: d.blob.type, upsert: false });
+        if (up.error) throw up.error;
+        const ins = await sb.from('bingo_cards').insert({ image_path: path, ...grid }).select().single();
+        if (ins.error) { await sb.storage.from('bingo').remove([path]); throw ins.error; }
+        const old = await sb.from('bingo_cards').select('id, image_path').neq('id', ins.data.id);
+        const olds = old.data || [];
+        if (olds.length) {
+          await sb.from('bingo_cards').delete().in('id', olds.map(o => o.id));
+          await sb.storage.from('bingo').remove(olds.map(o => o.image_path));
+        }
+        msg('bgo-msg', 'Das neue Bingo ist da! Alle können jetzt ankreuzen.', true);
+      } else {
+        const { error } = await sb.from('bingo_cards').update(grid).eq('id', d.id);
+        if (error) throw error;
+        msg('bgo-msg', 'Raster gespeichert.', true);
+      }
+      bgoEndEdit();
+      await bgoLoad();
+    } catch (err) {
+      msg('bgo-msg', 'Das hat nicht geklappt: ' + errText(err));
+    } finally { bgoBusy = false; $('bgo-ok').disabled = false; }
+  });
+  $('bgo-del').addEventListener('click', async () => {
+    if (!bgoCard || bgoBusy) return;
+    if (!bgoSure) { bgoSure = true; bgoPaint(); later('bgo-sure', () => { bgoSure = false; bgoPaint(); }, 4000); return; }
+    bgoSure = false; bgoBusy = true;
+    const c = bgoCard;
+    const { error } = await sb.from('bingo_cards').delete().eq('id', c.id);
+    if (error) msg('bgo-msg', 'Löschen hat nicht geklappt: ' + errText(error));
+    else { await sb.storage.from('bingo').remove([c.image_path]); msg('bgo-msg', 'Das Bingo-Foto ist gelöscht.', true); }
+    bgoBusy = false;
+    await bgoLoad();
+  });
+  const stopBingo = () => {
+    if (bgoCh) { sb.removeChannel(bgoCh); bgoCh = null; }
+    clearTimeout(bgoSaveT);
+    if (bgoDraft && bgoDraft.isNew) URL.revokeObjectURL(bgoDraft.url);
+    bgoCard = null; bgoMarks = new Set(); bgoDraft = null; bgoSure = false; bgoReady = false;
+    $('bgo-board').replaceChildren(); $('bgo-stat').replaceChildren(); msg('bgo-msg', '');
+  };
+
   const stopFun = () => {
+    stopBingo();
     if (funCh) { sb.removeChannel(funCh); funCh = null; }
     if (gameStop) { gameStop(); gameStop = null; }
     $('game-dlg').hidden = true;
