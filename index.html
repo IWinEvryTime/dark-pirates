@@ -646,7 +646,7 @@ footer{padding:22px 0 8px;text-align:center}
 .bgo-sw{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .bgo-sw input{accent-color:var(--red);width:16px;height:16px;margin:0}
 .bgo-sw:has(input:checked){border-color:var(--red);background:rgba(200,16,46,.25);color:var(--ink)}
-.bgo-name{position:fixed;inset:0;z-index:260;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6)}
+.bgo-name{position:fixed;inset:0;z-index:460;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6)}
 .bgo-name[hidden]{display:none}
 .bgo-name-box{width:min(360px,100%);padding:18px;border-radius:14px;background:#1a0c0f;border:1px solid rgba(200,16,46,.55);box-shadow:0 18px 50px rgba(0,0,0,.6)}
 .bgo-name-box h3{margin:0 0 4px;font:400 24px/1.15 "Pirata One",serif}
@@ -661,6 +661,25 @@ footer{padding:22px 0 8px;text-align:center}
 .bgo-pop-ic{font-size:64px;line-height:1}
 .bgo-pop-box h3{margin:8px 0 6px;font:400 34px/1.1 "Pirata One",serif;color:#ffd36b}
 .bgo-pop-box p{margin:0 0 18px;font-size:17px}
+.bgo-pop-box{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto}
+#bgo-pop-board{margin:0 0 16px}
+#bgo-pop-board .note{margin:6px 0 0;font-size:13px}
+.bgo-mini{width:fit-content;max-width:100%;margin:0 auto}
+.bgo-mini img{width:auto;max-width:100%;max-height:min(52vh,460px)}
+.bgo-ro .bgo-cell{cursor:default}
+.bgo-ro .bgo-cell:hover{background:transparent}
+.bgo-ro .bgo-cell.on:hover,.bgo-ro .bgo-cell.on{background:linear-gradient(to top right,transparent calc(50% - 3px),rgba(200,16,46,.95) calc(50% - 3px),rgba(200,16,46,.95) calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(to bottom right,transparent calc(50% - 3px),rgba(200,16,46,.95) calc(50% - 3px),rgba(200,16,46,.95) calc(50% + 3px),transparent calc(50% + 3px)),rgba(0,0,0,.35)}
+.bgo-wn{display:flex;flex-direction:column;gap:2px;flex:1 1 160px}
+.bgo-badge{font-weight:600;font-size:12px;color:var(--mute)}
+.bgo-badge.bestaetigt{color:#7ee2a0}
+.bgo-badge.korrigiert{color:#ffd36b}
+.bgo-view{position:fixed;inset:0;z-index:440;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.65)}
+.bgo-view[hidden]{display:none}
+.bgo-view-box{width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px;border-radius:16px;background:#1a0c0f;border:1px solid rgba(200,16,46,.55);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.bgo-view-box h3{margin:0 0 4px;font:400 28px/1.15 "Pirata One",serif}
+.bgo-view-st{margin:0 0 10px}
+.bgo-view-box .bgo-acts{margin:10px 0 0;justify-content:center}
+.bgo-view-box .bgo-acts [hidden]{display:none}
 @keyframes bgoPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.bgo-pop-box{animation:none}}
 .bgo-grid.edit .bgo-cell{cursor:default;box-shadow:inset 0 0 0 1px rgba(255,211,107,.9);background:rgba(255,211,107,.08)}
@@ -1390,7 +1409,23 @@ body.dz-open{overflow:hidden}
               <div class="bgo-pop-ic" aria-hidden="true">🏆</div>
               <h3 id="bgo-pop-h">Herzlichen Glückwunsch!</h3>
               <p id="bgo-pop-t"></p>
+              <div id="bgo-pop-board"></div>
               <button class="go" type="button" id="bgo-pop-ok">Juhu! 🎉</button>
+            </div>
+          </div>
+          <div id="bgo-view" class="bgo-view" hidden role="dialog" aria-modal="true" aria-labelledby="bgo-view-h">
+            <div class="bgo-view-box">
+              <h3 id="bgo-view-h">Bingo</h3>
+              <p class="bgo-view-st" id="bgo-view-st"></p>
+              <div id="bgo-view-board"></div>
+              <p class="msg" id="bgo-view-msg" role="status"></p>
+              <div class="bgo-acts">
+                <button class="go sm" type="button" id="bgo-view-ok">✅ Als richtig bestätigen</button>
+                <button class="sm" type="button" id="bgo-view-fix">✏️ Fehler korrigieren</button>
+                <button class="go sm" type="button" id="bgo-view-save" hidden>💾 Korrektur speichern</button>
+                <button class="sm" type="button" id="bgo-view-cancel" hidden>Abbrechen</button>
+                <button class="sm" type="button" id="bgo-view-x">Schließen</button>
+              </div>
             </div>
           </div>
           <div id="bgo-name" class="bgo-name" hidden role="dialog" aria-modal="true" aria-labelledby="bgo-name-h">
@@ -4438,7 +4473,13 @@ body.dz-open{overflow:hidden}
       w.append(el('b', '', '🏆 Gewinner'));
       bgoWins.forEach(x => {
         const li = el('li'), who = (x.name || nameOf(x.user_id)) + (x.user_id === me.id ? ' (du)' : '');
-        li.append(el('span', '', '🎉 ' + who));
+        const info = el('span', 'bgo-wn');
+        info.append(el('span', '', '🎉 ' + who), bgoBadge(x));
+        li.append(info);
+        const see = el('button', 'sm', '👁 Bingo ansehen'); see.type = 'button';
+        see.setAttribute('aria-label', 'Bingo ansehen: ' + who);
+        see.addEventListener('click', () => bgoViewOpen(x.id, see));
+        li.append(see);
         if (bgoLead()) {
           const rm = el('button', 'sm', bgoRmSure === x.id ? '⚠️ Wirklich entfernen?' : '✕ Entfernen'); rm.type = 'button';
           rm.setAttribute('aria-label', (bgoRmSure === x.id ? 'Wirklich entfernen: ' : 'Entfernen: ') + who);
@@ -4523,11 +4564,131 @@ body.dz-open{overflow:hidden}
   const bgoLoadWins = async () => {
     const c = bgoCard;
     if (!c) { bgoWins = []; return; }
-    const { data } = await sb.from('bingo_wins').select('id, card_id, user_id, name, created_at').eq('card_id', c.id);
+    const { data } = await sb.from('bingo_wins').select('*').eq('card_id', c.id);
     if (bgoCard !== c) return;
     bgoWins = (data || []).slice().sort((a, b) => a.id - b.id);
     bgoStat();
+    bgoViewSync();
   };
+  const bgoBadge = x => {
+    const t = x.status === 'bestaetigt' ? `✅ Bestätigt${x.checked_name ? ' von ' + x.checked_name : ''}`
+      : x.status === 'korrigiert' ? `✏️ Korrigiert${x.checked_name ? ' von ' + x.checked_name : ''}` : '⏳ Wird von der Leitung geprüft';
+    return el('small', 'bgo-badge ' + (x.status || 'offen'), t);
+  };
+  // Ein Bingo-Feld nur zum Ansehen (oder zum Korrigieren, wenn onCell da ist)
+  const bgoCards = {};
+  const bgoCardOf = async id => {
+    if (bgoCard && bgoCard.id === id) return bgoCard;
+    if (bgoCards[id]) return bgoCards[id];
+    const { data } = await sb.from('bingo_cards').select('*').eq('id', id);
+    const c = (data || [])[0] || null;
+    if (c) bgoCards[id] = c;
+    return c;
+  };
+  const bgoMini = (card, cells, names, onCell) => {
+    const wrap = el('div', 'bgo-wrap bgo-mini' + (onCell ? '' : ' bgo-ro')), img = el('img'), grid = el('div', 'bgo-grid');
+    img.src = bgoUrl(card.image_path); img.alt = 'Bingo-Foto';
+    bgoPlace(grid, card);
+    const on = new Set(cells || []);
+    for (let i = 0; i < card.rows * card.cols; i++) {
+      const lab = `Reihe ${Math.floor(i / card.cols) + 1}, Feld ${i % card.cols + 1}`, nm = on.has(i) ? (names || {})[i] || '' : '';
+      const b = el(onCell ? 'button' : 'span', 'bgo-cell' + (on.has(i) ? ' on' : ''));
+      if (onCell) { b.type = 'button'; b.setAttribute('aria-pressed', on.has(i)); b.addEventListener('click', () => onCell(i, b)); }
+      else b.setAttribute('role', 'img');
+      b.setAttribute('aria-label', lab + (on.has(i) ? ', angekreuzt' : ', frei') + (nm ? ', ' + nm : ''));
+      if (nm) b.append(el('span', 'bgo-nm', nm));
+      grid.append(b);
+    }
+    wrap.append(img, grid);
+    return wrap;
+  };
+  // ----- Gewinner-Bingo ansehen, bestätigen, korrigieren -----
+  let bgoView = null;
+  const bgoViewWin = () => bgoView && bgoWins.find(w => w.id === bgoView.id);
+  const bgoViewPaint = async () => {
+    const v = bgoView; if (!v) return;
+    const w = bgoViewWin() || v.last;
+    const card = w ? await bgoCardOf(w.card_id) : null;
+    if (bgoView !== v) return;
+    const who = w ? (w.name || nameOf(w.user_id)) + (w.user_id === me.id ? ' (du)' : '') : '';
+    $('bgo-view-h').textContent = w ? `Bingo von ${who}` : 'Bingo';
+    const st = $('bgo-view-st'); st.replaceChildren();
+    const box = $('bgo-view-board');
+    const lead = bgoLead();
+    if (!w || v.gone || !card) {
+      st.append(el('span', '', v.gone ? 'Dieser Gewinn ist nicht mehr in der Liste.' : 'Dieses Bingo gibt es nicht mehr.'));
+      box.replaceChildren();
+    } else {
+      st.append(bgoBadge(w));
+      if (v.edit) {
+        st.append(el('span', 'note', ' · Tippe Felder an, um Kreuze zu setzen oder wegzunehmen.'));
+        box.replaceChildren(bgoMini(card, [...v.cells], v.names, (i, b) => {
+          if (v.cells.has(i)) { v.cells.delete(i); delete v.names[i]; bgoViewPaint(); return; }
+          if (card.need_names) {
+            bgoAskName(i, b, { card, marks: v.cells, names: v.names, done: nm => { v.cells.add(i); v.names[i] = nm; bgoViewPaint(); } });
+            return;
+          }
+          v.cells.add(i); bgoViewPaint();
+        }));
+      } else box.replaceChildren(bgoMini(card, w.cells, w.names));
+    }
+    const live = w && !v.gone && card;
+    $('bgo-view-ok').hidden = !lead || !live || v.edit || w.status === 'bestaetigt';
+    $('bgo-view-fix').hidden = !lead || !live || v.edit;
+    $('bgo-view-save').hidden = $('bgo-view-cancel').hidden = !v.edit;
+    $('bgo-view-x').hidden = v.edit;
+  };
+  const bgoViewOpen = (id, back) => {
+    bgoView = { id, back: back || document.activeElement, edit: false, gone: false, last: bgoWins.find(w => w.id === id) || null };
+    msg('bgo-view-msg', '');
+    $('bgo-view').hidden = false;
+    bgoViewPaint().then(() => { if (bgoView) $('bgo-view-x').hidden ? $('bgo-view-cancel').focus() : $('bgo-view-x').focus(); });
+  };
+  const bgoViewClose = () => {
+    const v = bgoView; bgoView = null; $('bgo-view').hidden = true;
+    if (v && v.back && v.back.isConnected) v.back.focus();
+  };
+  const bgoViewSync = () => {
+    if (!bgoView) return;
+    const w = bgoViewWin();
+    if (w) bgoView.last = w; else bgoView.gone = true;
+    if (!bgoView.edit || bgoView.gone) { bgoView.edit = bgoView.edit && !bgoView.gone; bgoViewPaint(); }
+  };
+  document.body.appendChild($('bgo-view'));
+  document.body.appendChild($('bgo-name'));
+  $('bgo-view-x').addEventListener('click', bgoViewClose);
+  $('bgo-view').addEventListener('click', e => { if (e.target === $('bgo-view') && !(bgoView && bgoView.edit)) bgoViewClose(); });
+  $('bgo-view').addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !bgoView) return;
+    e.stopPropagation();
+    if (bgoView.edit) { bgoView.edit = false; msg('bgo-view-msg', ''); bgoViewPaint(); $('bgo-view-fix').focus(); } else bgoViewClose();
+  });
+  $('bgo-view-ok').addEventListener('click', async () => {
+    const w = bgoViewWin(); if (!w) return;
+    const { error } = await sb.rpc('bingo_accept', { w: w.id });
+    if (error) { msg('bgo-view-msg', 'Das hat nicht geklappt: ' + errText(error)); return; }
+    msg('bgo-view-msg', 'Das Bingo ist als richtig bestätigt.', true);
+    await bgoLoadWins();
+    $('bgo-view-x').focus();
+  });
+  $('bgo-view-fix').addEventListener('click', () => {
+    const w = bgoViewWin(); if (!w) return;
+    bgoView.edit = true; bgoView.cells = new Set(w.cells || []); bgoView.names = { ...(w.names || {}) };
+    msg('bgo-view-msg', ''); bgoViewPaint().then(() => { const b = $('bgo-view-board').querySelector('.bgo-cell'); if (b) b.focus(); });
+  });
+  $('bgo-view-cancel').addEventListener('click', () => { bgoView.edit = false; msg('bgo-view-msg', ''); bgoViewPaint().then(() => $('bgo-view-fix').focus()); });
+  $('bgo-view-save').addEventListener('click', async () => {
+    const v = bgoView, w = bgoViewWin(); if (!v || !w) return;
+    const names = {};
+    Object.keys(v.names).forEach(k => { if (v.cells.has(+k)) names[k] = v.names[k]; });
+    const { data, error } = await sb.rpc('bingo_fix', { w: w.id, new_cells: [...v.cells].sort((a, b) => a - b), new_names: names });
+    if (error) { msg('bgo-view-msg', 'Speichern hat nicht geklappt: ' + errText(error)); return; }
+    v.edit = false;
+    if (data === false) { v.gone = true; msg('bgo-view-msg', 'Korrektur gespeichert. Jetzt ist keine Reihe mehr voll, deshalb ist der Gewinn entfernt.', true); }
+    else msg('bgo-view-msg', 'Korrektur gespeichert. Das Bingo zählt weiter als Gewinn.', true);
+    await bgoLoadWins();
+    if (bgoView === v) { bgoViewPaint(); $('bgo-view-x').focus(); }
+  });
   const bgoCheckWin = async () => {
     const c = bgoCard;
     if (!c || bgoClaiming || !bgoLines(c) || bgoWins.some(w => w.user_id === me.id)) return;
@@ -4555,6 +4716,11 @@ body.dz-open{overflow:hidden}
     if (!w) { $('bgo-pop').hidden = true; return; }
     const self = w.user_id === me.id, who = w.name || nameOf(w.user_id);
     $('bgo-pop-t').textContent = self ? 'Du hast beim Bingo gewonnen! 🎉' : `${who} hat beim Bingo gewonnen! 🎉`;
+    const box = $('bgo-pop-board'); box.replaceChildren();
+    bgoCardOf(w.card_id).then(card => {
+      if (bgoPopQ[0] !== w || !card) return;
+      box.replaceChildren(bgoMini(card, w.cells, w.names), el('p', 'note', 'So sieht das Gewinner-Bingo aus. Die Leitung prüft es noch.'));
+    });
     bgoPopBack = bgoPopBack || document.activeElement;
     $('bgo-pop').hidden = false; $('bgo-pop-ok').focus();
   };
@@ -4571,10 +4737,12 @@ body.dz-open{overflow:hidden}
   const startBingoWins = async () => {
     if (!bgoWinCh) bgoWinCh = sb.channel('bingo-wins').on('postgres_changes', { event: '*', schema: 'public', table: 'bingo_wins' }, p => {
       if (p.eventType === 'INSERT') bgoShowWin(p.new);
-      if (bgoReady) bgoLoadWins();
+      // Wurde mein eigenes Bingo von der Leitung korrigiert? Dann meine Kreuze neu laden.
+      const mine = (p.new && p.new.user_id === me.id) || (p.eventType === 'DELETE' && p.old && bgoWins.some(w => w.id === p.old.id && w.user_id === me.id));
+      if (bgoReady) { if (mine && p.eventType !== 'INSERT') { bgoWho = null; bgoLoad(); } else bgoLoadWins(); }
     }).subscribe();
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
-    const { data } = await sb.from('bingo_wins').select('id, user_id, name, created_at').gte('created_at', since);
+    const { data } = await sb.from('bingo_wins').select('*').gte('created_at', since);
     (data || []).slice().sort((a, b) => a.id - b.id).forEach(bgoShowWin);
   };
   const bgoRemoveWin = async x => {
@@ -4615,9 +4783,9 @@ body.dz-open{overflow:hidden}
   };
   // Namen beim Ankreuzen
   let bgoAsk = null;
-  const bgoAskName = (i, btn) => {
-    const c = bgoCard;
-    bgoAsk = { i, btn, card: c.id };
+  const bgoAskName = (i, btn, ctx) => {
+    const c = ctx ? ctx.card : bgoCard;
+    bgoAsk = { i, btn, card: c.id, ctx };
     $('bgo-name-where').textContent = `Reihe ${Math.floor(i / c.cols) + 1}, Feld ${i % c.cols + 1}`;
     $('bgo-name-in').value = ''; msg('bgo-name-msg', '');
     $('bgo-name').hidden = false; $('bgo-name-in').focus();
@@ -4631,10 +4799,12 @@ body.dz-open{overflow:hidden}
     const name = $('bgo-name-in').value.trim().replace(/\s+/g, ' ');
     if (!name) { msg('bgo-name-msg', 'Bitte trag einen Namen ein.'); $('bgo-name-in').focus(); return; }
     const a = bgoAsk;
-    if (!a || !bgoCard || bgoCard.id !== a.card) { bgoAskClose(); return; }
+    if (!a || (!a.ctx && (!bgoCard || bgoCard.id !== a.card))) { bgoAskClose(); return; }
+    const marks = a.ctx ? a.ctx.marks : bgoMarks, names = a.ctx ? a.ctx.names : bgoNames;
     const nm = name.slice(0, 30).trim();
-    const dup = Object.entries(bgoNames).some(([k, v]) => +k !== a.i && bgoMarks.has(+k) && String(v).trim().toLowerCase() === nm.toLowerCase());
+    const dup = Object.entries(names).some(([k, v]) => +k !== a.i && marks.has(+k) && String(v).trim().toLowerCase() === nm.toLowerCase());
     if (dup) { msg('bgo-name-msg', `„${nm}“ steht schon in einem anderen Feld. Jeder Name darf nur einmal vorkommen.`); $('bgo-name-in').select(); return; }
+    if (a.ctx) { bgoAsk = null; $('bgo-name').hidden = true; a.ctx.done(nm); return; }
     bgoMarks.add(a.i); bgoNames[a.i] = nm;
     bgoAskClose(); bgoPaint(); bgoSave(); bgoCheckWin();
   });
@@ -4747,6 +4917,7 @@ body.dz-open{overflow:hidden}
     clearTimeout(bgoSaveT);
     if (bgoDraft && bgoDraft.isNew) URL.revokeObjectURL(bgoDraft.url);
     if (bgoWinCh) { sb.removeChannel(bgoWinCh); bgoWinCh = null; }
+    bgoView = null; $('bgo-view').hidden = true;
     bgoWins = []; bgoPopQ = []; bgoPopBack = null; bgoRmSure = null; bgoRestartSure = false; bgoClaiming = false; $('bgo-pop').hidden = true;
     bgoCard = null; bgoMarks = new Set(); bgoNames = {}; bgoDraft = null; bgoSure = false; bgoReady = false; bgoAsk = null; $('bgo-name').hidden = true;
     $('bgo-board').replaceChildren(); $('bgo-stat').replaceChildren(); msg('bgo-msg', '');
