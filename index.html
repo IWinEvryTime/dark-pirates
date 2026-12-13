@@ -23,6 +23,9 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
 .bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(58,8,16,.78) 0%,rgba(22,6,8,.86) 55%,rgba(10,6,7,.94) 100%),url(logo.webp) 62% 50%/cover no-repeat var(--bg)}
+.bg::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(58,8,16,.78) 0%,rgba(22,6,8,.86) 55%,rgba(10,6,7,.94) 100%),url(crew-foto.webp) 50% 40%/cover no-repeat var(--bg);opacity:0;animation:bgSwap 30s ease-in-out infinite}
+@keyframes bgSwap{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bg::before{animation-duration:60s;animation-timing-function:steps(2,jump-none)}}
 .waves{position:absolute;left:0;right:0;bottom:0;height:22%;opacity:.55}
 .waves svg{width:100%;height:100%;display:block}
 .stage{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:32px max(16px,5vw) 16px}
