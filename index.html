@@ -7,7 +7,12 @@
 <meta name="description" content="Die Club-App der Dark Pirates.">
 <meta name="theme-color" content="#0a0607">
 <link rel="icon" href="logo.webp" type="image/webp">
-<link rel="apple-touch-icon" href="logo.webp">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dark Pirates">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Cinzel:wght@600;700&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
@@ -617,6 +622,21 @@ footer{padding:22px 0 8px;text-align:center}
 @media (prefers-reduced-motion:reduce){#notice-dlg .ncard{animation:none}}.linkish{all:unset;cursor:pointer;color:#ff8a9c;text-decoration:underline;text-underline-offset:2px}
 .linkish:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #l-who[hidden]{display:none}
+/* ---------- App installieren ---------- */
+#app-get{display:block;margin:16px auto 0;padding:10px 18px;border:1px solid rgba(200,16,46,.7);border-radius:999px;background:rgba(200,16,46,.22);color:var(--ink);font:700 15px Manrope,sans-serif;cursor:pointer}
+#app-get:hover{background:rgba(200,16,46,.4)}
+#app-get[hidden],#app-dlg[hidden],#app-dlg [hidden]{display:none}
+#app-dlg{position:fixed;inset:0;z-index:28;display:grid;place-items:center;padding:14px;background:rgba(5,2,3,.85)}
+.app-box{width:min(440px,100%);max-height:calc(100dvh - 28px);overflow:auto;padding:20px;border-radius:16px;background:#1a0c0f;border:1px solid rgba(200,16,46,.55);box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.app-top{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.app-top img{width:64px;height:64px;border-radius:15px}
+.app-top h3{margin:0;font:400 28px/1.1 "Pirata One",serif}
+.app-os{display:flex;gap:8px;margin:12px 0}
+.app-os .sm{flex:1}
+.app-os .sm[aria-pressed=true]{border-color:var(--red);background:rgba(200,16,46,.25);color:var(--ink)}
+.app-box ol{margin:0 0 12px;padding-left:22px}
+.app-box li{margin:7px 0}
+.app-box .go{width:100%}
 /* ---------- Freizeit ---------- */
 .fun-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .purse{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,211,107,.55);background:linear-gradient(180deg,rgba(60,40,8,.6),rgba(20,10,4,.6));font:700 18px Manrope,sans-serif;color:#ffd36b;box-shadow:0 0 18px rgba(255,211,107,.15)}
@@ -1213,12 +1233,44 @@ body.dz-open{overflow:hidden}
   </div>
 </div>
 
+<div id="app-dlg" role="dialog" aria-modal="true" aria-labelledby="app-h" hidden>
+  <div class="app-box">
+    <div class="app-top"><img src="icon-192.png" alt="" width="64" height="64" loading="lazy"><div><h3 id="app-h">Dark Pirates als App</h3><p class="note" style="margin:4px 0 0">Kostenlos, ohne App Store.</p></div></div>
+    <div class="app-os" role="group" aria-label="Dein Handy">
+      <button class="sm" type="button" id="app-android">Android</button>
+      <button class="sm" type="button" id="app-ios">iPhone / iPad</button>
+    </div>
+    <div id="app-p-android">
+      <button class="go" type="button" id="app-install" hidden>Jetzt installieren</button>
+      <ol id="app-steps">
+        <li>Öffne diese Seite in <b>Chrome</b>.</li>
+        <li>Tippe oben rechts auf die <b>drei Punkte</b>.</li>
+        <li>Wähle <b>„Zum Startbildschirm hinzufügen“</b> oder <b>„App installieren“</b>.</li>
+        <li>Bestätige mit <b>„Installieren“</b>.</li>
+      </ol>
+    </div>
+    <div id="app-p-ios">
+      <ol>
+        <li>Öffne diese Seite in <b>Safari</b>.</li>
+        <li>Tippe auf <b>Teilen</b> (das Quadrat mit dem Pfeil nach oben). Siehst du es nicht, tippe zuerst auf die drei Punkte.</li>
+        <li>Wähle <b>„Zum Home-Bildschirm“</b>. Vielleicht musst du dafür nach unten scrollen.</li>
+        <li>Tippe auf <b>„Hinzufügen“</b>.</li>
+      </ol>
+    </div>
+    <p class="note">Hast du den Link in Discord geöffnet? Dann kopiere ihn und füge ihn in Chrome oder Safari ein. In der App meldest du dich einmal mit deinem normalen Konto an.</p>
+    <p class="msg" id="app-msg" role="status"></p>
+    <button class="sm" type="button" id="app-copy">🔗 Link kopieren</button>
+    <button class="sm" type="button" id="app-x">Schließen</button>
+  </div>
+</div>
+
 <main class="stage" id="stage">
   <div class="wrap">
     <section id="welcome">
       <span class="hi">Herzlich willkommen</span>
       <h1>in der <b>Dark Pirates</b> App</h1>
       <div class="rule"></div>
+      <button id="app-get" type="button" hidden>📲 App aufs Handy holen</button>
     </section>
 
     <section class="panel" id="auth" aria-label="Anmeldung">
@@ -5883,6 +5935,47 @@ body.dz-open{overflow:hidden}
     if (e.key !== 'Escape' || dlg.hidden) return;
     note.hidden ? close() : hideNote();
   });
+})();
+</script>
+<script>
+// App aufs Handy: Installieren-Knopf, Anleitung, Service Worker
+(() => {
+  const $ = id => document.getElementById(id);
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let offer = null, back = null;
+  $('app-get').hidden = installed;
+  const pick = os => {
+    $('app-android').setAttribute('aria-pressed', os === 'android');
+    $('app-ios').setAttribute('aria-pressed', os === 'ios');
+    $('app-p-android').hidden = os !== 'android';
+    $('app-p-ios').hidden = os !== 'ios';
+  };
+  const paint = () => { $('app-install').hidden = !offer; $('app-steps').hidden = !!offer; };
+  const say = (t, ok) => { $('app-msg').textContent = t; $('app-msg').classList.toggle('ok', !!ok); };
+  const close = () => { $('app-dlg').hidden = true; if (back && back.isConnected) back.focus(); };
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; paint(); });
+  window.addEventListener('appinstalled', () => { offer = null; paint(); $('app-get').hidden = true; say('Fertig! Du findest die App jetzt auf deinem Startbildschirm.', true); });
+  $('app-get').addEventListener('click', () => {
+    back = document.activeElement; say(''); pick(ios ? 'ios' : 'android'); paint();
+    $('app-dlg').hidden = false; (offer && !ios ? $('app-install') : $('app-x')).focus();
+  });
+  $('app-android').addEventListener('click', () => pick('android'));
+  $('app-ios').addEventListener('click', () => pick('ios'));
+  $('app-install').addEventListener('click', async () => {
+    const o = offer; if (!o) return;
+    offer = null;
+    o.prompt(); await o.userChoice; paint();
+  });
+  $('app-copy').addEventListener('click', async () => {
+    const link = location.origin + location.pathname;
+    try { await navigator.clipboard.writeText(link); say('Link kopiert.', true); } catch { say(link, true); }
+  });
+  $('app-x').addEventListener('click', close);
+  $('app-dlg').addEventListener('click', e => { if (e.target === $('app-dlg')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('app-dlg').hidden) close(); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 })();
 </script>
 </body>
