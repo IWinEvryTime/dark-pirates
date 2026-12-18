@@ -622,6 +622,14 @@ footer{padding:22px 0 8px;text-align:center}
 @media (prefers-reduced-motion:reduce){#notice-dlg .ncard{animation:none}}.linkish{all:unset;cursor:pointer;color:#ff8a9c;text-decoration:underline;text-underline-offset:2px}
 .linkish:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #l-who[hidden]{display:none}
+/* ---------- App-Nutzung (Developer) ---------- */
+#lt-apps[hidden]{display:none}
+@media (max-width:560px){#v-lead>.subtabs{display:flex;flex-wrap:wrap}#v-lead>.subtabs .sm{flex:1 1 40%}}
+#lead-apps h3{margin:16px 0 4px}
+.apps-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.apps-list li{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(10,6,7,.5)}
+.apps-list b,.apps-list span{display:block}
+.apps-list span{color:var(--mute);font-size:14px}
 /* ---------- App installieren ---------- */
 #app-get{display:block;margin:16px auto 0;padding:10px 18px;border:1px solid rgba(200,16,46,.7);border-radius:999px;background:rgba(200,16,46,.22);color:var(--ink);font:700 15px Manrope,sans-serif;cursor:pointer}
 #app-get:hover{background:rgba(200,16,46,.4)}
@@ -1257,7 +1265,7 @@ body.dz-open{overflow:hidden}
         <li>Tippe auf <b>„Hinzufügen“</b>.</li>
       </ol>
     </div>
-    <p class="note">Hast du den Link in Discord geöffnet? Dann kopiere ihn und füge ihn in Chrome oder Safari ein. In der App meldest du dich einmal mit deinem normalen Konto an.</p>
+    <p class="note">Hast du den Link in Discord geöffnet? Dann kopiere ihn und füge ihn in Chrome oder Safari ein. In der App meldest du dich einmal mit deinem normalen Konto an. Die Developer sehen, wer die App nutzt, auf welcher Art Gerät und wann sie zuletzt geöffnet wurde.</p>
     <p class="msg" id="app-msg" role="status"></p>
     <button class="sm" type="button" id="app-copy">🔗 Link kopieren</button>
     <button class="sm" type="button" id="app-x">Schließen</button>
@@ -1545,6 +1553,7 @@ body.dz-open{overflow:hidden}
           <button class="sm on" id="lt-chat" type="button">💬 Chat</button>
           <button class="sm" id="lt-sheets" type="button">📋 Tabellen</button>
           <button class="sm" id="lt-ann" type="button">📢 Ankündigung</button>
+          <button class="sm" id="lt-apps" type="button" hidden>📲 App-Nutzung</button>
         </div>
 
         <div id="lead-chat">
@@ -1555,6 +1564,15 @@ body.dz-open{overflow:hidden}
           </form>
           <p class="msg" id="chat-msg" role="alert"></p>
           <p class="note">Nur Leitung, Besitzerin und Developer sehen diesen Chat. Enter sendet, Umschalt + Enter macht eine neue Zeile.</p>
+        </div>
+
+        <div id="lead-apps" hidden>
+          <h3>📲 Wer hat die App?</h3>
+          <p class="note">Nur Developer sehen das. Jemand erscheint hier, sobald die Person die installierte App öffnet und angemeldet ist.</p>
+          <p class="msg" id="apps-msg" role="status"></p>
+          <ul class="apps-list" id="apps-yes"></ul>
+          <h3 id="apps-no-h" hidden></h3>
+          <p class="note" id="apps-no"></p>
         </div>
 
         <div id="lead-ann" hidden>
@@ -2710,6 +2728,9 @@ body.dz-open{overflow:hidden}
     $('lead-chat').hidden = v !== 'chat';
     $('lead-sheets').hidden = v !== 'sheets';
     $('lead-ann').hidden = v !== 'ann';
+    $('lead-apps').hidden = v !== 'apps';
+    $('lt-apps').classList.toggle('on', v === 'apps');
+    if (v === 'apps') loadApps();
     $('lt-ann').classList.toggle('on', v === 'ann');
     if (v === 'ann') renderAnnList();
     $('lt-chat').classList.toggle('on', v === 'chat');
@@ -2719,6 +2740,51 @@ body.dz-open{overflow:hidden}
   $('lt-chat').addEventListener('click', () => showLead('chat'));
   $('lt-sheets').addEventListener('click', () => showLead('sheets'));
   $('lt-ann').addEventListener('click', () => showLead('ann'));
+  $('lt-apps').addEventListener('click', () => showLead('apps'));
+
+  // ----- App-Nutzung: wer die installierte App benutzt (lesen nur Developer) -----
+  const APP_OS = { android: '🤖 Android', ios: '🍎 iPhone / iPad', pc: '💻 PC' };
+  const appOs = () => {
+    const ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+    return /Android/.test(ua) ? 'android' : 'pc';
+  };
+  const appInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const appSeen = async () => { if (me) { try { await sb.rpc('app_seen', { p: appOs() }); } catch (_) {} } };
+  window.addEventListener('appinstalled', appSeen);
+  const startApps = () => {
+    $('lt-apps').hidden = me.role !== 'dev';
+    if (me.role !== 'dev' && leadView === 'apps') showLead('chat');
+    if (appInstalled()) appSeen();
+  };
+  const stopApps = () => {
+    $('lt-apps').hidden = true;
+    $('apps-yes').innerHTML = ''; $('apps-no').textContent = ''; $('apps-no-h').hidden = true;
+    if (leadView === 'apps') showLead('chat');
+  };
+  const loadApps = async () => {
+    if (!me || me.role !== 'dev') return;
+    const uid = me.id;
+    msg('apps-msg', 'Lade …', true);
+    const { data, error } = await sb.from('app_installs').select('user_id, platform, first_at, last_at').order('first_at');
+    if (!me || me.id !== uid) return;
+    if (error) return msg('apps-msg', errText(error));
+    const day = iso => new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const by = new Map();
+    data.forEach(r => { if (!by.has(r.user_id)) by.set(r.user_id, []); by.get(r.user_id).push(r); });
+    const yes = crew.filter(c => by.has(c.id)), no = crew.filter(c => !by.has(c.id));
+    msg('apps-msg', yes.length + ' von ' + crew.length + ' Mitgliedern haben die App.', true);
+    const ul = $('apps-yes'); ul.innerHTML = '';
+    yes.forEach(c => {
+      const li = el('li');
+      li.append(el('b', '', c.first + ' ' + c.last));
+      by.get(c.id).forEach(r => li.append(el('span', '', APP_OS[r.platform] + ' · seit ' + day(r.first_at) + ' · zuletzt geöffnet ' + day(r.last_at) + ', ' + hhmm(r.last_at) + ' Uhr')));
+      ul.append(li);
+    });
+    $('apps-no-h').hidden = !no.length;
+    $('apps-no-h').textContent = 'Noch ohne App (' + no.length + ')';
+    $('apps-no').textContent = no.map(c => c.first + ' ' + c.last).join(', ');
+  };
 
   // ----- Chat -----
   const scrollChat = () => { const l = $('chat-list'); l.scrollTop = l.scrollHeight; };
@@ -5330,7 +5396,7 @@ body.dz-open{overflow:hidden}
     loadHorses();
     await loadCrew();
     startAnns();
-    startFeedback(); startIdeas(); startNotices(); startFun(); startLive(); startPc();
+    startFeedback(); startIdeas(); startNotices(); startFun(); startLive(); startPc(); startApps();
     if (canLead()) startLead(); else stopLead();
     if (isLead()) {
       const { data: code } = await sb.rpc('get_club_code');
@@ -5349,7 +5415,7 @@ body.dz-open{overflow:hidden}
   $('logout').addEventListener('click', async () => {
     await stopLead();
     stopAnns();
-    stopFeedback(); stopIdeas(); stopNotices(); stopFun(); stopLive(); stopPc(); stopDz();
+    stopFeedback(); stopIdeas(); stopNotices(); stopFun(); stopLive(); stopPc(); stopDz(); stopApps();
     closeProfile();
     await sb.auth.signOut();
     me = null; crew = []; horses = [];
