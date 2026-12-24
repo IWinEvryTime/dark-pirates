@@ -622,6 +622,11 @@ footer{padding:22px 0 8px;text-align:center}
 @media (prefers-reduced-motion:reduce){#notice-dlg .ncard{animation:none}}.linkish{all:unset;cursor:pointer;color:#ff8a9c;text-decoration:underline;text-underline-offset:2px}
 .linkish:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #l-who[hidden]{display:none}
+/* ---------- Namen ändern ---------- */
+.ren-form{margin:14px 0 4px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);text-align:left}
+.ren-form[hidden]{display:none}
+.ren-form label{display:block}
+.ren-form .hact{margin-top:12px}
 /* ---------- App-Nutzung (Developer) ---------- */
 #lt-apps[hidden]{display:none}
 @media (max-width:560px){#v-lead>.subtabs{display:flex;flex-wrap:wrap}#v-lead>.subtabs .sm{flex:1 1 40%}}
@@ -1222,9 +1227,22 @@ body.dz-open{overflow:hidden}
     <p id="prof-role"></p>
     <div class="prof-btns">
       <button class="sm" id="prof-up" type="button">📷 Profilbild ändern</button>
+      <button class="sm" id="prof-ren" type="button" aria-expanded="false" aria-controls="ren-form">✏️ Namen ändern</button>
       <button class="sm" id="prof-del" type="button" hidden>Bild entfernen</button>
       <input id="prof-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
     </div>
+    <form id="ren-form" class="ren-form" hidden novalidate>
+      <p class="note">Hast du deinen Namen in Star Stable geändert? Dann trag hier deinen neuen Ingame-Namen ein.</p>
+      <label for="ren-first">Gamertag <small>(Vorname)</small></label>
+      <input id="ren-first" autocomplete="off" maxlength="30">
+      <label for="ren-last">Ingame-Nachname</label>
+      <input id="ren-last" autocomplete="off" maxlength="30">
+      <p class="note"><b>Wichtig:</b> Danach meldest du dich mit dem neuen Namen an. Dein Passwort bleibt gleich.</p>
+      <div class="hact">
+        <button class="sm" id="ren-no" type="button">Abbrechen</button>
+        <button class="go" type="submit">Speichern</button>
+      </div>
+    </form>
     <p class="msg" id="prof-msg" role="alert"></p>
     <div class="prof-stats">
       <div><b id="prof-joined">–</b><span>Dabei seit</span></div>
@@ -1798,6 +1816,10 @@ body.dz-open{overflow:hidden}
 
   const errText = e => {
     const t = String((e && e.message) || e || '');
+    if (t.includes('NAME_VERGEBEN')) return 'Diesen Namen gibt es schon in der Crew.';
+    if (t.includes('NAME_FEHLT')) return 'Bitte Gamertag und Nachnamen ausfüllen.';
+    if (t.includes('NAME_ZU_LANG')) return 'Der Name ist zu lang. Jeder Teil darf höchstens 30 Zeichen haben.';
+    if (t.includes('NAME_ZEICHEN')) return 'Der Name enthält ein Zeichen, das hier nicht geht. Bitte schreib ihn mit normalen Buchstaben.';
     if (t.includes('KEINE_RECHTE')) return 'Dafür hast du keine Rechte.';
     if (t.includes('LETZTER_DEV')) return 'Es muss immer mindestens einen Developer geben. Ernenne zuerst einen anderen.';
     if (t.includes('PASSWORT_ZU_KURZ')) return 'Das Passwort braucht mindestens 6 Zeichen.';
@@ -1937,7 +1959,7 @@ body.dz-open{overflow:hidden}
     if (error) { $('crew-h').textContent = 'Unsere Crew (konnte nicht geladen werden)'; return; }
     crew = data;
     const mine = crew.find(m => m.id === me.id);
-    if (mine) { Object.assign(me, mine); $('me-role').textContent = ROLES[me.role]; }
+    if (mine) { Object.assign(me, mine); $('me-role').textContent = ROLES[me.role]; $('me-name').textContent = me.first + ' ' + me.last; }
     $('captain').hidden = !isLead();
     await Promise.all([loadEquipped(), loadAllCoins()]);
     renderCrew();
@@ -2514,7 +2536,7 @@ body.dz-open{overflow:hidden}
   };
   const openProfile = async () => {
     profFocus = document.activeElement;
-    msg('prof-msg', '');
+    msg('prof-msg', ''); renShow(false);
     renderProfile();
     $('prof').hidden = false;
     document.documentElement.style.overflow = 'hidden';
@@ -2642,11 +2664,45 @@ body.dz-open{overflow:hidden}
   });
   const syncMe = () => {
     const c = crew.find(x => x.id === me.id);
-    if (c) Object.assign(c, { avatar: me.avatar, shadow: me.shadow });
+    if (c) Object.assign(c, { first: me.first, last: me.last, avatar: me.avatar, shadow: me.shadow });
     renderProfile();
     renderCrew();
     if (canLead()) renderChat();
   };
+  // ----- Eigenen Namen ändern (Name und Anmeldung werden zusammen umgestellt) -----
+  const renShow = on => {
+    $('ren-form').hidden = !on;
+    $('prof-ren').setAttribute('aria-expanded', String(on));
+  };
+  $('prof-ren').addEventListener('click', () => {
+    const on = $('ren-form').hidden;
+    msg('prof-msg', '');
+    if (on) { $('ren-first').value = me.first; $('ren-last').value = me.last; }
+    renShow(on);
+    if (on) $('ren-first').focus();
+  });
+  $('ren-no').addEventListener('click', () => { renShow(false); msg('prof-msg', ''); $('prof-ren').focus(); });
+  $('ren-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.currentTarget, uid = me.id;
+    const first = norm($('ren-first').value), last = norm($('ren-last').value);
+    if (!first || !last) return msg('prof-msg', 'Bitte Gamertag und Nachnamen ausfüllen.');
+    if (first === me.first && last === me.last) return msg('prof-msg', 'Das ist schon dein Name.');
+    busy(f, true); msg('prof-msg', 'Wird gespeichert …', true);
+    try {
+      const { error } = await sb.rpc('rename_me', { f: first, l: last, mail: await loginMail(first, last) });
+      if (!me || me.id !== uid) return;
+      if (error) return msg('prof-msg', errText(error));
+      Object.assign(me, { first, last });
+      try { localStorage.setItem('dp-login', JSON.stringify({ first, last })); } catch (_) {}
+      $('me-name').textContent = first + ' ' + last;
+      syncMe();
+      renShow(false);
+      msg('prof-msg', 'Du heißt jetzt ' + first + ' ' + last + '. Melde dich ab jetzt mit diesem Namen an.', true);
+      $('prof-ren').focus();
+    } catch (err) { msg('prof-msg', errText(err)); }
+    finally { busy(f, false); }
+  });
   $('prof-up').addEventListener('click', () => $('prof-file').click());
   $('prof-file').addEventListener('change', async () => {
     const file = $('prof-file').files[0];
